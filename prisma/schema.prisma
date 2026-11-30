@@ -7,12 +7,30 @@ datasource db {
 }
 
 model User {
-  id        String   @id @default(cuid())
-  phone     String   @unique
+  id        String    @id @default(cuid())
+  phone     String    @unique
   name      String?
-  role      String   @default("customer")
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  role      String    @default("customer")
+  addresses Address[]
+  orders    Order[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Address {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title      String?
+  recipient  String
+  phone      String
+  province   String
+  city       String
+  street     String
+  postalCode String?
+  isDefault  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 }
 
 model Category {
@@ -27,6 +45,27 @@ model Category {
   products  Product[]
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
+}
+
+model Collection {
+  id          String              @id @default(cuid())
+  name        String
+  slug        String              @unique
+  description String?
+  image       String?
+  isActive    Boolean             @default(true)
+  products    CollectionProduct[]
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+}
+
+model CollectionProduct {
+  collectionId String
+  productId    String
+  collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  product      Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sortOrder    Int        @default(0)
+  @@id([collectionId, productId])
 }
 
 model Product {
@@ -46,6 +85,7 @@ model Product {
   isAvailable Boolean          @default(true)
   images      ProductImage[]
   variants    ProductVariant[]
+  collections CollectionProduct[]
   createdAt   DateTime         @default(now())
   updatedAt   DateTime         @updatedAt
 }
@@ -70,4 +110,86 @@ model ProductVariant {
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model Order {
+  id            String      @id @default(cuid())
+  orderNumber   String      @unique
+  userId        String?
+  user          User?       @relation(fields: [userId], references: [id])
+  guestName     String?
+  guestPhone    String?
+  guestEmail    String?
+  status        String      @default("pending")
+  paymentStatus String      @default("unpaid")
+  subtotal      Decimal     @db.Decimal(18, 2)
+  total         Decimal     @db.Decimal(18, 2)
+  shippingCost  Decimal     @db.Decimal(18, 2) @default(0)
+  currency      String      @default("TOMAN")
+  addressSnapshot Json?
+  items         OrderItem[]
+  payments      Payment[]
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+}
+
+model OrderItem {
+  id          String   @id @default(cuid())
+  orderId     String
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId   String?
+  productName String
+  productSlug String?
+  quantity    Int
+  unitPrice   Decimal  @db.Decimal(18, 2)
+  weightGram  Decimal? @db.Decimal(10, 3)
+  finalAmount Decimal  @db.Decimal(18, 2)
+  createdAt   DateTime @default(now())
+}
+
+model Payment {
+  id             String   @id @default(cuid())
+  orderId        String
+  order          Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  provider       String
+  status         String   @default("pending")
+  amount         Decimal  @db.Decimal(18, 2)
+  idempotencyKey String   @unique
+  gatewayRef     String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model BlogCategory {
+  id    String     @id @default(cuid())
+  name  String
+  slug  String     @unique
+  posts BlogPost[]
+}
+
+model BlogPost {
+  id              String       @id @default(cuid())
+  categoryId      String?
+  category        BlogCategory? @relation(fields: [categoryId], references: [id])
+  title           String
+  slug            String       @unique
+  excerpt         String?
+  content         String
+  coverImage      String?
+  status          String       @default("draft")
+  seoTitle        String?
+  seoDescription  String?
+  publishedAt     DateTime?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+}
+
+model ContentPage {
+  id             String   @id @default(cuid())
+  slug           String   @unique
+  title          String
+  content        String
+  seoTitle       String?
+  seoDescription String?
+  updatedAt      DateTime @updatedAt
 }

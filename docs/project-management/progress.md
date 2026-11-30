@@ -1,24 +1,23 @@
 # Progress — Diba Gold Gallery
 
 ## Current Phase
-Phase 7.6: Brand Identity + PostgreSQL Integration (completed).
+Phase 8: Complete Application Skeleton (implemented).
 
 ## Completed
-- Brand tokens updated to logo colors (Duck Egg Blue, Warm Rose Gold, etc.).
-- Prisma 7 connected to PostgreSQL (Prisma Data Platform).
-- Migration `init` applied.
-- Seed completed (categories + products).
-- Catalog reads from database (homepage, listing, detail).
-- Search/filter/sort/pagination functional.
-- Cart and wishlist persistence.
+- All planned storefront routes.
+- Categories, collections, blog, business pages.
+- Checkout (pending order creation).
+- Account routes (auth pending).
+- Admin dashboard + CRUD (products, categories) + guard.
+- Orders list/detail.
+- SEO/basic metadata.
 - TypeScript/lint/build pass.
-- Dev server running.
 
 ## In Progress
-- Checkout UI, order foundation.
+- Auth integration, payment integration.
 
 ## Blocked
-- None (DB connected).
+- Production auth provider not selected.
 
 ## Not Started
-- Admin, payments, auth, SEO, QA/deployment.
+- Phases 9–12 (UI audit, visual refinement, QA, deployment).

@@ -1,0 +1,8 @@
+export default function FaqPage() {
+  return (
+    <div className="mx-auto max-w-3xl px-4 py-8 space-y-4">
+      <h1 className="text-2xl font-semibold">سوالات متداول</h1>
+      <p className="text-sm text-text-secondary">محتوا در حال آماده‌سازی.</p>
+    </div>
+  );
+}

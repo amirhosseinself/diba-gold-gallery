@@ -43,6 +43,48 @@ async function main() {
       },
     });
   }
+  // Collections
+  const collection = await prisma.collection.upsert({
+    where: { slug: "modern-gold" },
+    update: {},
+    create: { name: "طلاهای مدرن", slug: "modern-gold", description: "مجموعه طلاهای مدرن", isActive: true },
+  });
+  const product = await prisma.product.findUnique({ where: { slug: "ring-yurman" } });
+  if (product) {
+    await prisma.collectionProduct.upsert({
+      where: { collectionId_productId: { collectionId: collection.id, productId: product.id } },
+      update: {},
+      create: { collectionId: collection.id, productId: product.id, sortOrder: 0 },
+    });
+  }
+
+  // Blog
+  const blogCat = await prisma.blogCategory.upsert({
+    where: { slug: "news" },
+    update: {},
+    create: { name: "اخبار", slug: "news" },
+  });
+  await prisma.blogPost.upsert({
+    where: { slug: "welcome" },
+    update: {},
+    create: {
+      categoryId: blogCat.id,
+      title: "به دیبا خوش آمدید",
+      slug: "welcome",
+      excerpt: "معرفی گالری طلای دیبا",
+      content: "محتوای نمونه برای بلاگ.",
+      status: "published",
+      publishedAt: new Date(),
+    },
+  });
+
+  // Content pages
+  await prisma.contentPage.upsert({
+    where: { slug: "about" },
+    update: {},
+    create: { slug: "about", title: "درباره ما", content: "محتوای درباره ما (قابل ویرایش)." },
+  });
+
   console.log("Seed completed");
 }
 
