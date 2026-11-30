@@ -3,8 +3,7 @@ import { Vazirmatn, Inter } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { CartProvider } from "@/components/providers/CartProvider";
-import { WishlistProvider } from "@/components/providers/WishlistProvider";
+import { Providers } from "@/components/providers/Providers";
 
 const vazirmatn = Vazirmatn({
   subsets: ["arabic", "latin"],
@@ -31,13 +30,11 @@ export default function RootLayout({
   return (
     <html lang="fa" dir="rtl" className={`${vazirmatn.variable} ${inter.variable}`}>
       <body className="min-h-screen bg-bg-primary text-text-primary">
-        <CartProvider>
-          <WishlistProvider>
-            <Header />
-            <main className="min-h-[60vh]">{children}</main>
-            <Footer />
-          </WishlistProvider>
-        </CartProvider>
+        <Providers>
+          <Header />
+          <main className="min-h-[60vh]">{children}</main>
+          <Footer />
+        </Providers>
       </body>
     </html>
   );

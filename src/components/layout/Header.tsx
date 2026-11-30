@@ -1,25 +1,66 @@
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
 import { CartCount } from "@/components/layout/CartCount";
 
+const categories = ["انگشتر", "گردنبند", "گوشواره", "دستبند"];
+
 export function Header() {
+  const [megaOpen, setMegaOpen] = useState(false);
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-bg-secondary/90 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-border bg-bg-secondary/95 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
-        <Link href="/" className="text-lg font-semibold tracking-wide text-text-primary">
+        <Link href="/" className="flex items-center gap-2 text-lg font-semibold tracking-wide text-text-primary">
           DIBA
         </Link>
-        <nav className="hidden items-center gap-6 text-sm md:flex" aria-label="Main navigation">
-          <Link href="/products" className="hover:text-accent">محصولات</Link>
+        <nav
+          aria-label="Main navigation"
+          className="hidden items-center gap-6 text-sm md:flex"
+        >
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              onMouseEnter={() => setMegaOpen(true)}
+              onMouseLeave={() => setMegaOpen(false)}
+              className="relative group text-text-primary hover:text-accent transition-colors"
+              aria-haspopup="true"
+            >
+              {cat}
+            </button>
+          ))}
           <Link href="/collections" className="hover:text-accent">کالکشن‌ها</Link>
           <Link href="/blog" className="hover:text-accent">بلاگ</Link>
           <Link href="/about" className="hover:text-accent">درباره ما</Link>
         </nav>
-        <div className="flex items-center gap-4 text-sm">
-          <Link href="/search" aria-label="Search">جستجو</Link>
-          <Link href="/wishlist" aria-label="Wishlist">علاقه‌مندی</Link>
+        <div className="flex items-center gap-3 text-sm">
+          <Link href="/search" aria-label="Search" className="hover:text-accent">جستجو</Link>
+          <Link href="/wishlist" aria-label="Wishlist" className="hover:text-accent">علاقه‌مندی</Link>
           <CartCount />
-          <Link href="/account" aria-label="Account">حساب</Link>
         </div>
+        {megaOpen && (
+          <div className="absolute top-full left-0 right-0 z-40 mt-2 rounded-lg bg-surface border border-border shadow-lg py-4">
+            <div className="mx-auto max-w-7xl px-4 grid grid-cols-2 gap-6 md:grid-cols-4">
+              {categories.map((cat) => (
+                <div key={cat} className="space-y-2">
+                  <p className="text-sm font-medium text-text-secondary">{cat}</p>
+                  <Link
+                    href={`/categories/${encodeURIComponent(cat)}`}
+                    className="text-sm text-text-primary hover:text-accent"
+                  >
+                    مشاهده همه
+                  </Link>
+                </div>
+              ))}
+              <div className="space-y-2">
+                <p className="text-sm font-medium text-text-secondary">کالکشن‌ها</p>
+                <Link href="/collections" className="text-sm text-text-primary hover:text-accent">
+                  مشاهده همه
+                </Link>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </header>
   );

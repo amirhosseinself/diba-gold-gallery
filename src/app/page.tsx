@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { ProductCard } from "@/components/storefront/ProductCard";
 import { getCatalogProducts } from "@/server/products/repository";
 
@@ -9,55 +10,82 @@ export default async function HomePage() {
   const featured = products.filter((p) => p.isPublished);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 space-y-12">
+    <div className="mx-auto max-w-7xl px-4 py-8 space-y-16">
       {/* Announcement */}
-      <div className="rounded-md bg-duck-egg/60 px-4 py-2 text-center text-sm text-text-primary">
+      <div className="rounded-lg bg-duck-egg px-6 py-3 text-center text-sm text-text-primary border border-accent/30">
         قیمت طلا: ۲۵٬۹۹۷٬۰۰۰ تومان · تماس: ۰۲۸۳۳۳۵۲۹۰۱
       </div>
 
       {/* Hero */}
-      <section className="grid gap-6 md:grid-cols-2 md:items-center">
-        <div className="space-y-4">
-          <p className="text-sm uppercase tracking-widest text-text-secondary">DIBA</p>
-          <h1 className="text-3xl font-semibold leading-tight md:text-5xl">
-            طلاهای خاص و مدرن
-          </h1>
-          <p className="text-base text-text-secondary">
-            مجموعه‌ای منتخب از جواهرات ۱۸ عیار با طراحی مدرن و عیار دقیق.
-          </p>
-          <Link
-            href="/products"
-            className="inline-flex items-center rounded-md bg-text-primary px-5 py-2 text-sm text-bg-secondary"
-          >
-            مشاهده محصولات
-          </Link>
-        </div>
-        <div className="overflow-hidden rounded-2xl bg-bg-secondary">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/placeholder-jewelry.svg" alt="Hero" className="h-full w-full object-cover" />
+      <section className="relative overflow-hidden rounded-2xl bg-surface border border-border">
+        <div className="grid gap-0 md:grid-cols-2">
+          <div className="relative h-[500px] md:h-[700px] overflow-hidden">
+            <Image
+              src="/placeholder-jewelry.svg"
+              alt="Hero"
+              width={1200}
+              height={800}
+              className="h-full w-full object-cover"
+              loading="eager"
+              priority
+            />
+          </div>
+          <div className="flex flex-col justify-center px-6 py-12 md:px-12 md:py-20 space-y-6">
+            <p className="text-sm uppercase tracking-widest text-accent font-medium">DIBA</p>
+            <h1 className="text-3xl font-semibold leading-tight md:text-5xl text-text-primary">
+              طلاهای خاص و مدرن
+            </h1>
+            <p className="text-base text-text-secondary max-w-xs md:max-w-lg">
+              مجموعه‌ای منتخب از جواهرات ۱۸ عیار با طراحی مدرن و عیار دقیق.
+            </p>
+            <div className="flex gap-3">
+              <Link
+                href="/products"
+                className="inline-flex items-center justify-center rounded-md bg-text-primary px-6 py-3 text-sm text-bg-secondary hover:bg-deep-rose-gold transition-colors"
+              >
+                مشاهده محصولات
+              </Link>
+              <Link
+                href="/collections"
+                className="inline-flex items-center justify-center rounded-md border border-border px-6 py-3 text-sm text-text-primary hover:bg-bg-secondary transition-colors"
+              >
+                کالکشن‌ها
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
 
       {/* Categories */}
-      <section className="space-y-4">
-        <h2 className="text-xl font-semibold">دسته‌بندی‌ها</h2>
+      <section className="space-y-6">
+        <div className="flex items-center justify-between">
+          <h2 className="text-xl font-semibold text-text-primary">دسته‌بندی‌ها</h2>
+          <Link href="/categories" className="text-sm text-accent hover:underline">
+            مشاهده همه →
+          </Link>
+        </div>
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
           {["انگشتر", "گردنبند", "گوشواره", "دستبند"].map((c) => (
-            <a
+            <Link
               key={c}
-              href={`/products?category=${encodeURIComponent(c)}`}
-              className="rounded-lg bg-bg-secondary p-6 text-center text-sm font-medium hover:bg-duck-egg/40"
+              href={`/categories/${encodeURIComponent(c)}`}
+              className="rounded-xl bg-bg-secondary p-8 text-center text-sm font-medium border border-border hover:border-accent/50 hover:bg-duck-egg/30 transition-all"
             >
               {c}
-            </a>
+            </Link>
           ))}
         </div>
       </section>
 
       {/* Featured Products */}
-      <section className="space-y-4">
-        <h2 className="text-xl font-semibold">منتخب‌ها</h2>
-        <div className="grid grid-cols-2 gap-6 md:grid-cols-3">
+      <section className="space-y-6">
+        <div className="flex items-center justify-between">
+          <h2 className="text-xl font-semibold text-text-primary">منتخب‌ها</h2>
+          <Link href="/products" className="text-sm text-accent hover:underline">
+            مشاهده همه →
+          </Link>
+        </div>
+        <div className="grid gap-6 md:grid-cols-3 lg:grid-cols-4">
           {featured.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
@@ -65,7 +93,7 @@ export default async function HomePage() {
       </section>
 
       {/* Trust */}
-      <section className="rounded-2xl bg-duck-egg/40 p-6 text-center text-sm text-text-primary">
+      <section className="rounded-2xl bg-duck-egg/40 p-8 text-center text-sm text-text-primary border border-accent/30">
         گالری طلای دیبا · قزوین، مرکز خرید ایرانیان، طبقه سوم، پلاک ۷۹ · ۰۲۸۳۳۳۵۲۹۰۱
       </section>
     </div>

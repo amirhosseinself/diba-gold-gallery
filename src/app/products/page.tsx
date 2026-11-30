@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { ProductCard } from "@/components/storefront/ProductCard";
+import { getCatalogProducts } from "@/server/products/repository";
 
 export const instant = false;
-import { getCatalogProducts, getCategories } from "@/server/products/repository";
+import { getCategories } from "@/server/categories/repository";
 import { filterProducts, sortProducts, paginate, type SortOption } from "@/features/products/catalog";
 
 type SearchParams = {
@@ -57,105 +58,120 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
         <Link href="/" className="hover:text-accent">خانه</Link> / <span>محصولات</span>
       </nav>
 
-      <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-        <h1 className="text-2xl font-semibold">محصولات</h1>
-        <p className="text-sm text-text-secondary">{result.total} محصول</p>
-      </div>
-
       {/* Search */}
-      <form action="/products" method="get" className="flex gap-2">
+      <form action="/products" method="get" className="flex gap-2 mb-6">
         <input
           type="search"
           name="q"
           defaultValue={sp.q ?? ""}
           placeholder="جستجوی محصول..."
-          className="flex-1 rounded-md border border-border px-3 py-2 text-sm"
+          className="flex-1 rounded-md border border-border px-3 py-2 text-sm focus:ring-2 focus:ring-accent focus:border-transparent outline-none"
         />
-        <button type="submit" className="rounded-md bg-text-primary px-4 py-2 text-sm text-bg-secondary">
+        <button type="submit" className="rounded-md bg-text-primary px-4 py-2 text-sm text-bg-secondary hover:bg-deep-rose-gold transition-colors">
           جستجو
         </button>
         {sp.q ? (
-          <Link href={buildUrl({ q: "" })} className="rounded-md border border-border px-4 py-2 text-sm">
+          <Link href={buildUrl({ q: "" })} className="rounded-md border border-border px-4 py-2 text-sm text-text-primary hover:bg-bg-secondary transition-colors">
             پاک کردن
           </Link>
         ) : null}
       </form>
 
-      <div className="grid gap-6 md:grid-cols-[240px_1fr]">
+      <div className="flex flex-col lg:flex-row gap-8">
         {/* Filters */}
-        <form action="/products" method="get" className="space-y-4 rounded-lg bg-bg-secondary p-4">
-          {sp.q ? <input type="hidden" name="q" value={sp.q} /> : null}
-          <h2 className="text-sm font-semibold">فیلترها</h2>
-          <div className="space-y-2 text-sm">
-            <p className="font-medium">دسته‌بندی</p>
-            {categories.map((c) => (
-              <label key={c} className="flex items-center gap-2">
-                <input
-                  type="radio"
-                  name="category"
-                  value={c}
-                  defaultChecked={sp.category === c}
-                />
-                {c}
-              </label>
-            ))}
-          </div>
-          <div className="space-y-2">
-            <p className="text-sm font-semibold">محدوده قیمت</p>
-            <input name="min" type="number" placeholder="از" defaultValue={sp.min ?? ""} className="w-full rounded border border-border px-2 py-1 text-sm" />
-            <input name="max" type="number" placeholder="تا" defaultValue={sp.max ?? ""} className="w-full rounded border border-border px-2 py-1 text-sm" />
-          </div>
-          <div className="space-y-2 text-sm">
-            <label className="flex items-center gap-2">
-              <input type="checkbox" name="available" value="1" defaultChecked={sp.available === "1"} />
-              فقط موجود
-            </label>
-          </div>
-          <div className="space-y-2">
-            <p className="text-sm font-semibold">مرتب‌سازی</p>
-            <select name="sort" defaultValue={sp.sort ?? "recommended"} className="w-full rounded border border-border px-2 py-1 text-sm">
-              <option value="recommended">پیش‌فرض</option>
-              <option value="price-asc">ارزان‌ترین</option>
-              <option value="price-desc">گران‌ترین</option>
-              <option value="newest">جدیدترین</option>
-            </select>
-          </div>
-          <button type="submit" className="w-full rounded-md bg-text-primary px-4 py-2 text-sm text-bg-secondary">
-            اعمال فیلتر
-          </button>
-          <Link href="/products" className="block text-center text-sm text-accent">
-            پاک کردن همه
-          </Link>
-        </form>
-
-        {/* Grid */}
-        <div className="space-y-6">
-          {result.items.length === 0 ? (
-            <div className="rounded-lg bg-bg-secondary p-6 text-center text-sm text-text-secondary">
-              محصولی یافت نشد.
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 gap-6 md:grid-cols-3">
-              {result.items.map((product) => (
-                <ProductCard key={product.id} product={product} />
+        <aside className="hidden lg:flex flex-col gap-6 w-64">
+          <div className="space-y-4">
+            <h2 className="text-sm font-semibold text-text-primary">فیلترها</h2>
+            <div className="space-y-2">
+              <p className="text-xs font-semibold text-text-secondary">دسته‌بندی</p>
+              {categories.map((c) => (
+                <label key={c} className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="category"
+                    value={c}
+                    defaultChecked={sp.category === c}
+                    className="rounded border-border border text-accent focus:ring-accent"
+                  />
+                  {c}
+                </label>
               ))}
             </div>
-          )}
+            <div className="space-y-2">
+              <p className="text-xs font-semibold text-text-secondary">محدوده قیمت</p>
+              <div className="grid grid-cols-2 gap-2">
+                <input name="min" type="number" placeholder="از" defaultValue={sp.min ?? ""} className="rounded border border-border px-2 py-1 text-sm focus:ring-2 focus:ring-accent focus:border-transparent outline-none" />
+                <input name="max" type="number" placeholder="تا" defaultValue={sp.max ?? ""} className="rounded border border-border px-2 py-1 text-sm focus:ring-2 focus:ring-accent focus:border-transparent outline-none" />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" name="available" value="1" defaultChecked={sp.available === "1"} className="rounded border-border text-accent focus:ring-accent" />
+                فقط موجود
+              </label>
+            </div>
+            <div className="space-y-2">
+              <p className="text-xs font-semibold text-text-secondary">مرتب‌سازی</p>
+              <select name="sort" defaultValue={sp.sort ?? "recommended"} className="w-full rounded border border-border px-2 py-1 text-sm focus:ring-2 focus:ring-accent focus:border-transparent outline-none">
+                <option value="recommended">پیش‌فرض</option>
+                <option value="price-asc">ارزان‌ترین</option>
+                <option value="price-desc">گران‌ترین</option>
+                <option value="newest">جدیدترین</option>
+              </select>
+            </div>
+          </div>
+          <div className="pt-4">
+            <button type="submit" form="filter-form" className="w-full rounded-md bg-text-primary px-4 py-2 text-sm text-bg-secondary hover:bg-deep-rose-gold transition-colors">
+              اعمال فیلتر
+            </button>
+            <Link href="/products" className="block text-center text-sm text-accent hover:underline">
+              پاک کردن همه
+            </Link>
+          </div>
+        </aside>
 
-          {/* Pagination */}
-          <div className="flex items-center justify-center gap-2 text-sm">
-            {Array.from({ length: result.totalPages }, (_, i) => i + 1).map((p) => (
-              <Link
-                key={p}
-                href={buildUrl({ page: String(p) })}
-                className={`rounded-md px-3 py-1 ${p === result.page ? "bg-text-primary text-bg-secondary" : "border border-border"}`}
-              >
-                {p}
-              </Link>
-            ))}
+        {/* Grid */}
+        <div className="flex-1">
+          <div className="flex items-center justify-between mb-4">
+            <h1 className="text-2xl font-semibold text-text-primary">محصولات</h1>
+            <p className="text-sm text-text-secondary">{result.total} محصول</p>
+          </div>
+          <form id="filter-form" action="/products" method="get" className="hidden">
+            {sp.q ? <input type="hidden" name="q" value={sp.q} /> : null}
+            {sp.category ? <input type="hidden" name="category" value={sp.category} /> : null}
+            {sp.min ? <input type="hidden" name="min" value={sp.min} /> : null}
+            {sp.max ? <input type="hidden" name="max" value={sp.max} /> : null}
+            {sp.available ? <input type="hidden" name="available" value="1" /> : null}
+            {sp.sort ? <input type="hidden" name="sort" value={sp.sort} /> : null}
+          </form>
+          <div className="space-y-6">
+            {result.items.length === 0 ? (
+              <div className="rounded-xl bg-bg-secondary p-12 text-center text-sm text-text-secondary border border-border">
+                محصولی یافت نشد.
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-4">
+                {result.items.map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+              </div>
+            )}
+            {/* Pagination */}
+            <div className="flex items-center justify-center gap-2 text-sm mt-4">
+              {Array.from({ length: result.totalPages }, (_, i) => i + 1).map((p) => (
+                <Link
+                  key={p}
+                  href={buildUrl({ page: String(p) })}
+                  className={`rounded-md px-3 py-1.5 ${p === result.page ? "bg-text-primary text-bg-secondary" : "border border-border text-text-primary hover:bg-bg-secondary"}`}
+                >
+                  {p}
+                </Link>
+              ))}
+            </div>
           </div>
         </div>
       </div>
+
     </div>
   );
 }
