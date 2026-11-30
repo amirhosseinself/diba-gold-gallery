@@ -26,11 +26,17 @@ const CartIcon = () => (
 export function CartCount() {
   const { count } = useCart();
   const [isOpen, setIsOpen] = useState(false);
+
   return (
     <Link href="/cart" aria-label="سبد خرید" className="relative">
       سبد خرید
       {count > 0 ? (
-        <span className="mr-1 rounded-full bg-accent px-2 py-0.5 text-xs text-bg-secondary">{count}</span>
+        <span
+          suppressHydrationWarning
+          className="mr-1 rounded-full bg-accent px-2 py-0.5 text-xs text-bg-secondary"
+        >
+          {count}
+        </span>
       ) : null}
       <button
         onClick={() => setIsOpen((prev) => !prev)}

@@ -20,6 +20,10 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "Diba Gold Gallery",
   description: "Modern editorial luxury gold jewelry",
+  icons: [
+    { url: "/ico.jpg", type: "image/jpeg", sizes: "32x32" },
+    { url: "/icon.jpg", type: "image/jpeg", sizes: "180x180" },
+  ],
 };
 
 export default function RootLayout({
