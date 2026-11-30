@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { CartIconButton } from "@/components/layout/CartIcon";
+import { CartCount } from "@/components/layout/CartCount";
 
 const categories = ["انگشتر", "گردنبند", "گوشواره", "دستبند"];
 
@@ -45,7 +45,7 @@ export function Header() {
           <Link href="/wishlist" aria-label="Wishlist" className="hover:text-accent focus:text-accent">
             علاقه‌مندی
           </Link>
-          <CartIconButton />
+          <CartCount />
         </div>
 
         {/* Mega Menu Overlay */}
