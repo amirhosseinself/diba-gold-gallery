@@ -23,19 +23,21 @@ export function Header() {
               key={cat}
               onMouseEnter={() => setMegaOpen(true)}
               onMouseLeave={() => setMegaOpen(false)}
-              className="relative group text-text-primary hover:text-accent transition-colors"
+              onFocus={() => setMegaOpen(true)}
+              onBlur={() => setMegaOpen(false)}
+              className="relative group text-text-primary hover:text-accent focus:text-accent transition-colors"
               aria-haspopup="true"
             >
               {cat}
             </button>
           ))}
-          <Link href="/collections" className="hover:text-accent">کالکشن‌ها</Link>
-          <Link href="/blog" className="hover:text-accent">بلاگ</Link>
-          <Link href="/about" className="hover:text-accent">درباره ما</Link>
+          <Link href="/collections" className="hover:text-accent focus:text-accent">کالکشن‌ها</Link>
+          <Link href="/blog" className="hover:text-accent focus:text-accent">بلاگ</Link>
+          <Link href="/about" className="hover:text-accent focus:text-accent">درباره ما</Link>
         </nav>
         <div className="flex items-center gap-3 text-sm">
-          <Link href="/search" aria-label="Search" className="hover:text-accent">جستجو</Link>
-          <Link href="/wishlist" aria-label="Wishlist" className="hover:text-accent">علاقه‌مندی</Link>
+          <Link href="/search" aria-label="Search" className="hover:text-accent focus:text-accent">جستجو</Link>
+          <Link href="/wishlist" aria-label="Wishlist" className="hover:text-accent focus:text-accent">علاقه‌مندی</Link>
           <CartCount />
         </div>
         {megaOpen && (
@@ -46,7 +48,7 @@ export function Header() {
                   <p className="text-sm font-medium text-text-secondary">{cat}</p>
                   <Link
                     href={`/categories/${encodeURIComponent(cat)}`}
-                    className="text-sm text-text-primary hover:text-accent"
+                    className="text-sm text-text-primary hover:text-accent focus:text-accent"
                   >
                     مشاهده همه
                   </Link>
@@ -54,7 +56,7 @@ export function Header() {
               ))}
               <div className="space-y-2">
                 <p className="text-sm font-medium text-text-secondary">کالکشن‌ها</p>
-                <Link href="/collections" className="text-sm text-text-primary hover:text-accent">
+                <Link href="/collections" className="text-sm text-text-primary hover:text-accent focus:text-accent">
                   مشاهده همه
                 </Link>
               </div>

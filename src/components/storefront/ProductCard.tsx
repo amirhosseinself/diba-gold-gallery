@@ -7,6 +7,22 @@ import { useWishlist } from "@/components/providers/WishlistProvider";
 import { useToast } from "@/components/providers/ToastProvider";
 import type { Product } from "@/features/products/types";
 
+const HeartIcon = ({ filled }: { filled: boolean }) => (
+  <svg
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill={filled ? "currentColor" : "none"}
+    stroke={filled ? "none" : "currentColor"}
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3.5.35-4.9 1.3L12 8.3l-1.6-1.3C9.1 3.35 7.3 3 5.5 3 3.8 3 2.4 4 2.4 5.5c0 2.3 1.5 4.05 3 5.5l7 7a1 1 0 0 0 1.4 0l7-7c1.49-1.46 3-3.21 3-5.5 0-1.26-1-2.3-2.4-3z" />
+  </svg>
+);
+
 export function ProductCard({ product }: { product: Product }) {
   const { addItem } = useCart();
   const { isWishlisted, toggle } = useWishlist();
@@ -15,7 +31,7 @@ export function ProductCard({ product }: { product: Product }) {
   const wishlisted = isWishlisted(product.id);
 
   return (
-    <article className="group flex flex-col gap-3 rounded-lg bg-surface border border-border hover:border-accent/50 transition-all duration-300">
+    <article className="group flex flex-col gap-3 rounded-lg bg-surface border border-border hover:border-accent/50 transition-colors duration-200">
       <div className="relative overflow-hidden rounded-lg bg-bg-secondary aspect-square">
         <Link href={`/products/${product.slug}`} className="block">
           <Image
@@ -44,15 +60,15 @@ export function ProductCard({ product }: { product: Product }) {
               show(wishlisted ? "حذف از علاقه‌مندی" : "افزودن به علاقه‌مندی");
             }}
             aria-pressed={wishlisted}
-            className={`rounded p-1.5 transition-colors ${wishlisted ? "bg-accent text-bg-secondary" : "bg-surface border border-border text-text-primary hover:bg-accent hover:text-bg-secondary"}`}
+            className={`rounded p-1.5 transition-colors duration-200 ${wishlisted ? "bg-accent text-bg-secondary" : "bg-surface border border-border text-text-primary hover:bg-accent hover:text-bg-secondary"}`}
             aria-label={wishlisted ? "حذف از علاقه‌مندی" : "افزودن به علاقه‌مندی"}
           >
-            ♥
+            <HeartIcon filled={wishlisted} />
           </button>
         </div>
       </div>
       <div className="space-y-1 pt-2">
-        <h3 className="text-sm font-medium text-text-primary group-hover:text-accent transition-colors">
+        <h3 className="text-sm font-medium text-text-primary group-hover:text-accent transition-colors duration-200">
           {product.name}
         </h3>
         <p className="text-xs text-text-secondary">
@@ -68,7 +84,7 @@ export function ProductCard({ product }: { product: Product }) {
               addItem(product);
               show("به سبد خرید اضافه شد");
             }}
-            className="flex-1 rounded-md bg-text-primary px-3 py-1.5 text-xs text-bg-secondary hover:bg-deep-rose-gold disabled:opacity-60 disabled:cursor-not-allowed"
+            className="flex-1 rounded-md bg-text-primary px-3 py-1.5 text-xs text-bg-secondary hover:bg-deep-rose-gold disabled:opacity-60 disabled:cursor-not-allowed transition-colors duration-200"
           >
             افزودن
           </button>

@@ -28,6 +28,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         {toasts.map((t) => (
           <div
             key={t.id}
+            role="alert"
+            aria-live="polite"
             className={`rounded-md px-4 py-2 text-sm text-bg-secondary shadow-lg ${
               t.type === "error" ? "bg-error" : "bg-text-primary"
             }`}

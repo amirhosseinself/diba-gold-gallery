@@ -64,7 +64,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
           type="search"
           name="q"
           defaultValue={sp.q ?? ""}
-          placeholder="جستجوی محصول..."
+          placeholder="جستجوی محصول…"
           className="flex-1 rounded-md border border-border px-3 py-2 text-sm focus:ring-2 focus:ring-accent focus:border-transparent outline-none"
         />
         <button type="submit" className="rounded-md bg-text-primary px-4 py-2 text-sm text-bg-secondary hover:bg-deep-rose-gold transition-colors">

@@ -52,7 +52,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           </div>
           <div className="grid grid-cols-4 gap-3">
             {["1", "2", "3", "4"].map((i) => (
-              <div key={i} className="aspect-square rounded-lg bg-bg-secondary overflow-hidden cursor-pointer hover:ring-2 hover:ring-accent transition-all">
+              <div key={i} className="aspect-square rounded-lg bg-bg-secondary overflow-hidden hover:ring-2 hover:ring-accent transition-colors duration-200">
                 <Image
                   src="/placeholder-jewelry.svg"
                   alt={product.name}

@@ -17,7 +17,7 @@ export function Footer() {
             <div className="space-y-3">
               <h4 className="text-text-primary font-semibold">درباره</h4>
               <p className="text-text-secondary">قزوین، مرکز خرید ایرانیان، طبقه سوم، پلاک ۷۹</p>
-              <p className="text-text-secondary">📞 ۰۲۸۳۳۳۵۲۹۰۱ · 📱 ۰۹۳۵۷۵۱۱۷۳۵</p>
+              <p className="text-text-secondary">تلفن: ۰۲۸۳۳۳۵۲۹۰۱ · موبایل: ۰۹۳۵۷۵۱۱۷۳۵</p>
             </div>
             <div className="space-y-3">
               <h4 className="text-text-primary font-semibold">لینک‌ها</h4>

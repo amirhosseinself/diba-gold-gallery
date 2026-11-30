@@ -6,6 +6,23 @@ import Link from "next/link";
 import { useWishlist } from "@/components/providers/WishlistProvider";
 import { useToast } from "@/components/providers/ToastProvider";
 
+const CloseIcon = () => (
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <line x1="18" y1="6" x2="6" y2="18" />
+    <line x1="6" y1="6" x2="18" y2="18" />
+  </svg>
+);
+
 export function MiniCartDrawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const { items, removeItem, updateQuantity, subtotal, clear } = useCart();
   const { remove } = useWishlist();
@@ -32,15 +49,18 @@ export function MiniCartDrawer({ isOpen, onClose }: { isOpen: boolean; onClose: 
         role="overlay"
         aria-label="بستن سبد خرید"
       />
-      <div className="fixed inset-y-0 right-0 z-50 w-full max-w-md bg-surface border-l border-border shadow-2xl flex flex-col transition-transform duration-300 ease-in-out rtl:right-0 rtl:left-full">
+      <div
+        className="fixed inset-y-0 right-0 z-50 w-full max-w-md bg-surface border-l border-border shadow-lg flex flex-col transition-transform duration-300 ease-in-out rtl:right-0 rtl:left-full"
+        style={{ overscrollBehavior: "contain" }}
+      >
         <div className="absolute top-0 right-0 left-0 z-10 flex items-center justify-between px-4 py-3 border-b border-border">
           <h2 className="text-lg font-semibold text-text-primary">سبد خرید</h2>
           <button
             onClick={onClose}
-            className="rounded-full p-2 hover:bg-bg-secondary text-text-secondary focus:outline-none"
+            className="rounded-full p-2 hover:bg-bg-secondary text-text-secondary focus-visible:outline-accent focus-visible:outline-2 focus-visible:outline-offset-2"
             aria-label="بستن سبد خرید"
           >
-            ✕
+            <CloseIcon />
           </button>
         </div>
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
