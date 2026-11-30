@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ProductCard } from "@/components/storefront/ProductCard";
 
 export const instant = false;
-import { mockProducts, categories } from "@/features/products/mock";
+import { getCatalogProducts, getCategories } from "@/server/products/repository";
 import { filterProducts, sortProducts, paginate, type SortOption } from "@/features/products/catalog";
 
 type SearchParams = {
@@ -17,6 +17,9 @@ type SearchParams = {
 
 export default async function ProductsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const sp = await searchParams;
+  const products = await getCatalogProducts();
+  const dbCategories = await getCategories();
+  const categories = dbCategories.map((c) => c.name);
   const filters = {
     query: sp.q,
     category: sp.category,
@@ -28,7 +31,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
     pageSize: 8,
   };
 
-  const filtered = filterProducts(mockProducts, filters);
+  const filtered = filterProducts(products, filters);
   const sorted = sortProducts(filtered, filters.sort);
   const result = paginate(sorted, filters.page, filters.pageSize);
 

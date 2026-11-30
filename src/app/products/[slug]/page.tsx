@@ -3,19 +3,34 @@ import { notFound } from "next/navigation";
 
 export const instant = false;
 import Image from "next/image";
-import { mockProducts } from "@/features/products/mock";
+import { getProductBySlug } from "@/server/products/repository";
 import { ProductActions } from "@/components/storefront/ProductActions";
+import type { Product } from "@/features/products/types";
 
 type Params = { slug: string };
 
-export function generateStaticParams() {
-  return mockProducts.map((p) => ({ slug: p.slug }));
-}
+// generateStaticParams removed; products are fetched at request time
 
 export default async function ProductDetailPage({ params }: { params: Promise<Params> }) {
   const { slug } = await params;
-  const product = mockProducts.find((p) => p.slug === slug);
-  if (!product) notFound();
+  const dbProduct = await getProductBySlug(slug);
+  if (!dbProduct) notFound();
+  const product: Product = {
+    id: dbProduct.id,
+    name: dbProduct.name,
+    slug: dbProduct.slug,
+    category: "محصول",
+    purity: dbProduct.purity,
+    grossWeight: Number(dbProduct.grossWeight),
+    stoneWeight: dbProduct.stoneWeight ? Number(dbProduct.stoneWeight) : undefined,
+    netWeight: Number(dbProduct.netWeight),
+    manualPrice: Number(dbProduct.manualPrice),
+    currency: "TOMAN",
+    imageUrl: dbProduct.images[0]?.url ?? "/placeholder-jewelry.svg",
+    isPublished: dbProduct.isPublished,
+    isAvailable: dbProduct.isAvailable,
+    createdAt: dbProduct.createdAt.toISOString(),
+  };
 
   const formatter = new Intl.NumberFormat("fa-IR");
 

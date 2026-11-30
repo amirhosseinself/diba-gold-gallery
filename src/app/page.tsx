@@ -1,14 +1,17 @@
 import Link from "next/link";
 import { ProductCard } from "@/components/storefront/ProductCard";
-import { mockProducts } from "@/features/products/mock";
+import { getCatalogProducts } from "@/server/products/repository";
 
-export default function HomePage() {
-  const featured = mockProducts.filter((p) => p.isPublished);
+export const instant = false;
+
+export default async function HomePage() {
+  const products = await getCatalogProducts();
+  const featured = products.filter((p) => p.isPublished);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 space-y-12">
       {/* Announcement */}
-      <div className="rounded-md bg-soft-ivory-gray/60 px-4 py-2 text-center text-sm text-text-primary">
+      <div className="rounded-md bg-duck-egg/60 px-4 py-2 text-center text-sm text-text-primary">
         قیمت طلا: ۲۵٬۹۹۷٬۰۰۰ تومان · تماس: ۰۲۸۳۳۳۵۲۹۰۱
       </div>
 
@@ -43,7 +46,7 @@ export default function HomePage() {
             <a
               key={c}
               href={`/products?category=${encodeURIComponent(c)}`}
-              className="rounded-lg bg-bg-secondary p-6 text-center text-sm font-medium hover:bg-soft-ivory-gray/40"
+              className="rounded-lg bg-bg-secondary p-6 text-center text-sm font-medium hover:bg-duck-egg/40"
             >
               {c}
             </a>
@@ -62,7 +65,7 @@ export default function HomePage() {
       </section>
 
       {/* Trust */}
-      <section className="rounded-2xl bg-warm-nude/60 p-6 text-center text-sm text-text-primary">
+      <section className="rounded-2xl bg-duck-egg/40 p-6 text-center text-sm text-text-primary">
         گالری طلای دیبا · قزوین، مرکز خرید ایرانیان، طبقه سوم، پلاک ۷۹ · ۰۲۸۳۳۳۵۲۹۰۱
       </section>
     </div>

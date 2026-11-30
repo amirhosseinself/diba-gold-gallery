@@ -7,6 +7,7 @@ import { useCart } from "@/components/providers/CartProvider";
 export function CartCount() {
   const { count } = useCart();
   const [mounted, setMounted] = useState(false);
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => setMounted(true), []);
   return (
     <Link href="/cart" aria-label="Cart" className="relative">

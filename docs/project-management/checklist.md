@@ -2,9 +2,9 @@
 
 ## Phase 7.1: Project Foundation
 - [x] Folder structure created.
-- [x] Design tokens configured (refined palette).
+- [x] Design tokens configured (final brand palette).
 - [x] RTL + Persian fonts configured.
-- [x] Prisma schema + client.
+- [x] Prisma 7 schema + client.
 - [x] Application shell (header/footer).
 - [x] TypeScript/lint/build pass.
 
@@ -14,7 +14,7 @@
 - [x] Product detail.
 
 ## Phase 7.3: Product Catalog
-- [x] Mock data.
+- [x] Database-backed catalog.
 - [x] Product cards (interactive).
 - [x] Search (Persian/Arabic normalization, partial matches, empty state).
 - [x] Category filtering.
@@ -24,13 +24,20 @@
 - [x] URL state restoration.
 
 ## Phase 7.4: Shopping Core
-- [x] Cart.
-- [x] Wishlist.
+- [x] Cart (add/remove/update, persistence, empty state).
+- [x] Wishlist (toggle/persist, empty state).
+- [x] Product detail actions.
 - [ ] Checkout UI.
-- [ ] Order creation (blocked: no DB).
+- [ ] Order creation (DB ready).
 
 ## Phase 7.5: Admin Foundation
 - [ ] Not started.
+
+## Phase 7.6: Brand + PostgreSQL
+- [x] Brand tokens updated.
+- [x] DB connected & migrated.
+- [x] Seed completed.
+- [x] Catalog from DB.
 
 ## Phases 8–12
 - [ ] Not started.
