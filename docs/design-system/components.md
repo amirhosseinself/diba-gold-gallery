@@ -1,0 +1,57 @@
+# Component Specifications — Diba Gold Gallery
+
+**Status:** Initial inventory based on Doris reference patterns. Detailed specs in Phase 5.
+
+## Layout
+
+- Header (top bar with gold price, phone, logo, search, wishlist, cart, account).
+- Mega menu (categories, collections, merchandising).
+- Footer (links, support info, social, copyright).
+- Container / grid system.
+
+## Product
+
+- Product card (image, badges, name, price).
+- Product gallery (to be validated: zoom, thumbnails).
+- Variant selector (size, color, branch).
+- Specs list (weight, wage).
+- Size guide modal/link.
+- Shipping info block.
+- Add to cart button.
+
+## Catalog
+
+- Filter panel (price range, subcategory checkboxes).
+- Sort selector.
+- Pagination.
+- Breadcrumbs.
+- Empty state with trending suggestions.
+
+## Cart & Checkout
+
+- Cart item row.
+- Cart summary.
+- Empty cart state.
+- Checkout steps (address, shipping, payment, confirmation).
+
+## Account
+
+- Login form (mobile number).
+- OTP verification (TBD).
+- Order list/detail.
+
+## Shared UI
+
+- Button, Input, Select, Checkbox, Radio.
+- Modal/Drawer (mobile filter).
+- Toast/notification.
+- Badge.
+- Skeleton loaders.
+- Image with fallback.
+
+## Accessibility Requirements
+
+- Keyboard operable.
+- Focus visible.
+- Sufficient contrast.
+- Screen-reader labels for icon buttons.
