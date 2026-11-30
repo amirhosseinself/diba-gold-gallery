@@ -9,8 +9,8 @@ import type { Product } from "@/features/products/types";
 
 const HeartIcon = ({ filled }: { filled: boolean }) => (
   <svg
-    width="16"
-    height="16"
+    width="18"
+    height="18"
     viewBox="0 0 24 24"
     fill={filled ? "currentColor" : "none"}
     stroke={filled ? "none" : "currentColor"}
@@ -31,7 +31,7 @@ export function ProductCard({ product }: { product: Product }) {
   const wishlisted = isWishlisted(product.id);
 
   return (
-    <article className="group flex flex-col gap-3 rounded-lg bg-surface border border-border hover:border-accent/50 transition-colors duration-200">
+    <article className="group flex flex-col gap-4 rounded-xl bg-surface border border-border hover:border-accent/50 transition-all duration-300 hover:shadow-md">
       <div className="relative overflow-hidden rounded-lg bg-bg-secondary aspect-square">
         <Link href={`/products/${product.slug}`} className="block">
           <Image
@@ -49,7 +49,7 @@ export function ProductCard({ product }: { product: Product }) {
             <span className="text-xs font-medium text-bg-secondary">ناموجود</span>
           </div>
         )}
-        <div className="absolute top-2 left-2 flex gap-1">
+        <div className="absolute top-2 right-2 flex gap-1">
           <span className="text-xs font-medium bg-duck-egg px-2 py-0.5 rounded text-text-primary">
             {product.purity}
           </span>
@@ -67,14 +67,14 @@ export function ProductCard({ product }: { product: Product }) {
           </button>
         </div>
       </div>
-      <div className="space-y-1 pt-2">
+      <div className="space-y-2 pt-3">
         <h3 className="text-sm font-medium text-text-primary group-hover:text-accent transition-colors duration-200">
           {product.name}
         </h3>
         <p className="text-xs text-text-secondary">
           {product.purity} · {product.netWeight} گرم
         </p>
-        <p className="text-sm font-semibold text-price">
+        <p className="text-sm font-bold text-price">
           {formatter.format(product.manualPrice)} تومان
         </p>
         <div className="flex gap-2">
@@ -84,7 +84,7 @@ export function ProductCard({ product }: { product: Product }) {
               addItem(product);
               show("به سبد خرید اضافه شد");
             }}
-            className="flex-1 rounded-md bg-text-primary px-3 py-1.5 text-xs text-bg-secondary hover:bg-deep-rose-gold disabled:opacity-60 disabled:cursor-not-allowed transition-colors duration-200"
+            className="flex-1 rounded-md bg-deep-teal px-3 py-1.5 text-xs text-bg-secondary hover:bg-deep-rose-gold disabled:opacity-60 disabled:cursor-not-allowed transition-colors duration-200"
           >
             افزودن
           </button>

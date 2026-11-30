@@ -13,7 +13,7 @@ export function Footer() {
               گالری طلای دیبا · ارائه‌دهنده انواع طلاهای خاص و مدرن ۱۸ عیار
             </p>
           </div>
-          <div className="grid grid-cols-2 gap-8 md:grid-cols-4 text-sm text-text-secondary">
+          <div className="grid grid-cols-2 gap-6 md:grid-cols-4 text-sm text-text-secondary">
             <div className="space-y-3">
               <h4 className="text-text-primary font-semibold">درباره</h4>
               <p className="text-text-secondary">قزوین، مرکز خرید ایرانیان، طبقه سوم، پلاک ۷۹</p>

@@ -7,8 +7,8 @@ import { MiniCartDrawer } from "@/components/storefront/MiniCartDrawer";
 
 const CartIcon = () => (
   <svg
-    width="18"
-    height="18"
+    width="20"
+    height="20"
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
@@ -28,24 +28,20 @@ export function CartCount() {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <Link href="/cart" aria-label="سبد خرید" className="relative">
-      سبد خرید
-      {count > 0 ? (
-        <span
-          suppressHydrationWarning
-          className="mr-1 rounded-full bg-accent px-2 py-0.5 text-xs text-bg-secondary"
-        >
-          {count}
-        </span>
-      ) : null}
+    <div className="relative">
       <button
         onClick={() => setIsOpen((prev) => !prev)}
-        className="ml-2 hidden md:block p-2 hover:bg-bg-secondary rounded-full"
-        aria-label="باز کردن سبد خرید"
+        className="relative p-2 hover:bg-bg-secondary rounded-full transition-colors"
+        aria-label="سبد خرید"
       >
         <CartIcon />
+        {count > 0 ? (
+          <span className="absolute top-0 right-0 rounded-full bg-accent px-2 py-0.5 text-xs text-bg-secondary">
+            {count}
+          </span>
+        ) : null}
       </button>
       <MiniCartDrawer isOpen={isOpen} onClose={() => setIsOpen(false)} />
-    </Link>
+    </div>
   );
 }
