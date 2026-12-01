@@ -12,6 +12,11 @@ import {
 
 export const instant = false;
 
+export const metadata = {
+  title: "محصولات",
+  description: "مجموعه کامل طلا و جواهرات ۱۸ عیار دیبا گالری؛ انگشتر، گردنبند، گوشواره و دستبند با طراحی مدرن.",
+};
+
 type SearchParams = {
   q?: string;
   category?: string;

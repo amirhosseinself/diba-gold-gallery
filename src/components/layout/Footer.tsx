@@ -7,8 +7,17 @@ const quickLinks = [
   { href: "/collections", label: "کالکشن‌ها" },
   { href: "/blog", label: "بلاگ" },
   { href: "/about", label: "درباره ما" },
+  { href: "/stores", label: "فروشگاه" },
   { href: "/contact", label: "تماس با ما" },
   { href: "/faq", label: "سؤالات متداول" },
+];
+
+const serviceLinks = [
+  { href: "/shipping", label: "ارسال و تحویل" },
+  { href: "/returns", label: "بازگشت کالا" },
+  { href: "/size-guide", label: "راهنمای سایز" },
+  { href: "/privacy", label: "حریم خصوصی" },
+  { href: "/cooperation", label: "همکاری با ما" },
 ];
 
 const categoryLinks = [
@@ -120,9 +129,22 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col gap-2 border-t border-border pt-6 text-xs text-text-secondary sm:flex-row sm:items-center sm:justify-between">
-          <p>© ۲۰۲۶ گالری طلای دیبا. تمامی حقوق محفوظ است.</p>
-          <p>طراحی شده برای تجربه‌ای آرام و لوکس از خرید طلا.</p>
+        <div className="mt-10 space-y-4 border-t border-border pt-6 text-xs text-text-secondary">
+          <nav aria-label="خدمات مشتریان" className="flex flex-wrap gap-x-5 gap-y-2">
+            {serviceLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="inline-block py-0.5 transition-colors duration-200 hover:text-deep-rose-gold"
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <p>© ۲۰۲۶ گالری طلای دیبا. تمامی حقوق محفوظ است.</p>
+            <p>طراحی شده برای تجربه‌ای آرام و لوکس از خرید طلا.</p>
+          </div>
         </div>
       </div>
     </footer>

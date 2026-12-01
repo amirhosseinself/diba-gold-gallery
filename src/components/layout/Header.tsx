@@ -24,6 +24,7 @@ const categories = [
 
 const navLinks = [
   { href: "/collections", label: "کالکشن‌ها" },
+  { href: "/blog", label: "بلاگ" },
   { href: "/about", label: "درباره ما" },
   { href: "/contact", label: "تماس" },
 ];

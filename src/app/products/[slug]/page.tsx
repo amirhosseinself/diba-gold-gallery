@@ -10,6 +10,32 @@ export const instant = false;
 
 const faNumber = new Intl.NumberFormat("fa-IR");
 
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const product = await getProductBySlug(slug);
+  if (!product) return { title: "محصول" };
+
+  const description =
+    product.description ??
+    `${product.name} با عیار ${product.purity} از دیبا گالری؛ طراحی مدرن و اصالت تضمین‌شده.`;
+
+  return {
+    title: product.name,
+    description,
+    openGraph: {
+      title: product.name,
+      description,
+      type: "website",
+      images: product.images[0]?.url ? [{ url: product.images[0].url }] : undefined,
+    },
+    alternates: { canonical: `/products/${product.slug}` },
+  };
+}
+
 export default async function ProductDetailPage({
   params,
 }: {

@@ -1,23 +1,26 @@
 # Progress — Diba Gold Gallery
 
 ## Current Phase
-Phase 8: Complete Application Skeleton (implemented).
+Phase 8: Complete Application Skeleton (implemented). Phase 10 (Content & SEO) partially implemented.
 
 ## Completed
-- All planned storefront routes.
-- Categories, collections, blog, business pages.
+- All planned storefront routes: home, products + detail, categories + detail, collections + detail, search, wishlist, cart, checkout, blog + detail, about, contact, stores, faq.
+- Policy and support pages: shipping, returns, privacy, size guide, cooperation.
 - Checkout (pending order creation).
-- Account routes (auth pending).
+- Account routes with honest "auth not active yet" placeholders (account, profile, addresses, orders list/detail).
 - Admin dashboard + CRUD (products, categories) + guard.
-- Orders list/detail.
-- SEO/basic metadata.
+- Order list/detail wired to the Prisma `Order`/`OrderItem` schema.
+- SEO: metadata per page, dynamic product metadata, `robots.ts`, `sitemap.ts` covering static, product, category, collection and blog routes.
+- Footer customer-service links and real gallery contact information.
 - TypeScript/lint/build pass.
 
 ## In Progress
-- Auth integration, payment integration.
+- Phase 10 remaining: final content pass and keyword mapping (see `docs/architecture/sitemap.md`).
+- Phases 9 and 11–12: UI audit, visual refinement, QA, deployment.
 
 ## Blocked
-- Production auth provider not selected.
+- Production auth provider not selected (`open-questions.md`).
+- Payment gateway and SMS/OTP provider not selected.
 
 ## Not Started
 - Phases 9–12 (UI audit, visual refinement, QA, deployment).

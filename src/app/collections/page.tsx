@@ -3,15 +3,32 @@ import { getCollections } from "@/server/collections/repository";
 
 export const instant = false;
 
+export const metadata = {
+  title: "کالکشن‌ها",
+  description: "کالکشن‌های منتخب دیبا گالری با طراحی مدرن و اصالت تضمین‌شده.",
+};
+
 export default async function CollectionsPage() {
   const collections = await getCollections();
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 space-y-6">
-      <h1 className="text-2xl font-semibold">کالکشن‌ها</h1>
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <nav aria-label="مسیر صفحه" className="mb-6 text-xs text-text-secondary">
+        <Link href="/" className="hover:text-deep-rose-gold">خانه</Link>
+        <span aria-hidden="true"> / </span>
+        <span className="text-text-primary">کالکشن‌ها</span>
+      </nav>
+      <h1 className="text-2xl font-semibold text-text-primary sm:text-3xl">کالکشن‌ها</h1>
+      <p className="mt-3 text-sm leading-7 text-text-secondary">مجموعه‌های انتخاب‌شده برای سلیقه‌های خاص.</p>
+      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {collections.map((c) => (
-          <Link key={c.id} href={`/collections/${c.slug}`} className="rounded-lg bg-bg-secondary p-6 text-center text-sm font-medium hover:bg-duck-egg/40">
-            {c.name}
+          <Link
+            key={c.id}
+            href={`/collections/${c.slug}`}
+            className="group rounded-2xl border border-border bg-surface p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-accent hover:shadow-md"
+          >
+            <span className="block text-base font-semibold text-text-primary transition-colors group-hover:text-deep-rose-gold">{c.name}</span>
+            {c.description ? <span className="mt-2 block text-sm leading-7 text-text-secondary line-clamp-2">{c.description}</span> : null}
+            <span className="mt-4 inline-flex text-xs font-medium text-deep-rose-gold">مشاهده کالکشن →</span>
           </Link>
         ))}
       </div>
