@@ -288,11 +288,7 @@ export function Header() {
           )}
         </button>
 
-        <Link
-          href="/"
-          className="flex shrink-0 items-center gap-2.5"
-          aria-label="دیبا گالری — صفحه اصلی"
-        >
+        <Link href="/" className="flex shrink-0 items-center gap-2.5">
           <Image
             src="/icon.jpg"
             alt=""

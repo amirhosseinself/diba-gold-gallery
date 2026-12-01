@@ -36,7 +36,7 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.4fr]">
           <div>
-            <Link href="/" className="inline-flex items-center gap-3" aria-label="دیبا گالری">
+            <Link href="/" className="inline-flex items-center gap-3">
               <Image
                 src="/icon.jpg"
                 alt=""

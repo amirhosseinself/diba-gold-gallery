@@ -131,3 +131,56 @@ export function CheckIcon(props: IconProps) {
     </IconBase>
   );
 }
+
+export function ChevronLeftIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <path d="m14.5 6-6 6 6 6" />
+    </IconBase>
+  );
+}
+
+export function ChevronRightIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <path d="m9.5 6 6 6-6 6" />
+    </IconBase>
+  );
+}
+
+export function ShieldCheckIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <path d="M12 21c4.5-2.2 7-5.6 7-10V5.5L12 3 5 5.5V11c0 4.4 2.5 7.8 7 10Z" />
+      <path d="m8.8 11.8 2.2 2.2 4.2-4.4" />
+    </IconBase>
+  );
+}
+
+export function GemIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <path d="m6 3-4 6 10 12L22 9l-4-6H6Z" />
+      <path d="M2 9h20M9.5 3 8 9l4 12M14.5 3 16 9l-4 12" />
+    </IconBase>
+  );
+}
+
+export function TruckIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <path d="M3 7h11v9H3zM14 10h4l3 3v3h-7" />
+      <circle cx="7" cy="18" r="1.6" />
+      <circle cx="18" cy="18" r="1.6" />
+    </IconBase>
+  );
+}
+
+export function SparklesIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <path d="M12 3.5 13.7 9l5.5 1.7-5.5 1.7L12 18l-1.7-5.6L4.8 10.7 10.3 9 12 3.5Z" />
+      <path d="M18.5 15.5 19.3 18l2.5.8-2.5.8-.8 2.4-.8-2.4-2.4-.8 2.4-.8.8-2.5Z" />
+    </IconBase>
+  );
+}
