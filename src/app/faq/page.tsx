@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { FaqAccordion } from "@/components/ui/FaqAccordion";
+import { ArrowLeftIcon } from "@/components/ui/icons";
 import { faqs } from "@/features/content/faq";
 
 export const metadata = {
@@ -23,8 +24,9 @@ export default function FaqPage() {
       <div className="mt-10 rounded-2xl border border-dashed border-accent/60 bg-surface/60 p-5">
         <p className="text-sm font-medium text-text-primary">هنوز سوالی دارید؟</p>
         <p className="mt-2 text-sm text-text-secondary">با ما تماس بگیرید یا پیام بگذارید.</p>
-        <Link href="/contact" className="mt-3 inline-flex text-sm font-medium text-deep-rose-gold hover:text-text-primary">
-          رفتن به صفحه تماس →
+        <Link href="/contact" className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-deep-rose-gold hover:text-text-primary">
+          رفتن به صفحه تماس
+          <ArrowLeftIcon className="h-3.5 w-3.5" />
         </Link>
       </div>
     </div>

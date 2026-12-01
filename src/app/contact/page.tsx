@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ContactForm } from "@/components/storefront/ContactForm";
+import { ArrowLeftIcon } from "@/components/ui/icons";
 
 export const metadata = {
   title: "تماس با ما",
@@ -86,8 +87,9 @@ export default function ContactPage() {
               <p className="mt-2 text-xs leading-6 text-text-secondary">
                 پیش از مراجعه حضوری، موجودی یا جزئیات محصول موردنظر را بپرسید تا زمان شما ذخیره شود.
               </p>
-              <Link href="/products" className="mt-3 inline-flex text-sm font-medium text-deep-rose-gold hover:text-text-primary">
-                مشاهده محصولات →
+              <Link href="/products" className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-deep-rose-gold hover:text-text-primary">
+                مشاهده محصولات
+                <ArrowLeftIcon className="h-3.5 w-3.5" />
               </Link>
             </div>
           </aside>

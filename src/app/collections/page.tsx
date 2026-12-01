@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowLeftIcon } from "@/components/ui/icons";
 import { getCollections } from "@/server/collections/repository";
 
 export const instant = false;
@@ -39,7 +40,10 @@ export default async function CollectionsPage() {
             <div className="p-5">
               <span className="block text-base font-semibold text-text-primary transition-colors group-hover:text-deep-rose-gold">{c.name}</span>
               {c.description ? <span className="mt-2 block text-sm leading-7 text-text-secondary line-clamp-2">{c.description}</span> : null}
-              <span className="mt-4 inline-flex text-xs font-medium text-deep-rose-gold">مشاهده کالکشن →</span>
+              <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-deep-rose-gold">
+                مشاهده کالکشن
+                <ArrowLeftIcon className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-x-0.5" />
+              </span>
             </div>
           </Link>
         ))}

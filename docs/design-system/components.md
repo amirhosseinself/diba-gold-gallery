@@ -48,7 +48,7 @@
 - Badge.
 - Skeleton loaders.
 - Image with fallback.
-- Product rail (`ProductRail`): horizontal snap-scroll cards with RTL-aware prev/next controls; touch swipe on mobile.
+- Product rail (`ProductRail`): horizontal snap-scroll cards with RTL-aware prev/next controls and page dots; touch swipe on mobile.
 - FAQ accordion (`FaqAccordion`): accessible single-open accordion with animated height and `aria-expanded`/`aria-controls`; shared data in `features/content/faq.ts`.
 
 ## Accessibility Requirements

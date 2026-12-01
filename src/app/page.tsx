@@ -22,10 +22,26 @@ import {
 export const instant = false;
 
 const categories = [
-  { name: "انگشتر", hint: "حلقه و انگشتر" },
-  { name: "گردنبند", hint: "گردنبند و آویز" },
-  { name: "گوشواره", hint: "گوشواره و میخ" },
-  { name: "دستبند", hint: "دستبند و النگو" },
+  {
+    name: "انگشتر",
+    hint: "حلقه و انگشتر",
+    image: "/images/products/ring-minimal.jpg",
+  },
+  {
+    name: "گردنبند",
+    hint: "گردنبند و آویز",
+    image: "/images/products/necklace-moon.jpg",
+  },
+  {
+    name: "گوشواره",
+    hint: "گوشواره و میخ",
+    image: "/images/products/earring-hoop.jpg",
+  },
+  {
+    name: "دستبند",
+    hint: "دستبند و النگو",
+    image: "/images/products/bracelet-chain.jpg",
+  },
 ];
 
 const values = [
@@ -70,13 +86,14 @@ export default async function HomePage() {
   const latest = published.slice(0, 4);
   const latestIds = new Set(latest.map((product) => product.id));
   const curated = published.filter(
-    (product) => !latestIds.has(product.id) && product.isAvailable
+    (product) => !latestIds.has(product.id) && product.isAvailable,
   );
-  const railProducts = curated.length >= 4 ? curated.slice(0, 8) : published.slice(0, 8);
+  const railProducts =
+    curated.length >= 4 ? curated.slice(0, 8) : published.slice(0, 8);
   const featuredCollections = collections.slice(0, 3);
 
   return (
-    <div className="mx-auto max-w-7xl space-y-14 px-4 py-8 sm:px-6 lg:space-y-20 lg:px-8">
+    <div className="mx-auto max-w-7xl space-y-10 px-4 py-8 sm:px-6 lg:space-y-14 lg:px-8">
       {/* Announcement */}
       <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 rounded-xl border border-accent/25 bg-duck-egg/60 px-5 py-3 text-center text-xs text-text-primary sm:text-sm">
         <span className="inline-flex items-center gap-2">
@@ -114,8 +131,8 @@ export default async function HomePage() {
               طلاهای خاص و مدرن
             </h1>
             <p className="max-w-md text-sm leading-7 text-text-secondary sm:text-base">
-              مجموعه‌ای منتخب از جواهرات ۱۸ عیار با طراحی مدرن، عیار دقیق و اصالت
-              تضمین‌شده؛ ساخته‌شده برای لحظه‌های ماندگار.
+              مجموعه‌ای منتخب از جواهرات ۱۸ عیار با طراحی مدرن، عیار دقیق و
+              اصالت تضمین‌شده؛ ساخته‌شده برای لحظه‌های ماندگار.
             </p>
 
             <form action="/search" role="search" className="relative max-w-md">
@@ -201,30 +218,48 @@ export default async function HomePage() {
         </div>
 
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          {categories.map((category) => {
+          {categories.map((category, index) => {
             const count = published.filter(
-              (product) => product.category === category.name
+              (product) => product.category === category.name,
             ).length;
 
             return (
               <Link
                 key={category.name}
                 href={`/products?category=${encodeURIComponent(category.name)}`}
-                className="group flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-4 py-5 transition-colors duration-200 hover:border-accent sm:px-5 sm:py-6"
+                className="group relative overflow-hidden rounded-[1.5rem] border border-border bg-surface shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-accent hover:shadow-[0_24px_50px_-30px_rgba(64,84,84,0.55)]"
               >
-                <span className="min-w-0">
-                  <span className="block text-sm font-semibold text-text-primary transition-colors duration-200 group-hover:text-deep-rose-gold sm:text-base">
-                    {category.name}
+                <div className="relative aspect-[4/5] overflow-hidden bg-bg-primary">
+                  <Image
+                    src={category.image}
+                    alt=""
+                    fill
+                    sizes="(min-width: 1024px) 25vw, 50vw"
+                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-text-primary/90 via-text-primary/25 to-transparent" />
+                  <span className="absolute end-4 top-4 text-[10px] font-medium tracking-[0.24em] text-white/55">
+                    {new Intl.NumberFormat("fa-IR", { minimumIntegerDigits: 2 }).format(
+                      index + 1,
+                    )}
                   </span>
-                  <span className="mt-1 block text-[11px] text-text-secondary">
-                    {count > 0
-                      ? `${new Intl.NumberFormat("fa-IR").format(count)} محصول`
-                      : category.hint}
-                  </span>
-                </span>
-                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border text-text-secondary transition-colors duration-200 group-hover:border-accent group-hover:text-deep-rose-gold">
-                  <ArrowLeftIcon className="h-4 w-4" />
-                </span>
+                  <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4">
+                    <div className="min-w-0">
+                      <span className="inline-flex rounded-full border border-white/20 bg-white/10 px-2 py-0.5 text-[10px] text-white/85 backdrop-blur-sm">
+                        {count > 0
+                          ? `${new Intl.NumberFormat("fa-IR").format(count)} محصول`
+                          : category.hint}
+                      </span>
+                      <h3 className="mt-2 text-base font-semibold text-white sm:text-lg">
+                        {category.name}
+                      </h3>
+                      <p className="mt-0.5 text-[11px] text-white/65">{category.hint}</p>
+                    </div>
+                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/10 text-white backdrop-blur-sm transition-colors duration-300 group-hover:border-accent group-hover:bg-accent group-hover:text-text-primary">
+                      <ArrowLeftIcon className="h-4 w-4 transition-transform duration-300 group-hover:-translate-x-0.5" />
+                    </span>
+                  </div>
+                </div>
               </Link>
             );
           })}
@@ -277,7 +312,9 @@ export default async function HomePage() {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-text-primary/80 via-text-primary/15 to-transparent" />
                   <div className="absolute inset-x-0 bottom-0 p-5">
-                    <h3 className="text-lg font-semibold text-white">{collection.name}</h3>
+                    <h3 className="text-lg font-semibold text-white">
+                      {collection.name}
+                    </h3>
                     {collection.description ? (
                       <p className="mt-1.5 line-clamp-2 text-xs leading-6 text-white/80">
                         {collection.description}
@@ -309,7 +346,9 @@ export default async function HomePage() {
             <p className="text-[10px] uppercase tracking-[0.22em] text-deep-rose-gold">
               18K Gold
             </p>
-            <p className="mt-1 text-sm font-medium text-text-primary">ظرافت در هر جزئیات</p>
+            <p className="mt-1 text-sm font-medium text-text-primary">
+              ظرافت در هر جزئیات
+            </p>
           </div>
         </div>
         <div>
@@ -320,9 +359,9 @@ export default async function HomePage() {
             طلا، روایتگر لحظه‌های شما
           </h2>
           <p className="mt-4 text-sm leading-8 text-text-secondary sm:text-base">
-            در دیبا گالری، هر قطعه با نگاه به جزئیات انتخاب می‌شود؛ از فرم و پرداخت
-            سطح تا تناسب وزن و راحتی استفاده. هدف ما این است که جواهر شما سال‌ها
-            همراه روزهای مهم زندگی‌تان بماند.
+            در دیبا گالری، هر قطعه با نگاه به جزئیات انتخاب می‌شود؛ از فرم و
+            پرداخت سطح تا تناسب وزن و راحتی استفاده. هدف ما این است که جواهر شما
+            سال‌ها همراه روزهای مهم زندگی‌تان بماند.
           </p>
           <ul className="mt-5 space-y-3">
             {[
@@ -330,7 +369,10 @@ export default async function HomePage() {
               "طراحی مدرن و قابل استفاده روزمره",
               "همراهی و مشاوره پیش از انتخاب",
             ].map((item) => (
-              <li key={item} className="flex items-start gap-2.5 text-sm text-text-primary">
+              <li
+                key={item}
+                className="flex items-start gap-2.5 text-sm text-text-primary"
+              >
                 <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-duck-egg/70 text-deep-teal">
                   <CheckIcon className="h-3.5 w-3.5" />
                 </span>
@@ -387,8 +429,12 @@ export default async function HomePage() {
             <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-bg-primary text-deep-rose-gold">
               <value.icon className="h-5 w-5" />
             </span>
-            <h3 className="mt-3 text-sm font-semibold text-text-primary">{value.title}</h3>
-            <p className="mt-1.5 text-xs leading-6 text-text-secondary">{value.description}</p>
+            <h3 className="mt-3 text-sm font-semibold text-text-primary">
+              {value.title}
+            </h3>
+            <p className="mt-1.5 text-xs leading-6 text-text-secondary">
+              {value.description}
+            </p>
           </article>
         ))}
       </section>
@@ -403,8 +449,8 @@ export default async function HomePage() {
             پرسش‌های پرتکرار
           </h2>
           <p className="mt-3 text-sm leading-7 text-text-secondary">
-            پاسخ کوتاه به سؤال‌هایی که پیش از خرید طلا بیشتر پرسیده می‌شود. اگر پاسخ
-            خود را پیدا نکردید، خوشحال می‌شویم کمک کنیم.
+            پاسخ کوتاه به سؤال‌هایی که پیش از خرید طلا بیشتر پرسیده می‌شود. اگر
+            پاسخ خود را پیدا نکردید، خوشحال می‌شویم کمک کنیم.
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
             <Link

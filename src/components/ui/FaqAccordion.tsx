@@ -1,7 +1,6 @@
 "use client";
 
 import { useId, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ChevronDownIcon } from "@/components/ui/icons";
 import type { FaqItem } from "@/features/content/faq";
 
@@ -16,7 +15,6 @@ export function FaqAccordion({
 }) {
   const [openIndex, setOpenIndex] = useState<number | null>(defaultOpen);
   const baseId = useId();
-  const reduceMotion = useReducedMotion();
 
   return (
     <div className={`space-y-3 ${className}`}>
@@ -50,34 +48,32 @@ export function FaqAccordion({
                   }`}
                   aria-hidden="true"
                 >
-                  <motion.span
-                    animate={{ rotate: open ? 180 : 0 }}
-                    transition={{ duration: reduceMotion ? 0 : 0.2, ease: "easeOut" }}
-                    className="inline-flex"
+                  <span
+                    className={`inline-flex transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      open ? "rotate-180" : "rotate-0"
+                    }`}
                   >
                     <ChevronDownIcon className="h-4 w-4" />
-                  </motion.span>
+                  </span>
                 </span>
               </button>
             </h3>
-            <AnimatePresence initial={false}>
-              {open ? (
-                <motion.div
-                  id={panelId}
-                  role="region"
-                  aria-labelledby={buttonId}
-                  initial={false}
-                  animate={{ height: "auto", opacity: 1 }}
-                  exit={reduceMotion ? undefined : { height: 0, opacity: 0 }}
-                  transition={{ duration: reduceMotion ? 0 : 0.24, ease: "easeOut" }}
-                  className="overflow-hidden"
-                >
-                  <p className="border-t border-border/70 px-5 pb-5 pt-4 text-sm leading-7 text-text-secondary">
-                    {item.a}
-                  </p>
-                </motion.div>
-              ) : null}
-            </AnimatePresence>
+
+            <div
+              id={panelId}
+              role="region"
+              aria-labelledby={buttonId}
+              aria-hidden={!open}
+              className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+              }`}
+            >
+              <div className="overflow-hidden">
+                <p className="border-t border-border/70 px-5 pb-5 pt-4 text-sm leading-7 text-text-secondary">
+                  {item.a}
+                </p>
+              </div>
+            </div>
           </div>
         );
       })}

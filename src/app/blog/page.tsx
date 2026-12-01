@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { ArrowLeftIcon } from "@/components/ui/icons";
 import { getBlogPosts } from "@/server/blog/repository";
 
 export const instant = false;
@@ -47,7 +48,10 @@ export default async function BlogPage() {
                     {post.title}
                   </h2>
                   {post.excerpt ? <p className="mt-2 line-clamp-2 text-sm leading-7 text-text-secondary">{post.excerpt}</p> : null}
-                  <span className="mt-4 inline-flex text-xs font-medium text-deep-rose-gold">ادامه مطلب →</span>
+                  <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-deep-rose-gold">
+                    ادامه مطلب
+                    <ArrowLeftIcon className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-x-0.5" />
+                  </span>
                 </div>
               </Link>
             </article>
