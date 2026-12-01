@@ -1,43 +1,51 @@
 "use client";
 
-import { createContext, useCallback, useContext, useState } from "react";
+import { createContext, useCallback, useContext } from "react";
+import { Toaster, toast } from "sonner";
 
-type Toast = { id: number; message: string; type?: "success" | "error" };
+type ToastType = "success" | "error";
 
 type ToastContextValue = {
-  show: (message: string, type?: "success" | "error") => void;
+  show: (message: string, type?: ToastType) => void;
 };
 
 const ToastContext = createContext<ToastContextValue | null>(null);
 
-export function ToastProvider({ children }: { children: React.ReactNode }) {
-  const [toasts, setToasts] = useState<Toast[]>([]);
+const baseToastStyle = {
+  fontFamily: "var(--font-sans)",
+  borderRadius: "0.75rem",
+  fontSize: "0.875rem",
+  padding: "0.75rem 1rem",
+  boxShadow: "0 16px 40px -20px rgba(64, 84, 84, 0.5)",
+} as const;
 
-  const show = useCallback((message: string, type: "success" | "error" = "success") => {
-    const id = Date.now();
-    setToasts((prev) => [...prev, { id, message, type }]);
-    setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 3000);
+export function ToastProvider({ children }: { children: React.ReactNode }) {
+  const show = useCallback((message: string, type: ToastType = "success") => {
+    const options = {
+      duration: 2800,
+      style: {
+        ...baseToastStyle,
+        background: type === "error" ? "#d32f2f" : "#405454",
+        color: "#ffffff",
+        border: "1px solid rgba(255, 255, 255, 0.14)",
+      },
+    };
+
+    if (type === "error") toast.error(message, options);
+    else toast.success(message, options);
   }, []);
 
   return (
     <ToastContext.Provider value={{ show }}>
       {children}
-      <div className="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 flex-col gap-2">
-        {toasts.map((t) => (
-          <div
-            key={t.id}
-            role="alert"
-            aria-live="polite"
-            className={`rounded-md px-4 py-2 text-sm text-bg-secondary shadow-lg ${
-              t.type === "error" ? "bg-error" : "bg-text-primary"
-            }`}
-          >
-            {t.message}
-          </div>
-        ))}
-      </div>
+      <Toaster
+        position="bottom-center"
+        dir="rtl"
+        closeButton
+        gap={8}
+        offset={16}
+        toastOptions={{ className: "font-sans" }}
+      />
     </ToastContext.Provider>
   );
 }

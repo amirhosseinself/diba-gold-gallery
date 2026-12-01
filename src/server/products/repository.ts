@@ -29,7 +29,7 @@ export async function getCatalogProducts(): Promise<Product[]> {
 export async function getProductBySlug(slug: string) {
   return prisma.product.findUnique({
     where: { slug },
-    include: { images: true },
+    include: { images: true, category: true },
   });
 }
 

@@ -1,161 +1,234 @@
 "use client";
 
-import { useCart } from "@/components/providers/CartProvider";
 import Image from "next/image";
 import Link from "next/link";
-import { useWishlist } from "@/components/providers/WishlistProvider";
+import { useEffect, useRef } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useCart } from "@/components/providers/CartProvider";
 import { useToast } from "@/components/providers/ToastProvider";
+import { CartIcon, CloseIcon } from "@/components/ui/icons";
 
-const CloseIcon = () => (
-  <svg
-    width="18"
-    height="18"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <line x1="18" y1="6" x2="6" y2="18" />
-    <line x1="6" y1="6" x2="18" y2="18" />
-  </svg>
-);
+const faNumber = new Intl.NumberFormat("fa-IR");
 
-export function MiniCartDrawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+export function MiniCartDrawer({
+  isOpen,
+  onClose,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+}) {
   const { items, removeItem, updateQuantity, subtotal, clear } = useCart();
-  const { remove } = useWishlist();
   const { show } = useToast();
+  const reduceMotion = useReducedMotion();
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const restoreFocusRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
 
-  const handleRemove = (productId: string) => {
-    removeItem(productId);
-    remove(productId);
-    show("محصول از سبد خرید حذف شد");
-  };
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
-  const handleCheckout = () => {
-    if (items.length === 0) return;
-    onClose();
-  };
+  useEffect(() => {
+    if (!isOpen) return;
 
-  if (!isOpen) return null;
+    restoreFocusRef.current = document.activeElement as HTMLElement | null;
+    closeButtonRef.current?.focus();
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onCloseRef.current();
+    };
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
+      restoreFocusRef.current?.focus();
+    };
+  }, [isOpen]);
 
   return (
-    <>
-      <div
-        className="fixed inset-0 z-40 bg-black/30 backdrop-blur-sm"
-        onClick={onClose}
-        role="overlay"
-        aria-label="بستن سبد خرید"
-      />
-      <div
-        className="fixed inset-y-0 right-0 z-50 w-full max-w-md bg-surface border-l border-border shadow-lg flex flex-col transition-transform duration-300 ease-in-out rtl:right-0 rtl:left-full"
-        style={{ overscrollBehavior: "contain" }}
-      >
-        <div className="absolute top-0 right-0 left-0 z-10 flex items-center justify-between px-4 py-3 border-b border-border">
-          <h2 className="text-lg font-semibold text-text-primary">سبد خرید</h2>
-          <button
+    <AnimatePresence>
+      {isOpen && (
+        <>
+          <motion.div
+            className="fixed inset-0 z-40 bg-text-primary/40 backdrop-blur-sm"
+            initial={reduceMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={reduceMotion ? { opacity: 1 } : { opacity: 0 }}
+            transition={{ duration: 0.2 }}
             onClick={onClose}
-            className="rounded-full p-2 hover:bg-bg-secondary text-text-secondary focus-visible:outline-accent focus-visible:outline-2 focus-visible:outline-offset-2"
-            aria-label="بستن سبد خرید"
+            aria-hidden="true"
+          />
+
+          <motion.aside
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="mini-cart-title"
+            className="fixed inset-y-0 left-0 z-50 flex h-dvh w-full max-w-md flex-col border-r border-border bg-bg-secondary shadow-2xl"
+            style={{ overscrollBehavior: "contain" }}
+            initial={reduceMotion ? false : { x: "-100%" }}
+            animate={{ x: 0 }}
+            exit={reduceMotion ? { x: 0 } : { x: "-100%" }}
+            transition={{ type: "tween", duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
           >
-            <CloseIcon />
-          </button>
-        </div>
-        <div className="flex-1 overflow-y-auto p-4 space-y-4">
-          {items.length === 0 ? (
-            <div className="text-center py-10">
-              <p className="text-sm text-text-secondary">سبد خرید خالی است</p>
-              <Link
-                href="/products"
-                className="mt-4 inline-flex rounded-md bg-text-primary px-5 py-2 text-sm text-bg-secondary"
+            <div className="flex items-center justify-between border-b border-border px-5 py-4">
+              <h2 id="mini-cart-title" className="text-base font-semibold text-text-primary">
+                سبد خرید
+                {items.length > 0 ? (
+                  <span className="ms-2 text-xs font-normal text-text-secondary">
+                    ({faNumber.format(items.length)} کالا)
+                  </span>
+                ) : null}
+              </h2>
+              <button
+                ref={closeButtonRef}
+                type="button"
+                onClick={onClose}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full text-text-secondary transition-colors duration-200 hover:bg-bg-primary hover:text-text-primary"
+                aria-label="بستن سبد خرید"
               >
-                مشاهده محصولات
-              </Link>
+                <CloseIcon className="h-5 w-5" />
+              </button>
             </div>
-          ) : (
-            <>
-              {items.map((item) => (
-                <div key={item.product.id} className="flex gap-3 rounded-lg bg-bg-secondary p-3 border border-border">
-                  <Image
-                    src={item.product.imageUrl}
-                    alt={item.product.name}
-                    width={60}
-                    height={60}
-                    className="rounded-md object-cover"
-                  />
-                  <div className="flex-1 space-y-1">
-                    <Link
-                      href={`/products/${item.product.slug}`}
-                      className="text-sm font-medium text-text-primary hover:text-accent"
-                    >
-                      {item.product.name}
-                    </Link>
-                    <p className="text-xs text-text-secondary">
-                      {item.product.purity} · {item.product.netWeight} گرم
-                    </p>
-                    <p className="text-sm font-semibold text-price">
-                      {new Intl.NumberFormat("fa-IR").format(item.product.manualPrice)} تومان
+
+            <div className="flex-1 overflow-y-auto px-5 py-4">
+              {items.length === 0 ? (
+                <div className="flex h-full flex-col items-center justify-center gap-4 py-10 text-center">
+                  <span className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-bg-primary text-text-secondary">
+                    <CartIcon className="h-6 w-6" />
+                  </span>
+                  <div>
+                    <p className="text-sm font-medium text-text-primary">سبد خرید خالی است</p>
+                    <p className="mt-1 text-xs text-text-secondary">
+                      محصولی را انتخاب کنید تا اینجا نمایش داده شود.
                     </p>
                   </div>
-                  <div className="flex flex-col gap-2">
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => updateQuantity(item.product.id, item.quantity - 1)}
-                        className="rounded border border-border px-2 py-1 text-xs hover:bg-bg-secondary"
-                        aria-label="کم کردن تعداد"
-                      >
-                        −
-                      </button>
-                      <span className="text-xs text-text-primary">{item.quantity}</span>
-                      <button
-                        onClick={() => updateQuantity(item.product.id, item.quantity + 1)}
-                        className="rounded border border-border px-2 py-1 text-xs hover:bg-bg-secondary"
-                        aria-label="افزایش تعداد"
-                      >
-                        +
-                      </button>
-                    </div>
-                    <button
-                      onClick={() => handleRemove(item.product.id)}
-                      className="text-xs text-error hover:underline"
-                      aria-label="حذف محصول"
-                    >
-                      حذف
-                    </button>
-                  </div>
+                  <Link
+                    href="/products"
+                    onClick={onClose}
+                    className="inline-flex h-10 items-center justify-center rounded-xl bg-deep-teal px-5 text-sm font-medium text-on-dark transition-colors duration-200 hover:bg-deep-rose-gold"
+                  >
+                    مشاهده محصولات
+                  </Link>
                 </div>
-              ))}
-              <div className="pt-4 border-t border-border">
-                <div className="flex justify-between mb-2">
-                  <span className="text-sm font-medium text-text-primary">جمع کل:</span>
-                  <span className="text-sm font-semibold text-price">
-                    {new Intl.NumberFormat("fa-IR").format(subtotal)} تومان
+              ) : (
+                <ul className="space-y-3">
+                  {items.map((item) => (
+                    <li
+                      key={item.product.id}
+                      className="flex gap-3 rounded-xl border border-border bg-bg-primary/40 p-3"
+                    >
+                      <Image
+                        src={item.product.imageUrl}
+                        alt=""
+                        width={72}
+                        height={90}
+                        className="h-[90px] w-[72px] shrink-0 rounded-lg object-cover"
+                      />
+                      <div className="flex min-w-0 flex-1 flex-col gap-1">
+                        <Link
+                          href={`/products/${item.product.slug}`}
+                          onClick={onClose}
+                          className="line-clamp-1 text-sm font-medium text-text-primary transition-colors duration-200 hover:text-deep-rose-gold"
+                        >
+                          {item.product.name}
+                        </Link>
+                        <p className="text-[11px] text-text-secondary tabular-nums">
+                          {item.product.purity}
+                          <span aria-hidden="true"> · </span>
+                          {faNumber.format(item.product.netWeight)} گرم
+                        </p>
+                        <p className="text-sm font-semibold text-price tabular-nums">
+                          {faNumber.format(item.product.manualPrice * item.quantity)}
+                          <span className="ms-1 text-[10px] font-normal text-text-secondary">تومان</span>
+                        </p>
+                        <div className="mt-auto flex items-center justify-between">
+                          <div className="inline-flex items-center rounded-lg border border-border bg-surface">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateQuantity(item.product.id, item.quantity - 1)
+                              }
+                              className="h-8 w-8 text-sm text-text-secondary transition-colors duration-200 hover:text-text-primary"
+                              aria-label="کم کردن تعداد"
+                            >
+                              −
+                            </button>
+                            <span className="min-w-7 text-center text-xs font-medium text-text-primary tabular-nums">
+                              {faNumber.format(item.quantity)}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateQuantity(item.product.id, item.quantity + 1)
+                              }
+                              className="h-8 w-8 text-sm text-text-secondary transition-colors duration-200 hover:text-text-primary"
+                              aria-label="افزایش تعداد"
+                            >
+                              +
+                            </button>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              removeItem(item.product.id);
+                              show("محصول از سبد خرید حذف شد");
+                            }}
+                            className="text-[11px] text-text-secondary transition-colors duration-200 hover:text-error"
+                          >
+                            حذف
+                          </button>
+                        </div>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            {items.length > 0 ? (
+              <div className="space-y-3 border-t border-border px-5 py-4">
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-text-secondary">جمع کل</span>
+                  <span className="font-bold text-price tabular-nums">
+                    {faNumber.format(subtotal)}
+                    <span className="ms-1 text-[11px] font-normal text-text-secondary">تومان</span>
                   </span>
                 </div>
-                <button
-                  onClick={handleCheckout}
-                  className="w-full rounded-md bg-text-primary px-4 py-2 text-sm text-bg-secondary hover:bg-deep-rose-gold disabled:opacity-60"
-                  disabled={items.length === 0}
+                <Link
+                  href="/checkout"
+                  onClick={onClose}
+                  className="flex h-11 w-full items-center justify-center rounded-xl bg-deep-teal text-sm font-medium text-on-dark transition-colors duration-200 hover:bg-deep-rose-gold"
                 >
                   ادامه سفارش
-                </button>
-                <button
-                  onClick={() => {
-                    clear();
-                    onClose();
-                    show("سبد خرید خالی شد");
-                  }}
-                  className="w-full mt-2 rounded-md border border-border px-4 py-2 text-sm text-text-primary hover:bg-bg-secondary"
-                >
-                  خالی کردن سبد
-                </button>
+                </Link>
+                <div className="flex items-center justify-between gap-2">
+                  <Link
+                    href="/cart"
+                    onClick={onClose}
+                    className="text-xs font-medium text-text-primary transition-colors duration-200 hover:text-deep-rose-gold"
+                  >
+                    مشاهده سبد خرید
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      clear();
+                      show("سبد خرید خالی شد");
+                    }}
+                    className="text-xs text-text-secondary transition-colors duration-200 hover:text-error"
+                  >
+                    خالی کردن سبد
+                  </button>
+                </div>
               </div>
-            </>
-          )}
-        </div>
-      </div>
-    </>
+            ) : null}
+          </motion.aside>
+        </>
+      )}
+    </AnimatePresence>
   );
 }

@@ -1,35 +1,128 @@
+import Image from "next/image";
 import Link from "next/link";
+import { InstagramIcon, MapPinIcon, PhoneIcon } from "@/components/ui/icons";
+
+const quickLinks = [
+  { href: "/products", label: "محصولات" },
+  { href: "/collections", label: "کالکشن‌ها" },
+  { href: "/blog", label: "بلاگ" },
+  { href: "/about", label: "درباره ما" },
+  { href: "/contact", label: "تماس با ما" },
+  { href: "/faq", label: "سؤالات متداول" },
+];
+
+const categoryLinks = [
+  { href: `/products?category=${encodeURIComponent("انگشتر")}`, label: "انگشتر" },
+  { href: `/products?category=${encodeURIComponent("گردنبند")}`, label: "گردنبند" },
+  { href: `/products?category=${encodeURIComponent("گوشواره")}`, label: "گوشواره" },
+  { href: `/products?category=${encodeURIComponent("دستبند")}`, label: "دستبند" },
+];
+
+const linkClass =
+  "block py-1.5 text-sm text-text-secondary transition-colors duration-200 hover:text-deep-rose-gold";
 
 export function Footer() {
   return (
-    <footer className="border-t border-border bg-surface">
-      <div className="mx-auto max-w-7xl px-4 py-12">
-        <div className="flex flex-col gap-8 md:flex-row md:items-start justify-between">
-          <div className="space-y-4">
-            <div className="flex items-center gap-2 text-lg font-semibold tracking-wide text-text-primary">
-              DIBA
-            </div>
-            <p className="text-sm text-text-secondary max-w-xs">
-              گالری طلای دیبا · ارائه‌دهنده انواع طلاهای خاص و مدرن ۱۸ عیار
+    <footer className="mt-16 border-t border-border bg-surface">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.4fr]">
+          <div>
+            <Link href="/" className="inline-flex items-center gap-3" aria-label="دیبا گالری">
+              <Image
+                src="/icon.jpg"
+                alt=""
+                width={44}
+                height={44}
+                className="h-11 w-11 rounded-full object-cover ring-1 ring-border"
+              />
+              <span className="flex flex-col leading-none">
+                <span className="text-base font-semibold tracking-[0.22em] text-text-primary">
+                  DIBA
+                </span>
+                <span className="mt-1 text-[9px] tracking-[0.3em] text-text-secondary">
+                  GOLD GALLERY
+                </span>
+              </span>
+            </Link>
+            <p className="mt-4 max-w-xs text-sm leading-6 text-text-secondary">
+              گالری طلای دیبا؛ مجموعه‌ای منتخب از جواهرات ۱۸ عیار با طراحی مدرن و اصالت تضمین‌شده.
             </p>
           </div>
-          <div className="grid grid-cols-2 gap-6 md:grid-cols-4 text-sm text-text-secondary">
-            <div className="space-y-3">
-              <h4 className="text-text-primary font-semibold">درباره</h4>
-              <p className="text-text-secondary">قزوین، مرکز خرید ایرانیان، طبقه سوم، پلاک ۷۹</p>
-              <p className="text-text-secondary">تلفن: ۰۲۸۳۳۳۵۲۹۰۱ · موبایل: ۰۹۳۵۷۵۱۱۷۳۵</p>
-            </div>
-            <div className="space-y-3">
-              <h4 className="text-text-primary font-semibold">لینک‌ها</h4>
-              <Link href="/products" className="hover:text-accent">محصولات</Link>
-              <Link href="/collections" className="hover:text-accent">کالکشن‌ها</Link>
-              <Link href="/blog" className="hover:text-accent">بلاگ</Link>
-              <Link href="/contact" className="hover:text-accent">تماس</Link>
-            </div>
+
+          <nav aria-label="دسترسی سریع">
+            <h2 className="mb-3 text-sm font-semibold text-text-primary">دسترسی سریع</h2>
+            <ul>
+              {quickLinks.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href} className={linkClass}>
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <nav aria-label="دسته‌بندی محصولات">
+            <h2 className="mb-3 text-sm font-semibold text-text-primary">دسته‌بندی‌ها</h2>
+            <ul>
+              {categoryLinks.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href} className={linkClass}>
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div>
+            <h2 className="mb-3 text-sm font-semibold text-text-primary">تماس با گالری</h2>
+            <ul className="space-y-3 text-sm text-text-secondary">
+              <li className="flex gap-2.5">
+                <MapPinIcon className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+                <span className="leading-6">
+                  قزوین، مرکز خرید ایرانیان، طبقه سوم، پلاک ۷۹
+                </span>
+              </li>
+              <li className="flex gap-2.5">
+                <PhoneIcon className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+                <a
+                  href="tel:+982833352901"
+                  className="inline-block py-0.5 transition-colors duration-200 hover:text-deep-rose-gold"
+                  dir="ltr"
+                >
+                  ۰۲۸۳۳۳۵۲۹۰۱
+                </a>
+              </li>
+              <li className="flex gap-2.5">
+                <PhoneIcon className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+                <a
+                  href="tel:+989357511735"
+                  className="inline-block py-0.5 transition-colors duration-200 hover:text-deep-rose-gold"
+                  dir="ltr"
+                >
+                  ۰۹۳۵۷۵۱۱۷۳۵
+                </a>
+              </li>
+              <li className="flex gap-2.5">
+                <InstagramIcon className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+                <a
+                  href="https://instagram.com/diba_gold_gallery"
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="inline-block py-0.5 transition-colors duration-200 hover:text-deep-rose-gold"
+                  dir="ltr"
+                >
+                  @diba_gold_gallery
+                </a>
+              </li>
+            </ul>
           </div>
         </div>
-        <div className="mt-12 pt-8 border-t border-border text-center text-xs text-text-secondary">
-          © 2026 Diba Gold Gallery. تمامی حقوق محفوظ است.
+
+        <div className="mt-10 flex flex-col gap-2 border-t border-border pt-6 text-xs text-text-secondary sm:flex-row sm:items-center sm:justify-between">
+          <p>© ۲۰۲۶ گالری طلای دیبا. تمامی حقوق محفوظ است.</p>
+          <p>طراحی شده برای تجربه‌ای آرام و لوکس از خرید طلا.</p>
         </div>
       </div>
     </footer>

@@ -1,21 +1,30 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import Image from "next/image";
 import { getProductBySlug } from "@/server/products/repository";
 import { ProductActions } from "@/components/storefront/ProductActions";
+import { ProductGallery } from "@/components/storefront/ProductGallery";
+import { ArrowLeftIcon, CheckIcon } from "@/components/ui/icons";
 import type { Product } from "@/features/products/types";
 
 export const instant = false;
 
-export default async function ProductDetailPage({ params }: { params: Promise<{ slug: string }> }) {
+const faNumber = new Intl.NumberFormat("fa-IR");
+
+export default async function ProductDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
   const { slug } = await params;
   const dbProduct = await getProductBySlug(slug);
   if (!dbProduct) notFound();
+
+  const category = dbProduct.category?.name ?? "محصول";
   const product: Product = {
     id: dbProduct.id,
     name: dbProduct.name,
     slug: dbProduct.slug,
-    category: "محصول",
+    category,
     purity: dbProduct.purity,
     grossWeight: Number(dbProduct.grossWeight),
     stoneWeight: dbProduct.stoneWeight ? Number(dbProduct.stoneWeight) : undefined,
@@ -28,82 +37,116 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     createdAt: dbProduct.createdAt.toISOString(),
   };
 
-  const formatter = new Intl.NumberFormat("fa-IR");
+  const galleryImages =
+    dbProduct.images.length > 0
+      ? dbProduct.images.map((image, index) => ({
+          id: image.id,
+          url: image.url,
+          alt: `${product.name} — تصویر ${faNumber.format(index + 1)}`,
+        }))
+      : [{ id: "placeholder", url: "/placeholder-jewelry.svg", alt: product.name }];
+
+  const specs = [
+    { label: "عیار", value: product.purity },
+    { label: "وزن ناخالص", value: `${faNumber.format(product.grossWeight)} گرم` },
+    ...(product.stoneWeight
+      ? [{ label: "وزن سنگ", value: `${faNumber.format(product.stoneWeight)} گرم` }]
+      : []),
+    { label: "وزن خالص طلا", value: `${faNumber.format(product.netWeight)} گرم` },
+    { label: "دسته‌بندی", value: category },
+  ];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 space-y-10">
-      <nav className="text-sm text-text-secondary">
-        <Link href="/" className="hover:text-accent">خانه</Link> /{" "}
-        <Link href="/products" className="hover:text-accent">محصولات</Link> / <span>{product.name}</span>
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <nav aria-label="مسیر صفحه" className="text-xs text-text-secondary">
+        <Link
+          href="/"
+          className="inline-block py-1 transition-colors duration-200 hover:text-deep-rose-gold"
+        >
+          خانه
+        </Link>
+        <span aria-hidden="true"> / </span>
+        <Link
+          href="/products"
+          className="inline-block py-1 transition-colors duration-200 hover:text-deep-rose-gold"
+        >
+          محصولات
+        </Link>
+        <span aria-hidden="true"> / </span>
+        <span className="text-text-primary">{product.name}</span>
       </nav>
 
-      <div className="grid gap-8 md:grid-cols-2">
-        {/* Gallery */}
-        <div className="space-y-3">
-          <div className="relative overflow-hidden rounded-2xl bg-bg-secondary aspect-[4/5]">
-            <Image
-              src={product.imageUrl}
-              alt={product.name}
-              width={800}
-              height={1000}
-              className="h-full w-full object-cover transition-transform duration-500"
-              loading="eager"
-            />
-          </div>
-          <div className="grid grid-cols-4 gap-3">
-            {["1", "2", "3", "4"].map((i) => (
-              <div key={i} className="aspect-square rounded-lg bg-bg-secondary overflow-hidden hover:ring-2 hover:ring-accent transition-colors duration-200">
-                <Image
-                  src="/placeholder-jewelry.svg"
-                  alt={product.name}
-                  width={120}
-                  height={120}
-                  className="h-full w-full object-cover"
-                />
-              </div>
-            ))}
-          </div>
-        </div>
+      <div className="mt-6 grid gap-8 lg:grid-cols-2 lg:gap-12">
+        <ProductGallery
+          images={galleryImages}
+          name={product.name}
+          purity={product.purity}
+        />
 
-        {/* Info */}
-        <div className="space-y-6">
-          <h1 className="text-3xl font-semibold text-text-primary">{product.name}</h1>
-          <p className="text-lg text-text-secondary">{product.purity} · {product.netWeight} گرم خالص</p>
+        <div className="flex flex-col gap-6">
+          <div className="space-y-2">
+            <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-deep-rose-gold">
+              {category}
+            </p>
+            <h1 className="text-2xl font-semibold leading-snug text-text-primary sm:text-3xl">
+              {product.name}
+            </h1>
+            <p className="flex items-center gap-2 text-sm text-text-secondary">
+              <CheckIcon className="h-4 w-4 text-accent" />
+              عیار {product.purity}
+              <span aria-hidden="true">·</span>
+              {faNumber.format(product.netWeight)} گرم خالص
+            </p>
+          </div>
 
-          <div className="rounded-xl bg-bg-secondary p-6 border border-border space-y-4">
-            <div className="grid gap-3 md:grid-cols-2">
-              <div className="flex items-center gap-4 border-b pb-2">
-                <span className="text-sm text-text-secondary">عیار</span>
-                <span className="text-sm font-medium text-text-primary">{product.purity}</span>
-              </div>
-              <div className="flex items-center gap-4 border-b pb-2">
-                <span className="text-sm text-text-secondary">وزن ناخالص</span>
-                <span className="text-sm font-medium text-text-primary">{product.grossWeight} گرم</span>
-              </div>
-              {product.stoneWeight ? (
-                <div className="flex items-center gap-4 border-b pb-2">
-                  <span className="text-sm text-text-secondary">وزن سنگ</span>
-                  <span className="text-sm font-medium text-text-primary">{product.stoneWeight} گرم</span>
+          <div className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
+            <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+              {specs.map((spec) => (
+                <div
+                  key={spec.label}
+                  className="flex items-center justify-between gap-3 border-b border-border/70 pb-2"
+                >
+                  <dt className="text-xs text-text-secondary">{spec.label}</dt>
+                  <dd className="text-sm font-medium text-text-primary tabular-nums">
+                    {spec.value}
+                  </dd>
                 </div>
-              ) : null}
-              <div className="flex items-center gap-4 border-b pb-2">
-                <span className="text-sm text-text-secondary">وزن خالص طلا</span>
-                <span className="text-sm font-medium text-text-primary">{product.netWeight} گرم</span>
-              </div>
-            </div>
-            <div className="pt-4 border-t border-border flex justify-between items-center">
+              ))}
+            </dl>
+
+            <div className="mt-5 flex flex-wrap items-baseline justify-between gap-2">
               <span className="text-sm font-medium text-text-secondary">قیمت نهایی</span>
-              <span className="text-2xl font-bold text-price">
-                {formatter.format(product.manualPrice)} تومان
+              <span className="flex items-baseline gap-1.5 text-price">
+                <span className="text-2xl font-bold tabular-nums">
+                  {faNumber.format(product.manualPrice)}
+                </span>
+                <span className="text-xs font-medium text-text-secondary">تومان</span>
               </span>
             </div>
           </div>
 
-          <p className="text-xs text-text-secondary">
-            قیمت‌ها به صورت دستی (MANUAL_FIXED_PRICE) تنظیم شده‌اند و در آینده از طریق Gold Pricing Engine محاسبه خواهند شد.
-          </p>
-
           <ProductActions product={product} />
+
+          <ul className="space-y-2.5 rounded-2xl border border-accent/25 bg-duck-egg/40 p-5 text-sm text-text-primary">
+            {[
+              "اصالت و عیار محصول تضمین‌شده است.",
+              "برای مشاوره پیش از خرید با گالری تماس بگیرید.",
+              "امکان بازدید حضوری در گالری دیبا وجود دارد.",
+            ].map((item) => (
+              <li key={item} className="flex items-start gap-2.5">
+                <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-deep-rose-gold" />
+                {item}
+              </li>
+            ))}
+          </ul>
+
+          <Link
+            href="/products"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-deep-rose-gold transition-colors duration-200 hover:text-text-primary"
+          >
+            <ArrowLeftIcon className="h-4 w-4 rotate-180" />
+            بازگشت به محصولات
+          </Link>
         </div>
       </div>
     </div>

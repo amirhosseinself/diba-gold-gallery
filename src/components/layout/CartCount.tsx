@@ -1,45 +1,50 @@
 "use client";
 
 import { useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useCart } from "@/components/providers/CartProvider";
 import { MiniCartDrawer } from "@/components/storefront/MiniCartDrawer";
+import { CartIcon } from "@/components/ui/icons";
 
-const CartIcon = () => (
-  <svg
-    width="20"
-    height="20"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <circle cx="9" cy="21" r="1" />
-    <circle cx="20" cy="21" r="1" />
-    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23.4 1H3" />
-  </svg>
-);
+const faNumber = new Intl.NumberFormat("fa-IR");
 
 export function CartCount() {
   const { count } = useCart();
   const [isOpen, setIsOpen] = useState(false);
+  const reduceMotion = useReducedMotion();
 
   return (
     <div className="relative">
       <button
-        onClick={() => setIsOpen((prev) => !prev)}
-        className="relative p-2 hover:bg-bg-secondary rounded-full transition-colors"
+        type="button"
+        onClick={() => setIsOpen((value) => !value)}
         aria-label="سبد خرید"
+        title="سبد خرید"
+        aria-haspopup="dialog"
+        aria-expanded={isOpen}
+        className="relative inline-flex h-11 w-11 items-center justify-center rounded-full text-text-primary transition-colors duration-200 hover:bg-bg-primary hover:text-deep-rose-gold"
       >
-        <CartIcon />
-        {count > 0 ? (
-          <span className="absolute top-0 right-0 rounded-full bg-accent px-2 py-0.5 text-xs text-bg-secondary">
-            {count}
-          </span>
-        ) : null}
+        <CartIcon className="h-5 w-5" />
+        <AnimatePresence>
+          {count > 0 ? (
+            <motion.span
+              key="cart-badge"
+              aria-hidden="true"
+              initial={reduceMotion ? false : { opacity: 0, scale: 0.6 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={reduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.6 }}
+              transition={{ type: "spring", stiffness: 500, damping: 28 }}
+              className="absolute -top-0.5 -end-0.5 inline-flex min-w-5 items-center justify-center rounded-full bg-deep-teal px-1.5 py-0.5 text-[10px] font-semibold leading-none text-on-dark tabular-nums"
+            >
+              {count > 99 ? "۹۹+" : faNumber.format(count)}
+            </motion.span>
+          ) : null}
+        </AnimatePresence>
+        <span className="sr-only" aria-live="polite" aria-atomic="true">
+          {count > 0 ? `${faNumber.format(count)} کالا در سبد خرید` : ""}
+        </span>
       </button>
+
       <MiniCartDrawer isOpen={isOpen} onClose={() => setIsOpen(false)} />
     </div>
   );

@@ -1,26 +1,31 @@
 "use client";
 
-import Link from "next/link";
 import Image from "next/image";
+import Link from "next/link";
 import { useCart } from "@/components/providers/CartProvider";
 import { useWishlist } from "@/components/providers/WishlistProvider";
 import { useToast } from "@/components/providers/ToastProvider";
+import { CartIcon } from "@/components/ui/icons";
+
+const faNumber = new Intl.NumberFormat("fa-IR");
 
 export default function CartPage() {
   const { items, removeItem, updateQuantity, subtotal, clear } = useCart();
   const { remove } = useWishlist();
   const { show } = useToast();
-  const formatter = new Intl.NumberFormat("fa-IR");
 
   if (items.length === 0) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-16 text-center space-y-6">
-        <div className="rounded-full bg-bg-secondary p-8 inline-block">
-          🛒
-        </div>
+      <div className="mx-auto max-w-3xl space-y-5 px-4 py-20 text-center sm:px-6">
+        <span className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-surface text-text-secondary shadow-sm">
+          <CartIcon className="h-7 w-7" />
+        </span>
         <h1 className="text-2xl font-semibold text-text-primary">سبد خرید خالی است</h1>
-        <p className="text-sm text-text-secondary">هیچ محصولی در سبد خرید شما نیست.</p>
-        <Link href="/products" className="inline-flex rounded-md bg-text-primary px-6 py-2.5 text-sm text-bg-secondary hover:bg-deep-rose-gold transition-colors">
+        <p className="text-sm text-text-secondary">هنوز محصولی به سبد خرید اضافه نکرده‌اید.</p>
+        <Link
+          href="/products"
+          className="inline-flex h-11 items-center justify-center rounded-xl bg-deep-teal px-6 text-sm font-medium text-on-dark transition-colors duration-200 hover:bg-deep-rose-gold"
+        >
           مشاهده محصولات
         </Link>
       </div>
@@ -28,95 +33,127 @@ export default function CartPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 space-y-8">
+    <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+      <nav aria-label="مسیر صفحه" className="text-xs text-text-secondary">
+        <Link href="/" className="transition-colors duration-200 hover:text-deep-rose-gold">
+          خانه
+        </Link>
+        <span aria-hidden="true"> / </span>
+        <span className="text-text-primary">سبد خرید</span>
+      </nav>
+
       <h1 className="text-2xl font-semibold text-text-primary">سبد خرید</h1>
-      <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
-        {/* Items */}
-        <div className="space-y-4">
+
+      <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
+        <ul className="space-y-3">
           {items.map((item) => (
-            <div key={item.product.id} className="flex gap-4 rounded-xl bg-surface border border-border p-4">
+            <li
+              key={item.product.id}
+              className="flex gap-3 rounded-2xl border border-border bg-surface p-3 sm:gap-4 sm:p-4"
+            >
               <Image
                 src={item.product.imageUrl}
-                alt={item.product.name}
-                width={120}
+                alt=""
+                width={96}
                 height={120}
-                className="rounded-lg object-cover"
+                className="h-[104px] w-[84px] shrink-0 rounded-xl object-cover sm:h-[120px] sm:w-[96px]"
               />
-              <div className="flex-1 space-y-2">
-                <Link href={`/products/${item.product.slug}`} className="text-sm font-medium text-text-primary hover:text-accent">
+              <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                <Link
+                  href={`/products/${item.product.slug}`}
+                  className="line-clamp-1 text-sm font-medium text-text-primary transition-colors duration-200 hover:text-deep-rose-gold"
+                >
                   {item.product.name}
                 </Link>
-                <p className="text-xs text-text-secondary">{item.product.purity} · {item.product.netWeight} گرم</p>
-                <div className="flex items-center gap-3">
+                <p className="text-[11px] text-text-secondary tabular-nums">
+                  {item.product.purity}
+                  <span aria-hidden="true"> · </span>
+                  {faNumber.format(item.product.netWeight)} گرم
+                </p>
+                <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
+                  <div className="inline-flex items-center rounded-lg border border-border bg-bg-primary/50">
+                    <button
+                      type="button"
+                      onClick={() => updateQuantity(item.product.id, item.quantity - 1)}
+                      className="h-8 w-8 text-sm text-text-secondary transition-colors duration-200 hover:text-text-primary"
+                      aria-label="کم کردن تعداد"
+                    >
+                      −
+                    </button>
+                    <span className="min-w-7 text-center text-xs font-medium text-text-primary tabular-nums">
+                      {faNumber.format(item.quantity)}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => updateQuantity(item.product.id, item.quantity + 1)}
+                      className="h-8 w-8 text-sm text-text-secondary transition-colors duration-200 hover:text-text-primary"
+                      aria-label="افزایش تعداد"
+                    >
+                      +
+                    </button>
+                  </div>
                   <button
-                    onClick={() => updateQuantity(item.product.id, item.quantity - 1)}
-                    className="rounded border border-border px-2 py-1 text-xs hover:bg-bg-secondary"
+                    type="button"
+                    onClick={() => {
+                      removeItem(item.product.id);
+                      remove(item.product.id);
+                      show("محصول از سبد خرید حذف شد");
+                    }}
+                    className="text-[11px] text-text-secondary transition-colors duration-200 hover:text-error"
                   >
-                    −
-                  </button>
-                  <span className="text-sm font-medium">{item.quantity}</span>
-                  <button
-                    onClick={() => updateQuantity(item.product.id, item.quantity + 1)}
-                    className="rounded border border-border px-2 py-1 text-xs hover:bg-bg-secondary"
-                  >
-                    +
+                    حذف
                   </button>
                 </div>
-                <button
-                  onClick={() => {
-                    removeItem(item.product.id);
-                    remove(item.product.id);
-                    show("حذف از سبد خرید");
-                  }}
-                  className="text-xs text-error hover:underline"
-                >
-                  حذف
-                </button>
               </div>
-              <div className="text-right">
-                <p className="text-sm font-semibold text-price">
-                  {formatter.format(item.product.manualPrice * item.quantity)} تومان
-                </p>
-              </div>
-            </div>
+              <p className="self-start text-sm font-semibold text-price tabular-nums">
+                {faNumber.format(item.product.manualPrice * item.quantity)}
+                <span className="ms-1 text-[10px] font-normal text-text-secondary">تومان</span>
+              </p>
+            </li>
           ))}
-        </div>
+        </ul>
 
-        {/* Summary */}
-        <div className="rounded-xl bg-surface border border-border p-6">
-          <h2 className="text-lg font-semibold text-text-primary mb-6">خلاصه سفارش</h2>
-          <div className="space-y-3">
-            <div className="flex justify-between text-sm">
-              <span className="text-text-secondary">جمع محصولات:</span>
-              <span className="font-medium">{formatter.format(subtotal)} تومان</span>
+        <aside className="h-fit rounded-2xl border border-border bg-surface p-5 sm:p-6">
+          <h2 className="mb-5 text-base font-semibold text-text-primary">خلاصه سفارش</h2>
+          <div className="space-y-3 text-sm">
+            <div className="flex items-center justify-between">
+              <span className="text-text-secondary">جمع محصولات</span>
+              <span className="font-medium text-text-primary tabular-nums">
+                {faNumber.format(subtotal)}
+              </span>
             </div>
-            <div className="flex justify-between text-sm">
-              <span className="text-text-secondary">هزینه حمل:</span>
-              <span className="font-medium">رایگان</span>
+            <div className="flex items-center justify-between">
+              <span className="text-text-secondary">هزینه ارسال</span>
+              <span className="font-medium text-text-primary">رایگان</span>
             </div>
-            <div className="flex justify-between border-t pt-3 text-sm">
-              <span className="font-medium text-text-primary">مجموع:</span>
-              <span className="font-bold text-price">{formatter.format(subtotal)} تومان</span>
+            <div className="flex items-center justify-between border-t border-border pt-3">
+              <span className="font-medium text-text-primary">مجموع</span>
+              <span className="font-bold text-price tabular-nums">
+                {faNumber.format(subtotal)}
+                <span className="ms-1 text-[10px] font-normal text-text-secondary">تومان</span>
+              </span>
             </div>
           </div>
-          <div className="mt-8 space-y-3">
-            <button
-              className="w-full rounded-md bg-text-primary px-5 py-3 text-sm text-bg-secondary hover:bg-deep-rose-gold transition-colors"
-              disabled={items.length === 0}
+
+          <div className="mt-6 space-y-2.5">
+            <Link
+              href="/checkout"
+              className="flex h-11 w-full items-center justify-center rounded-xl bg-deep-teal text-sm font-medium text-on-dark transition-colors duration-200 hover:bg-deep-rose-gold"
             >
               ادامه سفارش
-            </button>
+            </Link>
             <button
+              type="button"
               onClick={() => {
                 clear();
                 show("سبد خرید خالی شد");
               }}
-              className="w-full rounded-md border border-border px-5 py-3 text-sm text-text-primary hover:bg-bg-secondary transition-colors"
+              className="flex h-11 w-full items-center justify-center rounded-xl border border-border text-sm text-text-primary transition-colors duration-200 hover:bg-bg-primary"
             >
               خالی کردن سبد
             </button>
           </div>
-        </div>
+        </aside>
       </div>
     </div>
   );
