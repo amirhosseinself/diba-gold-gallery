@@ -12,12 +12,13 @@ import type { Product } from "@/features/products/types";
 const faNumber = new Intl.NumberFormat("fa-IR");
 
 export function ProductCard({ product }: { product: Product }) {
-  const { addItem } = useCart();
+  const { addItem, getQuantity } = useCart();
   const { isWishlisted, toggle } = useWishlist();
   const { show } = useToast();
   const reduceMotion = useReducedMotion();
 
   const wishlisted = isWishlisted(product.id);
+  const inCartQty = getQuantity(product.id);
   const href = `/products/${product.slug}`;
 
   return (
@@ -39,9 +40,17 @@ export function ProductCard({ product }: { product: Product }) {
           />
         </Link>
 
-        <span className="absolute start-3 top-3 rounded-full bg-surface/90 px-2.5 py-1 text-[11px] font-medium text-text-primary shadow-sm backdrop-blur">
-          {product.purity}
-        </span>
+        <div className="absolute start-3 top-3 flex flex-col items-start gap-2">
+          <span className="rounded-full bg-surface/90 px-2.5 py-1 text-[11px] font-medium text-text-primary shadow-sm backdrop-blur">
+            {product.purity}
+          </span>
+          {inCartQty > 0 ? (
+            <span className="inline-flex items-center gap-1 rounded-full bg-deep-teal/92 px-2.5 py-1 text-[11px] font-medium text-on-dark shadow-sm backdrop-blur">
+              <span className="h-1.5 w-1.5 rounded-full bg-white/90" aria-hidden="true" />
+              در سبد{inCartQty > 1 ? ` · ${faNumber.format(inCartQty)}` : ""}
+            </span>
+          ) : null}
+        </div>
 
         <motion.button
           type="button"
@@ -95,12 +104,20 @@ export function ProductCard({ product }: { product: Product }) {
           disabled={!product.isAvailable}
           onClick={() => {
             addItem(product);
-            show("به سبد خرید اضافه شد");
+            show(inCartQty > 0 ? "تعداد در سبد خرید افزایش یافت" : "به سبد خرید اضافه شد");
           }}
-          className="mt-1 inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-deep-teal px-3 text-xs font-medium text-on-dark transition-colors duration-200 hover:bg-deep-rose-gold disabled:cursor-not-allowed disabled:bg-border disabled:text-text-secondary"
+          className={`mt-1 inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl px-3 text-xs font-medium transition-colors duration-200 disabled:cursor-not-allowed disabled:bg-border disabled:text-text-secondary ${
+            inCartQty > 0
+              ? "border border-deep-teal/25 bg-deep-teal/8 text-deep-teal hover:bg-deep-teal hover:text-on-dark"
+              : "bg-deep-teal text-on-dark hover:bg-deep-rose-gold"
+          }`}
         >
           <CartIcon className="h-4 w-4" />
-          {product.isAvailable ? "افزودن به سبد" : "ناموجود"}
+          {!product.isAvailable
+            ? "ناموجود"
+            : inCartQty > 0
+              ? `افزودن بیشتر${inCartQty > 1 ? ` (${faNumber.format(inCartQty)})` : ""}`
+              : "افزودن به سبد"}
         </button>
       </div>
     </motion.article>

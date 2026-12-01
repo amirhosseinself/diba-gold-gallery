@@ -20,6 +20,7 @@ type CartContextValue = {
   items: CartItem[];
   count: number;
   subtotal: number;
+  getQuantity: (productId: string) => number;
   addItem: (product: Product) => void;
   removeItem: (productId: string) => void;
   updateQuantity: (productId: string, quantity: number) => void;
@@ -95,6 +96,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const clear = useCallback(() => setItems([]), []);
 
+  const getQuantity = useCallback(
+    (productId: string) =>
+      items.find((item) => item.product.id === productId)?.quantity ?? 0,
+    [items]
+  );
+
   const count = items.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = items.reduce(
     (sum, item) => sum + item.product.manualPrice * item.quantity,
@@ -102,8 +109,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   );
 
   const value = useMemo(
-    () => ({ items, count, subtotal, addItem, removeItem, updateQuantity, clear }),
-    [items, count, subtotal, addItem, removeItem, updateQuantity, clear]
+    () => ({ items, count, subtotal, getQuantity, addItem, removeItem, updateQuantity, clear }),
+    [items, count, subtotal, getQuantity, addItem, removeItem, updateQuantity, clear]
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
