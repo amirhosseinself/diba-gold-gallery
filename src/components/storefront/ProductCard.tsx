@@ -20,12 +20,22 @@ export function ProductCard({ product }: { product: Product }) {
   const wishlisted = isWishlisted(product.id);
   const inCartQty = getQuantity(product.id);
   const href = `/products/${product.slug}`;
+  const addLabel = !product.isAvailable
+    ? "ناموجود"
+    : inCartQty > 0
+      ? `افزودن بیشتر${inCartQty > 1 ? ` (${faNumber.format(inCartQty)})` : ""}`
+      : "افزودن به سبد";
+
+  function handleAdd() {
+    addItem(product);
+    show(inCartQty > 0 ? "تعداد در سبد خرید افزایش یافت" : "به سبد خرید اضافه شد");
+  }
 
   return (
     <motion.article
       whileHover={reduceMotion ? undefined : { y: -4 }}
       transition={{ duration: 0.2, ease: "easeOut" }}
-      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-sm transition-shadow duration-300 hover:shadow-[0_20px_45px_-28px_rgba(64,84,84,0.55)]"
+      className="group flex h-full flex-col overflow-hidden rounded-xl border border-border/80 bg-surface shadow-none transition-shadow duration-300 hover:shadow-[0_20px_45px_-28px_rgba(64,84,84,0.55)] sm:rounded-2xl sm:shadow-sm"
     >
       <div className="relative aspect-[4/5] overflow-hidden bg-bg-primary">
         <Link href={href} className="block h-full w-full" tabIndex={-1} aria-hidden="true">
@@ -34,18 +44,18 @@ export function ProductCard({ product }: { product: Product }) {
             alt=""
             width={600}
             height={750}
-            sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
+            sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 78vw"
             className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
             loading="lazy"
           />
         </Link>
 
-        <div className="absolute start-3 top-3 flex flex-col items-start gap-2">
-          <span className="rounded-full bg-surface/90 px-2.5 py-1 text-[11px] font-medium text-text-primary shadow-sm backdrop-blur">
+        <div className="absolute start-2 top-2 flex flex-col items-start gap-1.5 sm:start-3 sm:top-3 sm:gap-2">
+          <span className="rounded-full bg-surface/90 px-2 py-0.5 text-[10px] font-medium text-text-primary shadow-sm backdrop-blur sm:px-2.5 sm:py-1 sm:text-[11px]">
             {product.purity}
           </span>
           {inCartQty > 0 ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-deep-teal/92 px-2.5 py-1 text-[11px] font-medium text-on-dark shadow-sm backdrop-blur">
+            <span className="inline-flex items-center gap-1 rounded-full bg-deep-teal/92 px-2 py-0.5 text-[10px] font-medium text-on-dark shadow-sm backdrop-blur sm:px-2.5 sm:py-1 sm:text-[11px]">
               <span className="h-1.5 w-1.5 rounded-full bg-white/90" aria-hidden="true" />
               در سبد{inCartQty > 1 ? ` · ${faNumber.format(inCartQty)}` : ""}
             </span>
@@ -63,61 +73,73 @@ export function ProductCard({ product }: { product: Product }) {
           }}
           aria-pressed={wishlisted}
           aria-label={wishlisted ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"}
-          className={`absolute end-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-full border shadow-sm backdrop-blur transition-colors duration-200 ${
+          className={`absolute end-2 top-2 inline-flex h-8 w-8 items-center justify-center rounded-full border shadow-sm backdrop-blur transition-colors duration-200 sm:end-3 sm:top-3 sm:h-9 sm:w-9 ${
             wishlisted
               ? "border-deep-rose-gold bg-deep-rose-gold text-on-dark"
               : "border-border bg-surface/90 text-text-primary hover:border-accent hover:text-deep-rose-gold"
           }`}
         >
-          <HeartIcon filled={wishlisted} className="h-4 w-4" />
+          <HeartIcon filled={wishlisted} className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
         </motion.button>
 
         {!product.isAvailable ? (
-          <span className="absolute inset-x-3 bottom-3 rounded-lg bg-text-primary/85 py-2 text-center text-xs font-medium text-on-dark backdrop-blur">
+          <span className="absolute inset-x-2 bottom-2 rounded-lg bg-text-primary/85 py-1.5 text-center text-[11px] font-medium text-on-dark backdrop-blur sm:inset-x-3 sm:bottom-3 sm:py-2 sm:text-xs">
             ناموجود
           </span>
         ) : null}
       </div>
 
-      <div className="flex flex-1 flex-col gap-2.5 p-4 sm:p-5">
+      <div className="flex flex-1 flex-col gap-1.5 p-2.5 sm:gap-2.5 sm:p-5">
         <Link href={href} className="focus-visible:outline-none">
-          <h3 className="line-clamp-2 min-h-10 text-sm font-semibold leading-5 text-text-primary transition-colors duration-200 group-hover:text-deep-rose-gold">
+          <h3 className="line-clamp-2 text-xs font-semibold leading-[18px] text-text-primary transition-colors duration-200 group-hover:text-deep-rose-gold sm:min-h-10 sm:text-sm sm:leading-5">
             {product.name}
           </h3>
         </Link>
 
-        <p className="text-[11px] text-text-secondary tabular-nums">
+        <p className="hidden text-[11px] text-text-secondary tabular-nums sm:block">
           {product.purity}
           <span aria-hidden="true"> · </span>
           {faNumber.format(product.netWeight)} گرم خالص
         </p>
 
-        <p className="mt-auto flex items-baseline gap-1.5 text-price">
-          <span className="text-base font-bold tabular-nums">
-            {faNumber.format(product.manualPrice)}
-          </span>
-          <span className="text-[11px] font-medium text-text-secondary">تومان</span>
-        </p>
+        <div className="mt-auto flex items-end justify-between gap-2 pt-0.5">
+          <p className="flex items-baseline gap-1 text-price">
+            <span className="text-sm font-bold tabular-nums sm:text-base">
+              {faNumber.format(product.manualPrice)}
+            </span>
+            <span className="text-[10px] font-medium text-text-secondary sm:text-[11px]">
+              تومان
+            </span>
+          </p>
+
+          <button
+            type="button"
+            disabled={!product.isAvailable}
+            onClick={handleAdd}
+            aria-label={addLabel}
+            title={addLabel}
+            className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors duration-200 disabled:cursor-not-allowed disabled:bg-border disabled:text-text-secondary sm:hidden ${
+              inCartQty > 0
+                ? "bg-deep-teal/10 text-deep-teal hover:bg-deep-teal hover:text-on-dark"
+                : "bg-deep-teal text-on-dark hover:bg-deep-rose-gold"
+            }`}
+          >
+            <CartIcon className="h-4 w-4" />
+          </button>
+        </div>
 
         <button
           type="button"
           disabled={!product.isAvailable}
-          onClick={() => {
-            addItem(product);
-            show(inCartQty > 0 ? "تعداد در سبد خرید افزایش یافت" : "به سبد خرید اضافه شد");
-          }}
-          className={`mt-1 inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl px-3 text-xs font-medium transition-colors duration-200 disabled:cursor-not-allowed disabled:bg-border disabled:text-text-secondary ${
+          onClick={handleAdd}
+          className={`mt-1 hidden h-10 w-full items-center justify-center gap-2 rounded-xl px-3 text-xs font-medium transition-colors duration-200 disabled:cursor-not-allowed disabled:bg-border disabled:text-text-secondary sm:inline-flex ${
             inCartQty > 0
               ? "border border-deep-teal/25 bg-deep-teal/8 text-deep-teal hover:bg-deep-teal hover:text-on-dark"
               : "bg-deep-teal text-on-dark hover:bg-deep-rose-gold"
           }`}
         >
           <CartIcon className="h-4 w-4" />
-          {!product.isAvailable
-            ? "ناموجود"
-            : inCartQty > 0
-              ? `افزودن بیشتر${inCartQty > 1 ? ` (${faNumber.format(inCartQty)})` : ""}`
-              : "افزودن به سبد"}
+          {addLabel}
         </button>
       </div>
     </motion.article>

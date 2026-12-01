@@ -15,6 +15,7 @@ Phase 8: Complete Application Skeleton (implemented). Phase 10 (Content & SEO) p
 - Demo content: 14 products (10 new), 3 collections, 3 blog posts, all with real images (Metropolitan Museum Open Access, CC0).
 - Product/category routing fixes for Persian category slugs.
 - Home page editorial build-out: hero search, curated product rail, collections band, brand story, new arrivals, trust grid, FAQ accordion, Instagram grid and visit CTA.
+- Mobile refinement: centered, scrollbar-free product rail with per-position dots, image-first compact product cards, and active route states in the header and mobile menu.
 - TypeScript/lint/build pass.
 
 ## In Progress

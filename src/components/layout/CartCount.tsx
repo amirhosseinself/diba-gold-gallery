@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useCart } from "@/components/providers/CartProvider";
 import { MiniCartDrawer } from "@/components/storefront/MiniCartDrawer";
@@ -12,6 +13,8 @@ export function CartCount() {
   const { count } = useCart();
   const [isOpen, setIsOpen] = useState(false);
   const reduceMotion = useReducedMotion();
+  const pathname = usePathname();
+  const cartActive = pathname === "/cart" || pathname.startsWith("/checkout");
 
   return (
     <div className="relative">
@@ -22,7 +25,12 @@ export function CartCount() {
         title="سبد خرید"
         aria-haspopup="dialog"
         aria-expanded={isOpen}
-        className="relative inline-flex h-11 w-11 items-center justify-center rounded-full text-text-primary transition-colors duration-200 hover:bg-bg-primary hover:text-deep-rose-gold"
+        aria-current={cartActive ? "page" : undefined}
+        className={`relative inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors duration-200 ${
+          cartActive
+            ? "bg-bg-primary text-deep-rose-gold"
+            : "text-text-primary hover:bg-bg-primary hover:text-deep-rose-gold"
+        }`}
       >
         <CartIcon className="h-5 w-5" />
         <AnimatePresence>

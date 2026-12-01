@@ -4,14 +4,14 @@
 
 ## Layout
 
-- Header (top bar with gold price, phone, logo, search, wishlist, cart, account).
+- Header (top bar with gold price, phone, logo, search, wishlist, cart, account); active route states on desktop links, mobile menu entries and wishlist/cart icons.
 - Mega menu (categories, collections, merchandising).
 - Footer (links, support info, social, copyright).
 - Container / grid system.
 
 ## Product
 
-- Product card (image, badges, name, price).
+- Product card (image, badges, name, price); mobile-first dense layout with 12px title, 14px price, 10px padding and a circular quick-add, expanding to the roomier desktop treatment at `sm`.
 - Product gallery (to be validated: zoom, thumbnails).
 - Variant selector (size, color, branch).
 - Specs list (weight, wage).

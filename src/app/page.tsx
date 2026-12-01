@@ -198,19 +198,19 @@ export default async function HomePage() {
       </section>
 
       {/* Categories */}
-      <section className="space-y-6">
+      <section className="space-y-4 sm:space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-deep-rose-gold">
+            <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-deep-rose-gold sm:text-[11px]">
               Categories
             </p>
-            <h2 className="mt-1 text-xl font-semibold text-text-primary sm:text-2xl">
+            <h2 className="mt-1 text-lg font-semibold text-text-primary sm:text-2xl">
               دسته‌بندی‌ها
             </h2>
           </div>
           <Link
             href="/products"
-            className="inline-flex items-center gap-1.5 py-1 text-sm font-medium text-deep-rose-gold transition-colors duration-200 hover:text-text-primary"
+            className="inline-flex items-center gap-1.5 py-1 text-xs font-medium text-deep-rose-gold transition-colors duration-200 hover:text-text-primary sm:text-sm"
           >
             مشاهده همه
             <ArrowLeftIcon className="h-4 w-4" />
@@ -238,24 +238,26 @@ export default async function HomePage() {
                     className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-text-primary/90 via-text-primary/25 to-transparent" />
-                  <span className="absolute end-4 top-4 text-[10px] font-medium tracking-[0.24em] text-white/55">
+                  <span className="absolute end-3 top-3 text-[9px] font-medium tracking-[0.24em] text-white/55 sm:end-4 sm:top-4 sm:text-[10px]">
                     {new Intl.NumberFormat("fa-IR", { minimumIntegerDigits: 2 }).format(
                       index + 1,
                     )}
                   </span>
-                  <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4">
+                  <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3 sm:gap-3 sm:p-4">
                     <div className="min-w-0">
-                      <span className="inline-flex rounded-full border border-white/20 bg-white/10 px-2 py-0.5 text-[10px] text-white/85 backdrop-blur-sm">
+                      <span className="inline-flex rounded-full border border-white/20 bg-white/10 px-2 py-0.5 text-[9px] text-white/85 backdrop-blur-sm sm:text-[10px]">
                         {count > 0
                           ? `${new Intl.NumberFormat("fa-IR").format(count)} محصول`
                           : category.hint}
                       </span>
-                      <h3 className="mt-2 text-base font-semibold text-white sm:text-lg">
+                      <h3 className="mt-1.5 text-sm font-semibold text-white sm:mt-2 sm:text-lg">
                         {category.name}
                       </h3>
-                      <p className="mt-0.5 text-[11px] text-white/65">{category.hint}</p>
+                      <p className="mt-0.5 hidden text-[11px] text-white/65 sm:block">
+                        {category.hint}
+                      </p>
                     </div>
-                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/10 text-white backdrop-blur-sm transition-colors duration-300 group-hover:border-accent group-hover:bg-accent group-hover:text-text-primary">
+                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/10 text-white backdrop-blur-sm transition-colors duration-300 group-hover:border-accent group-hover:bg-accent group-hover:text-text-primary sm:h-9 sm:w-9">
                       <ArrowLeftIcon className="h-4 w-4 transition-transform duration-300 group-hover:-translate-x-0.5" />
                     </span>
                   </div>
@@ -276,19 +278,19 @@ export default async function HomePage() {
 
       {/* Collections */}
       {featuredCollections.length > 0 ? (
-        <section className="space-y-6">
+        <section className="space-y-4 sm:space-y-6">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-deep-rose-gold">
+              <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-deep-rose-gold sm:text-[11px]">
                 Collections
               </p>
-              <h2 className="mt-1 text-xl font-semibold text-text-primary sm:text-2xl">
+              <h2 className="mt-1 text-lg font-semibold text-text-primary sm:text-2xl">
                 کالکشن‌های منتخب
               </h2>
             </div>
             <Link
               href="/collections"
-              className="inline-flex items-center gap-1.5 py-1 text-sm font-medium text-deep-rose-gold transition-colors duration-200 hover:text-text-primary"
+              className="inline-flex items-center gap-1.5 py-1 text-xs font-medium text-deep-rose-gold transition-colors duration-200 hover:text-text-primary sm:text-sm"
             >
               همه کالکشن‌ها
               <ArrowLeftIcon className="h-4 w-4" />
@@ -311,16 +313,16 @@ export default async function HomePage() {
                     className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-text-primary/80 via-text-primary/15 to-transparent" />
-                  <div className="absolute inset-x-0 bottom-0 p-5">
-                    <h3 className="text-lg font-semibold text-white">
+                  <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
+                    <h3 className="text-base font-semibold text-white sm:text-lg">
                       {collection.name}
                     </h3>
                     {collection.description ? (
-                      <p className="mt-1.5 line-clamp-2 text-xs leading-6 text-white/80">
+                      <p className="mt-1 line-clamp-2 text-[11px] leading-5 text-white/80 sm:mt-1.5 sm:text-xs sm:leading-6">
                         {collection.description}
                       </p>
                     ) : null}
-                    <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-white">
+                    <span className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-medium text-white sm:mt-3 sm:text-xs">
                       مشاهده کالکشن
                       <ArrowLeftIcon className="h-3.5 w-3.5" />
                     </span>
@@ -392,19 +394,19 @@ export default async function HomePage() {
 
       {/* New arrivals */}
       {latest.length > 0 ? (
-        <section className="space-y-6">
+        <section className="space-y-4 sm:space-y-6">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-deep-rose-gold">
+              <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-deep-rose-gold sm:text-[11px]">
                 New Arrivals
               </p>
-              <h2 className="mt-1 text-xl font-semibold text-text-primary sm:text-2xl">
+              <h2 className="mt-1 text-lg font-semibold text-text-primary sm:text-2xl">
                 تازه رسیده‌ها
               </h2>
             </div>
             <Link
               href="/products"
-              className="inline-flex items-center gap-1.5 py-1 text-sm font-medium text-deep-rose-gold transition-colors duration-200 hover:text-text-primary"
+              className="inline-flex items-center gap-1.5 py-1 text-xs font-medium text-deep-rose-gold transition-colors duration-200 hover:text-text-primary sm:text-sm"
             >
               مشاهده همه
               <ArrowLeftIcon className="h-4 w-4" />
