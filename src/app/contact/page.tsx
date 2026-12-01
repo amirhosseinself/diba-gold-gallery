@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ContactForm } from "@/components/storefront/ContactForm";
 
@@ -8,22 +9,23 @@ export const metadata = {
 
 const contactCards = [
   {
-    label: "تلفن",
-    value: "۰۲۸-۳۳۳۳۰۰۰۰",
-    href: "tel:+982833330000",
+    label: "تلفن فروشگاه",
+    value: "۰۲۸۳۳۳۵۲۹۰۱",
+    href: "tel:+982833352901",
     hint: "پاسخ‌گویی در ساعات کاری",
   },
   {
-    label: "واتساپ",
-    value: "۰۹۱۲-۰۰۰۰۰۰۰",
-    href: "https://wa.me/989120000000",
+    label: "موبایل / واتساپ",
+    value: "۰۹۳۵۷۵۱۱۷۳۵",
+    href: "tel:+989357511735",
     hint: "مشاوره و پیگیری سریع",
   },
   {
-    label: "ایمیل",
-    value: "hello@dibagold.ir",
-    href: "mailto:hello@dibagold.ir",
-    hint: "برای درخواست‌های رسمی و همکاری",
+    label: "اینستاگرام",
+    value: "@diba_gold_gallery",
+    href: "https://instagram.com/diba_gold_gallery",
+    hint: "مشاهده جدیدترین محصولات و اطلاعیه‌ها",
+    external: true,
   },
 ];
 
@@ -47,18 +49,28 @@ export default function ContactPage() {
               <a
                 key={card.label}
                 href={card.href}
+                target={card.external ? "_blank" : undefined}
+                rel={card.external ? "noreferrer noopener" : undefined}
                 className="block rounded-2xl border border-border bg-surface p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-accent hover:shadow-md"
               >
                 <p className="text-xs text-text-secondary">{card.label}</p>
-                <p className="mt-2 text-base font-semibold text-text-primary tabular-nums">{card.value}</p>
+                <p className="mt-2 text-base font-semibold text-text-primary tabular-nums" dir="ltr">
+                  {card.value}
+                </p>
                 <p className="mt-1 text-xs text-text-secondary">{card.hint}</p>
               </a>
             ))}
 
             <div className="rounded-2xl border border-border bg-bg-secondary p-5">
-              <p className="text-xs text-text-secondary">آدرس فروشگاه</p>
-              <p className="mt-2 text-sm font-medium leading-7 text-text-primary">
-                قزوین، مرکز خرید ایرانیان، طبقه همکف، واحد دیبا گالری
+              <div className="flex items-center gap-3">
+                <Image src="/icon.jpg" alt="" width={40} height={40} className="h-10 w-10 rounded-full object-cover ring-1 ring-border" />
+                <div>
+                  <p className="text-xs text-text-secondary">آدرس فروشگاه</p>
+                  <p className="text-sm font-medium text-text-primary">دیبا گالری</p>
+                </div>
+              </div>
+              <p className="mt-4 text-sm font-medium leading-7 text-text-primary">
+                قزوین، مرکز خرید ایرانیان، طبقه سوم، پلاک ۷۹
               </p>
               <div className="mt-4 h-px bg-border" aria-hidden="true" />
               <p className="mt-4 text-xs text-text-secondary">ساعات پاسخ‌گویی</p>

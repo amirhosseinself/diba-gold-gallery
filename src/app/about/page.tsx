@@ -64,10 +64,10 @@ export default async function AboutPage() {
               <div className="absolute -inset-4 rounded-[2rem] bg-accent/20 blur-2xl" aria-hidden="true" />
               <div className="relative overflow-hidden rounded-[1.75rem] border border-border bg-bg-primary">
                 <Image
-                  src="/images/hero-necklace.png"
-                  alt="جواهرات ظریف دیبا گالری"
-                  width={900}
-                  height={720}
+                  src="/icon.jpg"
+                  alt="دیبا گالری"
+                  width={1080}
+                  height={1080}
                   priority
                   className="h-full w-full object-cover"
                   sizes="(min-width: 1024px) 40vw, 100vw"
@@ -111,7 +111,7 @@ export default async function AboutPage() {
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
             <div className="rounded-2xl border border-border bg-surface p-5">
               <p className="text-xs text-text-secondary">مکان</p>
-              <p className="mt-2 text-sm font-medium text-text-primary">قزوین، مرکز خرید ایرانیان</p>
+              <p className="mt-2 text-sm font-medium leading-7 text-text-primary">قزوین، مرکز خرید ایرانیان، طبقه سوم، پلاک ۷۹</p>
             </div>
             <div className="rounded-2xl border border-border bg-surface p-5">
               <p className="text-xs text-text-secondary">تمرکز</p>
