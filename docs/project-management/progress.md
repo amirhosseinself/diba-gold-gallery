@@ -12,6 +12,8 @@ Phase 8: Complete Application Skeleton (implemented). Phase 10 (Content & SEO) p
 - Order list/detail wired to the Prisma `Order`/`OrderItem` schema.
 - SEO: metadata per page, dynamic product metadata, `robots.ts`, `sitemap.ts` covering static, product, category, collection and blog routes.
 - Footer customer-service links and real gallery contact information.
+- Demo content: 14 products (10 new), 3 collections, 3 blog posts, all with real images (Metropolitan Museum Open Access, CC0).
+- Product/category routing fixes for Persian category slugs.
 - TypeScript/lint/build pass.
 
 ## In Progress

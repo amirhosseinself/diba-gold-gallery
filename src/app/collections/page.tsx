@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { getCollections } from "@/server/collections/repository";
 
@@ -24,11 +25,22 @@ export default async function CollectionsPage() {
           <Link
             key={c.id}
             href={`/collections/${c.slug}`}
-            className="group rounded-2xl border border-border bg-surface p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-accent hover:shadow-md"
+            className="group overflow-hidden rounded-2xl border border-border bg-surface shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-accent hover:shadow-md"
           >
-            <span className="block text-base font-semibold text-text-primary transition-colors group-hover:text-deep-rose-gold">{c.name}</span>
-            {c.description ? <span className="mt-2 block text-sm leading-7 text-text-secondary line-clamp-2">{c.description}</span> : null}
-            <span className="mt-4 inline-flex text-xs font-medium text-deep-rose-gold">مشاهده کالکشن →</span>
+            <div className="relative aspect-[4/3] overflow-hidden bg-bg-primary">
+              <Image
+                src={c.image || "/placeholder-jewelry.svg"}
+                alt=""
+                fill
+                sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+              />
+            </div>
+            <div className="p-5">
+              <span className="block text-base font-semibold text-text-primary transition-colors group-hover:text-deep-rose-gold">{c.name}</span>
+              {c.description ? <span className="mt-2 block text-sm leading-7 text-text-secondary line-clamp-2">{c.description}</span> : null}
+              <span className="mt-4 inline-flex text-xs font-medium text-deep-rose-gold">مشاهده کالکشن →</span>
+            </div>
           </Link>
         ))}
       </div>

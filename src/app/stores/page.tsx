@@ -76,11 +76,11 @@ export default function StoresPage() {
         </div>
         <div className="overflow-hidden rounded-[2rem] border border-border bg-bg-secondary p-4 sm:p-6">
           <Image
-            src="/icon.jpg"
-            alt="دیبا گالری"
-            width={720}
-            height={720}
-            className="mx-auto w-full max-w-sm rounded-2xl object-cover ring-1 ring-border"
+            src="/images/editorial/stores.jpg"
+            alt="نمایش جواهرات در گالری دیبا"
+            width={1600}
+            height={1600}
+            className="mx-auto aspect-square w-full max-w-sm rounded-2xl object-cover ring-1 ring-border"
           />
           <p className="mt-4 text-center text-xs leading-6 text-text-secondary">
             برای نمایش نقشهٔ دقیق می‌توانید از لینک‌های نقشهٔ آنلاین (در صورت نیاز) استفاده کنید؛ آدرس بالا مبنای مراجعه است.

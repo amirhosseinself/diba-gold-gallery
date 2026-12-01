@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCollectionBySlug } from "@/server/collections/repository";
@@ -45,6 +46,16 @@ export default async function CollectionDetailPage({ params }: { params: Promise
       </nav>
       <h1 className="text-2xl font-semibold text-text-primary sm:text-3xl">{collection.name}</h1>
       {collection.description ? <p className="mt-3 max-w-2xl text-sm leading-7 text-text-secondary">{collection.description}</p> : null}
+      <div className="relative mt-6 aspect-[16/9] overflow-hidden rounded-2xl border border-border bg-bg-primary sm:aspect-[21/9]">
+        <Image
+          src={collection.image || "/placeholder-jewelry.svg"}
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover"
+        />
+      </div>
       {products.length === 0 ? (
         <div className="mt-8 rounded-2xl border border-dashed border-border bg-surface p-10 text-center text-sm text-text-secondary">
           محصولی در این کالکشن موجود نیست.

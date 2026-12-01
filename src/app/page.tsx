@@ -71,11 +71,12 @@ export default async function HomePage() {
 
           <div className="relative min-h-[280px] bg-bg-primary sm:min-h-[380px] lg:min-h-[560px]">
             <Image
-              src="/placeholder-jewelry.svg"
+              src="/images/editorial/hero.jpg"
               alt="جواهرات ۱۸ عیار گالری دیبا"
-              width={1200}
-              height={1200}
+              width={1600}
+              height={1082}
               priority
+              sizes="(min-width: 1024px) 50vw, 100vw"
               className="h-full w-full object-cover"
             />
           </div>

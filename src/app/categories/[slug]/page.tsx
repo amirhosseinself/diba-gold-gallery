@@ -8,13 +8,13 @@ export const instant = false;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const category = await getCategoryBySlug(slug);
+  const category = await getCategoryBySlug(decodeURIComponent(slug));
   return { title: category?.name ?? "دسته‌بندی" };
 }
 
 export default async function CategoryPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const category = await getCategoryBySlug(slug);
+  const category = await getCategoryBySlug(decodeURIComponent(slug));
   if (!category) notFound();
   const products = await getCatalogProducts();
   const filtered = products.filter((p) => p.category === category.name);

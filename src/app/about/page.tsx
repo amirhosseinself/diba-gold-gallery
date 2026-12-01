@@ -64,10 +64,10 @@ export default async function AboutPage() {
               <div className="absolute -inset-4 rounded-[2rem] bg-accent/20 blur-2xl" aria-hidden="true" />
               <div className="relative overflow-hidden rounded-[1.75rem] border border-border bg-bg-primary">
                 <Image
-                  src="/icon.jpg"
-                  alt="دیبا گالری"
-                  width={1080}
-                  height={1080}
+                  src="/images/editorial/about.jpg"
+                  alt="جواهرات دست‌ساز گالری دیبا"
+                  width={1600}
+                  height={1600}
                   priority
                   className="h-full w-full object-cover"
                   sizes="(min-width: 1024px) 40vw, 100vw"

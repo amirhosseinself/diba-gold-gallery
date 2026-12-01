@@ -8,6 +8,7 @@
 - [x] Admin routes (basic CRUD + guard).
 - [x] Order/checkout foundation (orders list/detail read from Prisma).
 - [x] SEO basics: page metadata, product metadata, robots.txt, sitemap.xml.
+- [x] Demo catalog content (14 products, 3 collections, 3 blog posts) with imagery.
 - [x] TypeScript/lint/build pass.
 
 ## Phase 10: Content & SEO
