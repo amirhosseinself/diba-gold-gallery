@@ -1,6 +1,6 @@
 # Recommended Sitemap & URL Strategy — Diba Gold Gallery (Draft)
 
-**Status:** Draft for owner review.
+**Status:** Implemented (see `src/app` for the current route tree).
 
 ## URL Strategy
 
@@ -12,30 +12,29 @@
 ## Public Routes
 
 - / — Home
-- /products — All products
-- /products/{categorySlug} — Category
-- /products/{categorySlug}/{subcategorySlug} — Subcategory
-- /product/{id}/{slug} — Product detail
+- /products — All products (filters via query params: q, category, min, max, available, sort, page)
+- /products/{slug} — Product detail
+- /categories — Category index
+- /categories/{slug} — Category detail (products filtered by category slug)
 - /collections — Collections index
-- /collections/{id} — Collection detail
+- /collections/{slug} — Collection detail
 - /search?q= — Search
 - /cart — Cart
 - /checkout — Checkout
-- /login — Login
-- /register — Register (if separate)
+- /login — Login (placeholder until auth provider is selected)
+- /register — Register (placeholder until auth provider is selected)
 - /about — About
 - /contact — Contact
 - /stores — Store info
 - /blog — Blog index
 - /blog/{slug} — Blog post
-- /blog/category/{slug} — Blog category
 - /faq — FAQ
 - /shipping — Shipping
 - /privacy — Privacy
 - /returns — Returns
 - /size-guide — Size guide
 - /cooperation — Cooperation
-- /wishlist — Wishlist (auth)
+- /wishlist — Wishlist (client-side until auth)
 
 ## Account (Auth)
 
@@ -45,7 +44,7 @@
 - /account/addresses
 - /account/profile
 
-## Merchandising
+## Planned Merchandising (not implemented yet)
 
 - /products/promotion
 - /products/best-sellers
@@ -54,17 +53,21 @@
 
 ## Admin
 
-- /admin
-- /admin/products
-- /admin/orders
-- /admin/customers
-- /admin/blog
-- /admin/settings
+- /admin — Dashboard
+- /admin/products — Product list
+- /admin/products/new — New product
+- /admin/categories — Categories
+- /admin/collections — Collections
+- /admin/blog — Blog
+- /admin/orders — Orders
+- /admin/content — Content
+- /admin/settings — Settings
+- /admin/login — Admin login
 
 ## SEO Notes
 
-- Canonical URLs per page.
-- Structured data: Product, BreadcrumbList, Organization.
-- Sitemap index + robots.txt.
-- Pagination with rel next/prev or standard links.
-- Filter URLs should be noindex or canonicalized to avoid duplicate content.
+- Canonical URL on product detail pages (`alternates.canonical`).
+- Structured data (Product, BreadcrumbList, Organization) — planned, not implemented.
+- `robots.txt` and dynamic `sitemap.xml` implemented (`src/app/robots.ts`, `src/app/sitemap.ts`).
+- Pagination via `page` query param with standard links.
+- Filter URLs should be noindex or canonicalized to avoid duplicate content (planned).
