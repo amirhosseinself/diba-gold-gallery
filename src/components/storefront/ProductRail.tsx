@@ -7,6 +7,28 @@ import { ProductCard } from "@/components/storefront/ProductCard";
 import { ArrowLeftIcon, ChevronLeftIcon, ChevronRightIcon } from "@/components/ui/icons";
 import type { Product } from "@/features/products/types";
 
+const faNumber = new Intl.NumberFormat("fa-IR");
+
+function getPositionCount(scroller: HTMLDivElement) {
+  const cards = scroller.querySelectorAll<HTMLElement>("[data-rail-card]");
+  const firstCard = cards[0];
+  if (!firstCard) return 1;
+
+  const gap = Number.parseFloat(getComputedStyle(scroller).columnGap) || 16;
+  const cardWidth = firstCard.getBoundingClientRect().width;
+  if (cardWidth <= 0) return 1;
+
+  const visibleCards = Math.max(
+    1,
+    Math.min(
+      cards.length,
+      Math.floor((scroller.clientWidth + gap) / (cardWidth + gap) + 0.02)
+    )
+  );
+
+  return Math.max(1, cards.length - visibleCards + 1);
+}
+
 export function ProductRail({
   eyebrow = "Selected",
   title,
@@ -24,8 +46,8 @@ export function ProductRail({
 }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
-  const [pageCount, setPageCount] = useState(1);
-  const [activePage, setActivePage] = useState(0);
+  const [dotCount, setDotCount] = useState(1);
+  const [activeDot, setActiveDot] = useState(0);
 
   const measure = useCallback(() => {
     const scroller = scrollerRef.current;
@@ -33,16 +55,16 @@ export function ProductRail({
 
     const maxScroll = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
     if (maxScroll < 8) {
-      setPageCount(1);
-      setActivePage(0);
+      setDotCount(1);
+      setActiveDot(0);
       return;
     }
 
-    const pages = Math.max(2, Math.round(scroller.scrollWidth / scroller.clientWidth));
+    const positions = getPositionCount(scroller);
     const progress = Math.min(1, Math.abs(scroller.scrollLeft) / maxScroll);
 
-    setPageCount(pages);
-    setActivePage(Math.min(pages - 1, Math.round(progress * (pages - 1))));
+    setDotCount(positions);
+    setActiveDot(Math.min(positions - 1, Math.round(progress * (positions - 1))));
   }, []);
 
   useEffect(() => {
@@ -60,15 +82,15 @@ export function ProductRail({
     };
   }, [measure]);
 
-  const scrollToPage = useCallback(
-    (page: number) => {
+  const scrollToDot = useCallback(
+    (dot: number) => {
       const scroller = scrollerRef.current;
       if (!scroller) return;
 
       const maxScroll = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
-      const pages = Math.max(2, Math.round(scroller.scrollWidth / scroller.clientWidth));
-      const clamped = Math.min(Math.max(page, 0), pages - 1);
-      const target = (clamped / (pages - 1)) * maxScroll;
+      const positions = getPositionCount(scroller);
+      const clamped = Math.min(Math.max(dot, 0), positions - 1);
+      const target = positions <= 1 ? 0 : (clamped / (positions - 1)) * maxScroll;
       const rtl = getComputedStyle(scroller).direction === "rtl";
 
       scroller.scrollTo({
@@ -79,18 +101,18 @@ export function ProductRail({
     [reduceMotion]
   );
 
-  function stepPage(delta: 1 | -1) {
+  function stepDot(delta: 1 | -1) {
     const scroller = scrollerRef.current;
     if (!scroller) return;
 
     const maxScroll = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
-    const pages = Math.max(1, pageCount);
+    const positions = getPositionCount(scroller);
     const current =
       maxScroll < 8
         ? 0
-        : Math.round((Math.abs(scroller.scrollLeft) / maxScroll) * (pages - 1));
+        : Math.round((Math.abs(scroller.scrollLeft) / maxScroll) * (positions - 1));
 
-    scrollToPage(current + delta);
+    scrollToDot(current + delta);
   }
 
   if (products.length === 0) return null;
@@ -119,6 +141,7 @@ export function ProductRail({
 
       <div
         ref={scrollerRef}
+        style={{ scrollbarWidth: "none" }}
         className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 sm:mx-0 sm:px-0"
       >
         {products.map((product) => (
@@ -135,8 +158,8 @@ export function ProductRail({
       <div className="flex min-h-9 items-center justify-center gap-3">
         <button
           type="button"
-          onClick={() => stepPage(-1)}
-          disabled={pageCount <= 1 || activePage === 0}
+          onClick={() => stepDot(-1)}
+          disabled={dotCount <= 1 || activeDot === 0}
           aria-label="محصولات قبلی"
           className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border bg-surface text-text-primary transition-colors duration-200 hover:border-accent hover:text-deep-rose-gold disabled:cursor-default disabled:opacity-35 disabled:hover:border-border disabled:hover:text-text-primary"
         >
@@ -148,24 +171,22 @@ export function ProductRail({
           role="group"
           aria-label="صفحه‌بندی محصولات"
         >
-          {pageCount > 1
-            ? Array.from({ length: pageCount }, (_, index) => {
-                const active = index === activePage;
+          {dotCount > 1
+            ? Array.from({ length: dotCount }, (_, index) => {
+                const active = index === activeDot;
 
                 return (
                   <button
                     key={index}
                     type="button"
-                    onClick={() => scrollToPage(index)}
-                    aria-label={`رفتن به صفحه ${index + 1}`}
+                    onClick={() => scrollToDot(index)}
+                    aria-label={`رفتن به موقعیت ${faNumber.format(index + 1)}`}
                     aria-current={active ? "true" : undefined}
-                    className="inline-flex h-7 w-7 items-center justify-center"
+                    className="inline-flex h-6 w-6 items-center justify-center"
                   >
                     <span
                       className={`h-2 rounded-full transition-all duration-300 ${
-                        active
-                          ? "w-6 bg-deep-rose-gold"
-                          : "w-2 bg-border hover:bg-accent"
+                        active ? "w-6 bg-deep-rose-gold" : "w-2 bg-border hover:bg-accent"
                       }`}
                     />
                   </button>
@@ -176,8 +197,8 @@ export function ProductRail({
 
         <button
           type="button"
-          onClick={() => stepPage(1)}
-          disabled={pageCount <= 1 || activePage >= pageCount - 1}
+          onClick={() => stepDot(1)}
+          disabled={dotCount <= 1 || activeDot >= dotCount - 1}
           aria-label="محصولات بعدی"
           className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border bg-surface text-text-primary transition-colors duration-200 hover:border-accent hover:text-deep-rose-gold disabled:cursor-default disabled:opacity-35 disabled:hover:border-border disabled:hover:text-text-primary"
         >
