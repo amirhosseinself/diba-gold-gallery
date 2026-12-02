@@ -54,6 +54,19 @@ export default async function ProductDetailPage({
         }))
       : [{ id: "placeholder", url: product.imageUrl || "/placeholder-jewelry.svg", alt: product.name }];
 
+  const hasMakingCharge =
+    !product.noMakingCharge &&
+    product.makingChargePercent != null &&
+    product.makingChargePercent > 0;
+
+  const makingChargeLabel = product.noMakingCharge || product.makingChargePercent === 0
+    ? "بدون اجرت"
+    : product.makingChargePercent != null
+      ? product.makingCharge != null
+        ? `${faNumber.format(product.makingChargePercent)}٪ · ${faNumber.format(product.makingCharge)} تومان`
+        : `${faNumber.format(product.makingChargePercent)}٪ · مبلغ در فاکتور`
+      : "استعلام با گالری";
+
   const specs = [
     { label: "عیار", value: product.purity },
     { label: "وزن ناخالص", value: `${faNumber.format(product.grossWeight)} گرم` },
@@ -61,16 +74,6 @@ export default async function ProductDetailPage({
       ? [{ label: "وزن سنگ", value: `${faNumber.format(product.stoneWeight)} گرم` }]
       : []),
     { label: "وزن خالص طلا", value: `${faNumber.format(product.netWeight)} گرم` },
-    ...(product.noMakingCharge || product.makingChargePercent === 0
-      ? [{ label: "اجرت ساخت", value: "بدون اجرت" }]
-      : product.makingChargePercent != null
-        ? [
-            {
-              label: "اجرت ساخت",
-              value: `${faNumber.format(product.makingChargePercent)}٪ · ${faNumber.format(product.makingCharge ?? 0)} تومان`,
-            },
-          ]
-        : []),
     { label: "دسته‌بندی", value: category },
   ];
 
@@ -96,30 +99,53 @@ export default async function ProductDetailPage({
 
       <div className="mt-6 grid gap-8 lg:grid-cols-2 lg:gap-12">
         <ProductGallery
+          key={product.slug}
           images={galleryImages}
           name={product.name}
           purity={product.purity}
         />
 
-        <div className="flex flex-col gap-6">
-          <div className="space-y-2">
+        <div className="flex flex-col gap-5">
+          <div className="space-y-3">
             <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-deep-rose-gold">
               {category}
             </p>
-            <h1 className="text-2xl font-semibold leading-snug text-text-primary sm:text-3xl">
-              {product.name}
-            </h1>
-            <p className="flex items-center gap-2 text-sm text-text-secondary">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <h1 className="text-2xl font-semibold leading-snug text-text-primary sm:text-3xl">
+                {product.name}
+              </h1>
+              {product.noMakingCharge ? (
+                <span className="inline-flex items-center rounded-full bg-deep-rose-gold px-3 py-1 text-[11px] font-medium text-on-dark">
+                  بدون اجرت
+                </span>
+              ) : null}
+            </div>
+            <p className="flex flex-wrap items-center gap-2 text-sm text-text-secondary">
               <CheckIcon className="h-4 w-4 text-accent" />
               عیار {product.purity}
               <span aria-hidden="true">·</span>
               {faNumber.format(product.netWeight)} گرم خالص
             </p>
-            {product.description ? (
-              <p className="pt-2 text-sm leading-8 text-text-secondary">
-                {product.description}
-              </p>
-            ) : null}
+
+            {/* Kept right under the title so the making-charge information is
+                visible on mobile without scrolling past the full gallery. */}
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center rounded-full border border-accent/40 bg-duck-egg/50 px-3 py-1.5 text-xs text-text-primary">
+                <span className="text-text-secondary">اجرت ساخت:</span>
+                <span className="ms-1.5 font-medium tabular-nums" data-testid="product-making-charge">
+                  {makingChargeLabel}
+                </span>
+              </span>
+              <span
+                className={`inline-flex items-center rounded-full px-3 py-1.5 text-xs font-medium ${
+                  product.isAvailable
+                    ? "bg-success/10 text-success"
+                    : "bg-border/40 text-text-secondary"
+                }`}
+              >
+                {product.isAvailable ? "موجود در گالری" : "ناموجود"}
+              </span>
+            </div>
           </div>
 
           <div className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
@@ -140,7 +166,7 @@ export default async function ProductDetailPage({
             <div className="mt-5 flex flex-wrap items-baseline justify-between gap-2">
               <span className="text-sm font-medium text-text-secondary">
                 قیمت نهایی
-                {product.makingChargePercent != null && !product.noMakingCharge ? (
+                {hasMakingCharge ? (
                   <span className="mt-0.5 block text-[11px] font-normal text-text-secondary/80">
                     شامل اجرت ساخت
                   </span>
@@ -156,6 +182,15 @@ export default async function ProductDetailPage({
           </div>
 
           <ProductActions product={product} />
+
+          {product.description ? (
+            <div className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
+              <h2 className="text-sm font-semibold text-text-primary">درباره این قطعه</h2>
+              <p className="mt-2 text-sm leading-8 text-text-secondary">
+                {product.description}
+              </p>
+            </div>
+          ) : null}
 
           <ul className="space-y-2.5 rounded-2xl border border-accent/25 bg-duck-egg/40 p-5 text-sm text-text-primary">
             {[

@@ -88,13 +88,13 @@ export default function CheckoutPage() {
         <div className="flex flex-col gap-2.5 sm:flex-row-reverse">
           <button
             type="submit"
-            className="inline-flex h-12 flex-1 items-center justify-center rounded-xl bg-deep-teal px-6 text-sm font-medium text-on-dark transition-colors duration-200 hover:bg-deep-rose-gold"
+            className="inline-flex h-12 w-full shrink-0 items-center justify-center rounded-xl bg-deep-teal px-6 text-sm font-medium text-on-dark transition-colors duration-200 hover:bg-deep-rose-gold sm:flex-1"
           >
             ثبت سفارش
           </button>
           <Link
             href="/cart"
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-border px-6 text-sm font-medium text-text-primary transition-colors duration-200 hover:border-accent hover:bg-bg-primary"
+            className="inline-flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-border px-6 text-sm font-medium text-text-primary transition-colors duration-200 hover:border-accent hover:bg-bg-primary sm:w-auto"
           >
             <ArrowLeftIcon className="h-4 w-4 rotate-180" />
             بازگشت به سبد خرید
