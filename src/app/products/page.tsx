@@ -3,6 +3,7 @@ import { ProductCard } from "@/components/storefront/ProductCard";
 import { ProductFiltersForm } from "@/components/storefront/ProductFiltersForm";
 import { getCatalogProducts } from "@/server/products/repository";
 import { getCategories } from "@/server/categories/repository";
+import { getCategoryHint, getMainCategories, getSubCategories } from "@/lib/categories";
 import {
   filterProducts,
   sortProducts,
@@ -14,7 +15,7 @@ export const instant = false;
 
 export const metadata = {
   title: "محصولات",
-  description: "مجموعه کامل طلا و جواهرات ۱۸ عیار دیبا گالری؛ انگشتر، گردنبند، گوشواره و دستبند با طراحی مدرن.",
+  description: "مجموعه کامل طلا و جواهرات ۱۸ عیار دیبا گالری؛ ۱۴ دسته‌بندی شامل انگشتر، گردنبند، گوشواره، دستبند، بنگل، چارم، مرواریدی، گلد استایل، پیرسینگ، مردانه، تک نگین، نیم‌ست و کالکشن کودک.",
 };
 
 type SearchParams = {
@@ -38,8 +39,9 @@ export default async function ProductsPage({
 }) {
   const sp = await searchParams;
   const products = await getCatalogProducts();
-  const dbCategories = await getCategories();
-  const categories = dbCategories.map((category) => category.name);
+  await getCategories();
+
+  const mainCategories = getMainCategories();
 
   const filters = {
     query: sp.q,
@@ -137,32 +139,71 @@ export default async function ProductsPage({
                 <legend className="mb-2 text-xs font-semibold text-text-secondary">
                   دسته‌بندی
                 </legend>
-                <div className="space-y-1.5">
-                  <label className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-2.5 text-sm text-text-primary transition-colors duration-200 hover:bg-bg-primary hover:text-deep-rose-gold">
+                <div className="max-h-[340px] overflow-y-auto pe-1 space-y-1.5">
+                  <label className="flex cursor-pointer items-start gap-2.5 rounded-lg px-2 py-2.5 text-sm text-text-primary transition-colors duration-200 hover:bg-bg-primary hover:text-deep-rose-gold">
                     <input
                       type="radio"
                       name="category"
                       value=""
                       defaultChecked={!sp.category}
-                      className="h-4 w-4 accent-deep-rose-gold"
+                      className="mt-0.5 h-4 w-4 shrink-0 accent-deep-rose-gold"
                     />
-                    همه دسته‌بندی‌ها
+                    <span className="font-medium leading-5">همه دسته‌بندی‌ها</span>
                   </label>
-                  {categories.map((category) => (
-                    <label
-                      key={category}
-                      className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-2.5 text-sm text-text-primary transition-colors duration-200 hover:bg-bg-primary hover:text-deep-rose-gold"
-                    >
-                      <input
-                        type="radio"
-                        name="category"
-                        value={category}
-                        defaultChecked={sp.category === category}
-                        className="h-4 w-4 accent-deep-rose-gold"
-                      />
-                      {category}
-                    </label>
-                  ))}
+                  {mainCategories.map((category) => {
+                    const subCategories = getSubCategories(category.slug);
+                    const hint = getCategoryHint(category.name);
+                    return (
+                      <div key={category.slug} className="space-y-1">
+                        <label className="flex cursor-pointer items-start gap-2.5 rounded-lg px-2 py-2.5 text-sm text-text-primary transition-colors duration-200 hover:bg-bg-primary hover:text-deep-rose-gold">
+                          <input
+                            type="radio"
+                            name="category"
+                            value={category.name}
+                            defaultChecked={sp.category === category.name}
+                            className="mt-0.5 h-4 w-4 shrink-0 accent-deep-rose-gold"
+                          />
+                          <span className="min-w-0 flex-1">
+                            <span className="block font-medium leading-5">{category.name}</span>
+                            {hint ? (
+                              <span className="mt-0.5 block text-[11px] leading-5 text-text-secondary line-clamp-2">
+                                {hint}
+                              </span>
+                            ) : null}
+                          </span>
+                        </label>
+                        {subCategories.length > 0 ? (
+                          <div className="ms-6 space-y-1 border-s border-border/70 ps-3">
+                            {subCategories.map((sub) => {
+                              const subHint = getCategoryHint(sub.name);
+                              return (
+                                <label
+                                  key={sub.slug}
+                                  className="flex cursor-pointer items-start gap-2.5 rounded-lg px-2 py-2 text-sm text-text-primary transition-colors duration-200 hover:bg-bg-primary hover:text-deep-rose-gold"
+                                >
+                                  <input
+                                    type="radio"
+                                    name="category"
+                                    value={sub.name}
+                                    defaultChecked={sp.category === sub.name}
+                                    className="mt-0.5 h-4 w-4 shrink-0 accent-deep-rose-gold"
+                                  />
+                                  <span className="min-w-0 flex-1">
+                                    <span className="block text-[13px] font-medium leading-5">{sub.name}</span>
+                                    {subHint ? (
+                                      <span className="mt-0.5 block text-[11px] leading-5 text-text-secondary line-clamp-2">
+                                        {subHint}
+                                      </span>
+                                    ) : null}
+                                  </span>
+                                </label>
+                              );
+                            })}
+                          </div>
+                        ) : null}
+                      </div>
+                    );
+                  })}
                 </div>
               </fieldset>
 

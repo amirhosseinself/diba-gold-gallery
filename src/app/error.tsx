@@ -1,0 +1,44 @@
+"use client";
+
+import Link from "next/link";
+
+export default function Error({
+  error,
+  reset,
+}: {
+  error: Error & { digest?: string };
+  reset: () => void;
+}) {
+  return (
+    <div className="flex min-h-[60vh] flex-col items-center justify-center px-4 py-16 text-center">
+      <div className="max-w-md">
+        <p className="text-[11px] font-medium tracking-[0.28em] text-deep-rose-gold">DIBA GOLD GALLERY</p>
+        <h1 className="mt-4 text-2xl font-semibold text-text-primary sm:text-3xl">
+          خطا در بارگذاری صفحه
+        </h1>
+        <p className="mt-4 text-sm leading-7 text-text-secondary">
+          متأسفانه مشکلی در بارگذاری صفحه پیش آمده است. لطفاً دوباره تلاش کنید.
+        </p>
+        {error.message && (
+          <p className="mt-4 rounded-lg bg-red-50 p-3 text-xs text-red-700">
+            {error.message}
+          </p>
+        )}
+        <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+          <button
+            onClick={reset}
+            className="inline-flex h-11 items-center justify-center rounded-xl bg-deep-teal px-6 text-sm font-medium text-on-dark transition-colors duration-200 hover:bg-deep-rose-gold"
+          >
+            تلاش مجدد
+          </button>
+          <Link
+            href="/"
+            className="inline-flex h-11 items-center justify-center rounded-xl border border-border bg-bg-secondary px-6 text-sm font-medium text-text-primary transition-colors duration-200 hover:border-accent hover:text-deep-rose-gold"
+          >
+            بازگشت به خانه
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}

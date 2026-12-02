@@ -7,6 +7,6 @@ export async function getCollections() {
 export async function getCollectionBySlug(slug: string) {
   return prisma.collection.findUnique({
     where: { slug },
-    include: { products: { include: { product: { include: { images: true } } } } },
+    include: { products: { include: { product: { include: { images: true, category: true } } } } },
   });
 }

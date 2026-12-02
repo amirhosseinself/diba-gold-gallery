@@ -4,7 +4,6 @@ import { getProductBySlug } from "@/server/products/repository";
 import { ProductActions } from "@/components/storefront/ProductActions";
 import { ProductGallery } from "@/components/storefront/ProductGallery";
 import { ArrowLeftIcon, CheckIcon } from "@/components/ui/icons";
-import type { Product } from "@/features/products/types";
 
 export const instant = false;
 
@@ -30,7 +29,7 @@ export async function generateMetadata({
       title: product.name,
       description,
       type: "website",
-      images: product.images[0]?.url ? [{ url: product.images[0].url }] : undefined,
+      images: product.imageUrl ? [{ url: product.imageUrl }] : undefined,
     },
     alternates: { canonical: `/products/${product.slug}` },
   };
@@ -42,35 +41,18 @@ export default async function ProductDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const dbProduct = await getProductBySlug(slug);
-  if (!dbProduct) notFound();
+  const product = await getProductBySlug(slug);
+  if (!product) notFound();
 
-  const category = dbProduct.category?.name ?? "محصول";
-  const product: Product = {
-    id: dbProduct.id,
-    name: dbProduct.name,
-    slug: dbProduct.slug,
-    category,
-    purity: dbProduct.purity,
-    grossWeight: Number(dbProduct.grossWeight),
-    stoneWeight: dbProduct.stoneWeight ? Number(dbProduct.stoneWeight) : undefined,
-    netWeight: Number(dbProduct.netWeight),
-    manualPrice: Number(dbProduct.manualPrice),
-    currency: "TOMAN",
-    imageUrl: dbProduct.images[0]?.url ?? "/placeholder-jewelry.svg",
-    isPublished: dbProduct.isPublished,
-    isAvailable: dbProduct.isAvailable,
-    createdAt: dbProduct.createdAt.toISOString(),
-  };
-
+  const category = product.category;
   const galleryImages =
-    dbProduct.images.length > 0
-      ? dbProduct.images.map((image, index) => ({
+    product.images && product.images.length > 0
+      ? product.images.map((image, index) => ({
           id: image.id,
           url: image.url,
           alt: `${product.name} — تصویر ${faNumber.format(index + 1)}`,
         }))
-      : [{ id: "placeholder", url: "/placeholder-jewelry.svg", alt: product.name }];
+      : [{ id: "placeholder", url: product.imageUrl || "/placeholder-jewelry.svg", alt: product.name }];
 
   const specs = [
     { label: "عیار", value: product.purity },

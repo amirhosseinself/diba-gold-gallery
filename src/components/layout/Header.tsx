@@ -10,25 +10,20 @@ import { SearchDialog } from "@/components/layout/SearchDialog";
 import { useWishlist } from "@/components/providers/WishlistProvider";
 import {
   ChevronDownIcon,
+  ChevronRightIcon,
   CloseIcon,
   HeartIcon,
   MenuIcon,
   SearchIcon,
 } from "@/components/ui/icons";
-
-const categories = [
-  { name: "انگشتر", hint: "حلقه و انگشتر ۱۸ عیار" },
-  { name: "گردنبند", hint: "گردنبند و آویز" },
-  { name: "گوشواره", hint: "گوشواره و میخ" },
-  { name: "دستبند", hint: "دستبند و النگو" },
-];
+import { getMainCategories, getSubCategories } from "@/lib/categories";
 
 const navLinks = [
   { href: "/collections", label: "کالکشن‌ها" },
   { href: "/blog", label: "بلاگ" },
   { href: "/about", label: "درباره ما" },
   { href: "/contact", label: "تماس" },
-];
+] as const;
 
 const actionClass =
   "relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-text-primary transition-colors duration-200 hover:bg-bg-primary hover:text-deep-rose-gold";
@@ -37,13 +32,20 @@ function isActivePath(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+function CategoryIcon({ icon: Icon, className = "h-4 w-4" }: { icon: React.FC<React.SVGProps<SVGSVGElement>>; className?: string }) {
+  return <Icon className={className} aria-hidden="true" />;
+}
+
 function CategoriesMenu() {
   const [open, setOpen] = useState(false);
+  const [expandedCategory, setExpandedCategory] = useState<string | null>(null);
   const pathname = usePathname();
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const openedByHoverRef = useRef(false);
   const reduceMotion = useReducedMotion();
+
+  const mainCategories = getMainCategories();
   const productsActive =
     pathname.startsWith("/products") || pathname.startsWith("/categories");
 
@@ -57,6 +59,7 @@ function CategoriesMenu() {
     timeoutRef.current = setTimeout(() => {
       openedByHoverRef.current = false;
       setOpen(false);
+      setExpandedCategory(null);
     }, 150);
   };
 
@@ -73,6 +76,7 @@ function CategoriesMenu() {
       if (event.key === "Escape") {
         openedByHoverRef.current = false;
         setOpen(false);
+        setExpandedCategory(null);
       }
     };
     const onPointerDown = (event: PointerEvent) => {
@@ -82,6 +86,7 @@ function CategoriesMenu() {
       ) {
         openedByHoverRef.current = false;
         setOpen(false);
+        setExpandedCategory(null);
       }
     };
 
@@ -92,6 +97,10 @@ function CategoriesMenu() {
       document.removeEventListener("pointerdown", onPointerDown);
     };
   }, [open]);
+
+  const toggleSubCategory = (slug: string) => {
+    setExpandedCategory((prev) => (prev === slug ? null : slug));
+  };
 
   return (
     <div
@@ -105,7 +114,6 @@ function CategoriesMenu() {
         onClick={(e) => {
           e.preventDefault();
           if (timeoutRef.current) clearTimeout(timeoutRef.current);
-          // If hover opened it, first click pins it open (no change). Second click closes.
           if (open && openedByHoverRef.current) {
             openedByHoverRef.current = false;
             return;
@@ -145,27 +153,70 @@ function CategoriesMenu() {
             onMouseEnter={handleEnter}
             onMouseLeave={handleLeave}
           >
-            <div className="w-[22rem] rounded-2xl border border-border bg-surface p-2 shadow-xl shadow-text-primary/10">
+            <div className="w-[26rem] rounded-2xl border border-border bg-surface p-2 shadow-xl shadow-text-primary/10">
               <p className="px-3 pb-2 pt-1 text-[11px] font-medium uppercase tracking-[0.18em] text-text-secondary">
                 خرید بر اساس دسته‌بندی
               </p>
               <ul className="space-y-0.5">
-                {categories.map((category) => (
-                  <li key={category.name}>
-                    <Link
-                      href={`/products?category=${encodeURIComponent(category.name)}`}
-                      onClick={() => setOpen(false)}
-                      className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 transition-colors duration-200 hover:bg-bg-primary"
-                    >
-                      <span className="text-sm font-medium text-text-primary">
-                        {category.name}
-                      </span>
-                      <span className="text-[11px] text-text-secondary">
-                        {category.hint}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
+                {mainCategories.map((category) => {
+                  const subCategories = getSubCategories(category.slug);
+                  const hasSubs = subCategories.length > 0;
+                  const isExpanded = expandedCategory === category.slug;
+
+                  return (
+                    <li key={category.slug}>
+                      {hasSubs ? (
+                        <button
+                          type="button"
+                          onClick={() => toggleSubCategory(category.slug)}
+                          className="w-full flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-text-primary transition-colors duration-200 hover:bg-bg-primary hover:text-deep-rose-gold"
+                        >
+                          <span className="flex items-center gap-2">
+                            <CategoryIcon icon={category.icon} />
+                            {category.name}
+                          </span>
+                          <ChevronRightIcon
+                            className={`h-4 w-4 text-text-secondary transition-transform duration-200 ${isExpanded ? "rotate-90" : ""}`}
+                          />
+                        </button>
+                      ) : (
+                        <Link
+                          href={`/products?category=${encodeURIComponent(category.name)}`}
+                          onClick={() => setOpen(false)}
+                          className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-text-primary transition-colors duration-200 hover:bg-bg-primary hover:text-deep-rose-gold"
+                        >
+                          <CategoryIcon icon={category.icon} />
+                          {category.name}
+                          <span className="ms-auto text-[11px] text-text-secondary">{category.hint}</span>
+                        </Link>
+                      )}
+                      <AnimatePresence>
+                        {hasSubs && isExpanded && (
+                          <motion.ul
+                            initial={reduceMotion ? false : { opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: "auto" }}
+                            exit={reduceMotion ? { opacity: 1 } : { opacity: 0, height: 0 }}
+                            transition={{ duration: 0.15, ease: "easeOut" }}
+                            className="mt-1 ml-8 space-y-1 border-r border-border/50 pr-2"
+                          >
+                            {subCategories.map((sub) => (
+                              <li key={sub.slug}>
+                                <Link
+                                  href={`/products?category=${encodeURIComponent(sub.name)}`}
+                                  onClick={() => setOpen(false)}
+                                  className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-[13px] text-text-secondary transition-colors duration-200 hover:text-deep-rose-gold hover:bg-bg-primary"
+                                >
+                                  <CategoryIcon icon={sub.icon} className="h-3.5 w-3.5" />
+                                  {sub.name}
+                                </Link>
+                              </li>
+                            ))}
+                          </motion.ul>
+                        )}
+                      </AnimatePresence>
+                    </li>
+                  );
+                })}
               </ul>
               <div className="mt-2 border-t border-border pt-2">
                 <Link
@@ -209,6 +260,8 @@ function MobileMenu({
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [open, onClose]);
 
+  const mainCategories = getMainCategories();
+
   return (
     <AnimatePresence>
       {open && (
@@ -234,19 +287,54 @@ function MobileMenu({
             <p className="px-1 pb-2 text-[11px] font-medium uppercase tracking-[0.18em] text-text-secondary">
               دسته‌بندی‌ها
             </p>
-            <ul className="grid grid-cols-2 gap-2">
-              {categories.map((category) => (
-                <li key={category.name}>
-                  <Link
-                    href={`/products?category=${encodeURIComponent(category.name)}`}
-                    onClick={onClose}
-                    className="block rounded-xl border border-border bg-bg-primary/60 px-3 py-3 text-sm font-medium text-text-primary transition-colors duration-200 hover:border-accent hover:text-deep-rose-gold"
-                  >
-                    {category.name}
-                  </Link>
-                </li>
-              ))}
-              <li className="col-span-2">
+            <ul className="space-y-1">
+              {mainCategories.map((category) => {
+                const subCategories = getSubCategories(category.slug);
+                const hasSubs = subCategories.length > 0;
+
+                return (
+                  <li key={category.slug} className="space-y-1">
+                    {hasSubs ? (
+                      <div className="space-y-1">
+                        <Link
+                          href={`/products?category=${encodeURIComponent(category.name)}`}
+                          onClick={onClose}
+                          className="flex items-center gap-3 rounded-xl border border-border bg-bg-primary/60 px-3 py-3 text-sm font-medium text-text-primary transition-colors duration-200 hover:border-accent hover:text-deep-rose-gold"
+                        >
+                          <CategoryIcon icon={category.icon} />
+                          {category.name}
+                        </Link>
+                        <ul className="ml-6 space-y-1">
+                          {subCategories.map((sub) => (
+                            <li key={sub.slug}>
+                              <Link
+                                href={`/products?category=${encodeURIComponent(sub.name)}`}
+                                onClick={onClose}
+                                className="flex items-center gap-2 rounded-lg px-2 py-2 text-[13px] text-text-secondary transition-colors duration-200 hover:text-deep-rose-gold hover:bg-bg-primary/50"
+                              >
+                                <CategoryIcon icon={sub.icon} className="h-3.5 w-3.5" />
+                                {sub.name}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ) : (
+                      <Link
+                        href={`/products?category=${encodeURIComponent(category.name)}`}
+                        onClick={onClose}
+                        className="block rounded-xl border border-border bg-bg-primary/60 px-3 py-3 text-sm font-medium text-text-primary transition-colors duration-200 hover:border-accent hover:text-deep-rose-gold"
+                      >
+                        <span className="flex items-center gap-3">
+                          <CategoryIcon icon={category.icon} />
+                          {category.name}
+                        </span>
+                      </Link>
+                    )}
+                  </li>
+                );
+              })}
+              <li className="mt-2 pt-2 border-t border-border">
                 <Link
                   href="/products"
                   onClick={onClose}
