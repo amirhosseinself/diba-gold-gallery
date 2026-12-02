@@ -126,6 +126,43 @@
   display: none;
 }
 
+.hero-media {
+  animation: ken-burns 25s ease infinite alternate;
+}
+
+.hero-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.5'/%3E%3C/svg%3E");
+  opacity: 0.18;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
+.hero-reveal {
+  animation: hero-fade-up 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.hero-reveal-1 { animation-delay: 100ms; }
+.hero-reveal-2 { animation-delay: 250ms; }
+.hero-reveal-3 { animation-delay: 400ms; }
+.hero-reveal-4 { animation-delay: 550ms; }
+.hero-reveal-5 { animation-delay: 700ms; }
+
+@keyframes ken-burns {
+  from { transform: scale(1.05) translate(0, 0); }
+  to { transform: scale(1.18) translate(-1%, -1%); }
+}
+
+@keyframes hero-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

@@ -6,6 +6,7 @@ import { FaqAccordion } from "@/components/ui/FaqAccordion";
 import { getCatalogProducts } from "@/server/products/repository";
 import { getCollections } from "@/server/collections/repository";
 import { faqs } from "@/features/content/faq";
+import type { Product } from "@/features/products/types";
 import {
   ArrowLeftIcon,
   CheckIcon,
@@ -13,7 +14,6 @@ import {
   InstagramIcon,
   MapPinIcon,
   PhoneIcon,
-  SearchIcon,
   ShieldCheckIcon,
   SparklesIcon,
   TruckIcon,
@@ -91,113 +91,109 @@ export default async function HomePage() {
   const railProducts =
     curated.length >= 4 ? curated.slice(0, 8) : published.slice(0, 8);
   const featuredCollections = collections.slice(0, 3);
+  const featured = published.find((product) => product.isAvailable) ?? published[0];
 
   return (
-    <div className="mx-auto max-w-7xl space-y-10 px-4 py-8 sm:px-6 lg:space-y-14 lg:px-8">
-      {/* Announcement */}
-      <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 rounded-xl border border-accent/25 bg-duck-egg/60 px-5 py-3 text-center text-xs text-text-primary sm:text-sm">
-        <span className="inline-flex items-center gap-2">
-          <TruckIcon className="h-4 w-4 text-deep-rose-gold" />
-          ارسال امن به سراسر کشور
-        </span>
-        <span aria-hidden="true" className="hidden text-border sm:inline">
-          |
-        </span>
-        <span className="inline-flex items-center gap-2">
-          <MapPinIcon className="h-4 w-4 text-deep-rose-gold" />
-          قزوین، مرکز خرید ایرانیان، طبقه سوم، پلاک ۷۹
-        </span>
-        <span aria-hidden="true" className="hidden text-border sm:inline">
-          |
-        </span>
-        <a
-          href="tel:+982833352901"
-          className="inline-flex items-center gap-2 py-0.5 font-medium transition-colors duration-200 hover:text-deep-rose-gold"
-          dir="ltr"
-        >
-          <PhoneIcon className="h-4 w-4 text-deep-rose-gold" />
-          ۰۲۸۳۳۳۵۲۹۰۱
-        </a>
-      </div>
-
+    <>
       {/* Hero */}
-      <section className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
-        <div className="grid lg:grid-cols-2">
-          <div className="flex flex-col justify-center gap-5 px-6 py-10 sm:px-10 sm:py-14 lg:px-12 lg:py-16">
-            <p className="text-[11px] font-medium uppercase tracking-[0.32em] text-deep-rose-gold">
-              DIBA · GOLD GALLERY
-            </p>
-            <h1 className="text-3xl font-semibold leading-[1.25] text-text-primary sm:text-4xl lg:text-5xl">
-              طلاهای خاص و مدرن
-            </h1>
-            <p className="max-w-md text-sm leading-7 text-text-secondary sm:text-base">
-              مجموعه‌ای منتخب از جواهرات ۱۸ عیار با طراحی مدرن، عیار دقیق و
-              اصالت تضمین‌شده؛ ساخته‌شده برای لحظه‌های ماندگار.
-            </p>
+      <section className="relative isolate overflow-hidden bg-deep-teal">
+        <Image
+          src="/images/editorial/hero.jpg"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="hero-media object-cover object-center"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-l from-[#17211f]/95 via-[#223030]/80 to-[#2b3a3a]/40"
+        />
+        <div aria-hidden="true" className="hero-grain absolute inset-0" />
 
-            <form action="/search" role="search" className="relative max-w-md">
-              <label htmlFor="home-search" className="sr-only">
-                جستجو در محصولات
-              </label>
-              <SearchIcon
-                className="pointer-events-none absolute start-4 top-1/2 h-4 w-4 -translate-y-1/2 text-text-secondary"
-                aria-hidden="true"
-              />
-              <input
-                id="home-search"
-                name="q"
-                type="search"
-                placeholder="جستجو در محصولات..."
-                className="h-12 w-full rounded-xl border border-border bg-bg-primary/60 pe-24 ps-11 text-sm text-text-primary placeholder:text-text-secondary/70 transition-colors duration-200 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
-              />
-              <button
-                type="submit"
-                className="absolute end-1.5 top-1.5 h-9 rounded-lg bg-deep-teal px-4 text-xs font-medium text-on-dark transition-colors duration-200 hover:bg-deep-rose-gold"
-              >
-                جستجو
-              </button>
-            </form>
+        <div className="relative mx-auto flex min-h-[560px] max-w-7xl flex-col justify-between px-4 pb-6 pt-12 sm:px-6 sm:pb-8 sm:pt-16 lg:min-h-[660px] lg:px-8 lg:pt-20">
+          <div className="grid flex-1 items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
+            <div className="max-w-xl">
+              <p className="hero-reveal hero-reveal-1 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.34em] text-warm-rose-gold">
+                <span aria-hidden="true" className="h-px w-8 bg-warm-rose-gold/70" />
+                DIBA · GOLD GALLERY
+              </p>
+              <h1 className="hero-reveal hero-reveal-2 mt-5 text-4xl font-semibold leading-[1.2] text-white sm:text-5xl lg:text-[3.6rem] lg:leading-[1.15]">
+                طلا، به روایت دیبا
+              </h1>
+              <p className="hero-reveal hero-reveal-3 mt-5 max-w-md text-sm leading-8 text-white/75 sm:text-base">
+                مجموعه‌ای منتخب از جواهرات ۱۸ عیار با طراحی مدرن، عیار دقیق و
+                اصالت تضمین‌شده؛ ساخته‌شده برای لحظه‌های ماندگار.
+              </p>
 
-            <div className="flex flex-wrap gap-3 pt-1">
-              <Link
-                href="/products"
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-deep-teal px-6 text-sm font-medium text-on-dark transition-colors duration-200 hover:bg-deep-rose-gold"
-              >
-                مشاهده محصولات
-                <ArrowLeftIcon className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/collections"
-                className="inline-flex h-11 items-center justify-center rounded-xl border border-border px-6 text-sm font-medium text-text-primary transition-colors duration-200 hover:border-accent hover:bg-bg-primary"
-              >
-                کالکشن‌ها
-              </Link>
+              <div className="hero-reveal hero-reveal-4 mt-8 flex flex-wrap items-center gap-3">
+                <Link
+                  href="/products"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-warm-rose-gold px-6 text-sm font-medium text-[#2a2420] transition-colors duration-200 hover:bg-[#d9b291]"
+                >
+                  مشاهده محصولات
+                  <ArrowLeftIcon className="h-4 w-4" />
+                </Link>
+                <Link
+                  href="/collections"
+                  className="inline-flex h-11 items-center justify-center rounded-xl border border-white/35 px-6 text-sm font-medium text-white transition-colors duration-200 hover:border-white/60 hover:bg-white/10"
+                >
+                  کالکشن‌ها
+                </Link>
+              </div>
+
+              <ul className="hero-reveal hero-reveal-5 mt-10 flex flex-wrap gap-x-8 gap-y-3 text-xs text-white/75">
+                <li className="inline-flex items-center gap-2">
+                  <ShieldCheckIcon className="h-4 w-4 text-warm-rose-gold" />
+                  ضمانت اصالت
+                </li>
+                <li className="inline-flex items-center gap-2">
+                  <GemIcon className="h-4 w-4 text-warm-rose-gold" />
+                  عیار ۱۸
+                </li>
+                <li className="inline-flex items-center gap-2">
+                  <TruckIcon className="h-4 w-4 text-warm-rose-gold" />
+                  ارسال بیمه‌شده
+                </li>
+              </ul>
             </div>
+
+            {featured ? (
+              <div className="hidden lg:flex lg:items-end lg:justify-end">
+                <HeroProductCard product={featured} />
+              </div>
+            ) : null}
           </div>
 
-          <div className="relative min-h-[300px] overflow-hidden bg-bg-primary sm:min-h-[400px] lg:min-h-[580px]">
-            <Image
-              src="/images/editorial/hero.jpg"
-              alt="جواهرات ۱۸ عیار گالری دیبا"
-              width={1600}
-              height={1082}
-              priority
-              sizes="(min-width: 1024px) 50vw, 100vw"
-              className="h-full w-full object-cover"
-            />
-            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-text-primary/55 via-text-primary/10 to-transparent p-5 sm:p-6">
-              <p className="text-[10px] uppercase tracking-[0.3em] text-white/75">
-                Diba Collection
-              </p>
-              <p className="mt-1 text-sm font-medium text-white">
-                ظرافت در جزئیات، اعتماد در انتخاب
-              </p>
+          {featured ? (
+            <div className="mt-10 lg:hidden">
+              <HeroProductCard product={featured} />
             </div>
+          ) : null}
+
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-white/15 pt-4 text-[11px] text-white/70 sm:text-xs">
+            <span className="inline-flex items-center gap-2">
+              <MapPinIcon className="h-4 w-4 text-warm-rose-gold" />
+              قزوین، مرکز خرید ایرانیان، طبقه سوم، پلاک ۷۹
+            </span>
+            <a
+              href="tel:+982833352901"
+              dir="ltr"
+              className="inline-flex items-center gap-2 py-0.5 transition-colors duration-200 hover:text-white"
+            >
+              <PhoneIcon className="h-4 w-4 text-warm-rose-gold" />
+              ۰۲۸۳۳۳۵۲۹۰۱
+            </a>
+            <span className="hidden items-center gap-2 sm:inline-flex">
+              <TruckIcon className="h-4 w-4 text-warm-rose-gold" />
+              ارسال امن به سراسر کشور
+            </span>
           </div>
         </div>
       </section>
 
-      {/* Categories */}
+      <div className="mx-auto max-w-7xl space-y-10 px-4 py-8 sm:px-6 lg:space-y-14 lg:px-8">
+        {/* Categories */}
       <section className="space-y-4 sm:space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -563,5 +559,44 @@ export default async function HomePage() {
         </div>
       </section>
     </div>
+    </>
+  );
+}
+
+function HeroProductCard({ product }: { product: Product }) {
+  return (
+    <Link
+      href={`/products/${product.slug}`}
+      aria-label={`مشاهده ${product.name}`}
+      className="group flex w-full max-w-[21rem] items-center gap-3.5 rounded-2xl border border-white/50 bg-bg-primary/95 p-3 shadow-[0_28px_60px_-24px_rgba(0,0,0,0.65)] backdrop-blur-md transition-transform duration-300 hover:-translate-y-1"
+    >
+      <span className="relative block h-24 w-[4.5rem] shrink-0 overflow-hidden rounded-xl bg-surface">
+        <Image
+          src={product.imageUrl}
+          alt=""
+          fill
+          sizes="72px"
+          className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+        />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[10px] font-medium uppercase tracking-[0.2em] text-deep-rose-gold">
+          قطعهٔ منتخب
+        </span>
+        <span className="mt-1 block truncate text-sm font-semibold text-text-primary">
+          {product.name}
+        </span>
+        <span className="mt-0.5 block text-[11px] text-text-secondary">
+          {product.purity} · {new Intl.NumberFormat("fa-IR").format(product.netWeight)} گرم
+        </span>
+        <span className="mt-2 flex items-baseline gap-1 text-price">
+          <span className="text-sm font-bold tabular-nums">
+            {new Intl.NumberFormat("fa-IR").format(product.manualPrice)}
+          </span>
+          <span className="text-[10px] font-medium text-text-secondary">تومان</span>
+        </span>
+      </span>
+      <ArrowLeftIcon className="h-4 w-4 shrink-0 text-deep-rose-gold transition-transform duration-300 group-hover:-translate-x-1" />
+    </Link>
   );
 }
