@@ -113,7 +113,7 @@ export default async function HomePage() {
         />
         <div aria-hidden="true" className="hero-grain absolute inset-0" />
 
-        <div className="relative mx-auto flex h-[90dvh] max-w-7xl flex-col justify-between px-4 pb-6 pt-12 sm:px-6 sm:pb-8 sm:pt-16 lg:h-[700px] lg:px-8 lg:pt-20">
+        <div className="relative mx-auto flex h-[calc(100dvh-4rem)] max-w-7xl flex-col justify-between px-4 pb-6 pt-12 sm:px-6 sm:pb-8 sm:pt-16 lg:h-[calc(100vh-4rem)] lg:px-8 lg:pt-20">
           <div className="grid flex-1 items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
             <div className="max-w-xl">
               <p className="hero-reveal hero-reveal-1 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.34em] text-warm-rose-gold">
