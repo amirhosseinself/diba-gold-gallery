@@ -15,6 +15,12 @@ export type Product = {
   grossWeight: number;
   stoneWeight?: number;
   netWeight: number;
+  /** Handcraft/making charge rate, shown next to the gold price. */
+  makingChargePercent?: number;
+  /** Fixed handcraft/making charge amount in Toman. */
+  makingCharge?: number;
+  /** Explicit flag for the "بدون اجرت" collection. */
+  noMakingCharge?: boolean;
   manualPrice: number;
   currency: "TOMAN";
   imageUrl: string;

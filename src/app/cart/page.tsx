@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { SafeImage } from "@/components/ui/SafeImage";
 import Link from "next/link";
 import { useCart } from "@/components/providers/CartProvider";
 import { useWishlist } from "@/components/providers/WishlistProvider";
@@ -51,7 +51,7 @@ export default function CartPage() {
               key={item.product.id}
               className="flex gap-3 rounded-2xl border border-border bg-surface p-3 sm:gap-4 sm:p-4"
             >
-              <Image
+              <SafeImage
                 src={item.product.imageUrl}
                 alt=""
                 width={96}

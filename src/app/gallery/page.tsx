@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { SafeImage } from "@/components/ui/SafeImage";
 
 export const metadata = {
   title: "گالری",
@@ -80,7 +80,7 @@ export default function GalleryPage() {
                   key={`${section.title}-${imageIndex}`}
                   className="group relative aspect-square overflow-hidden rounded-2xl border border-border bg-bg-primary shadow-sm transition-all duration-300 hover:shadow-lg hover:-translate-y-1"
                 >
-                  <Image
+                  <SafeImage
                     src={imageSrc}
                     alt={`${section.title} - تصویر ${imageIndex + 1}`}
                     fill

@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeftIcon, SparklesIcon } from "@/components/ui/icons";
+import { SafeImage } from "@/components/ui/SafeImage";
 import { getCollections } from "@/server/collections/repository";
 import { seasonalCollections } from "@/lib/categories";
 import {
@@ -80,7 +80,7 @@ export default async function CollectionsPage() {
                   <c.icon className="h-20 w-20" aria-hidden="true" />
                 </div>
               )}
-              <Image
+              <SafeImage
                 src={c.image || "/placeholder-jewelry.svg"}
                 alt=""
                 fill

@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { SafeImage } from "@/components/ui/SafeImage";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -121,7 +121,7 @@ export function MiniCartDrawer({
                       key={item.product.id}
                       className="flex gap-3 rounded-xl border border-border bg-bg-primary/40 p-3"
                     >
-                      <Image
+                      <SafeImage
                         src={item.product.imageUrl}
                         alt=""
                         width={72}

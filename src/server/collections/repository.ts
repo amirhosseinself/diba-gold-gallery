@@ -1,12 +1,39 @@
 import { prisma } from "@/lib/prisma";
+import { isDatabaseConnectionError } from "@/lib/db-error";
+import { decodeSlug } from "@/lib/slug";
+
+function isMockMode(): boolean {
+  return process.env.USE_MOCK_DATA === "true";
+}
 
 export async function getCollections() {
-  return prisma.collection.findMany({ where: { isActive: true }, orderBy: { createdAt: "desc" } });
+  if (isMockMode()) return [];
+
+  try {
+    return await prisma.collection.findMany({ where: { isActive: true }, orderBy: { createdAt: "desc" } });
+  } catch (error) {
+    if (isDatabaseConnectionError(error)) {
+      console.error("Database connection failed, falling back to seasonal collections only:", error);
+      return [];
+    }
+    throw error;
+  }
 }
 
 export async function getCollectionBySlug(slug: string) {
-  return prisma.collection.findUnique({
-    where: { slug },
-    include: { products: { include: { product: { include: { images: true, category: true } } } } },
-  });
+  if (isMockMode()) return null;
+
+  const decoded = decodeSlug(slug);
+  try {
+    return await prisma.collection.findUnique({
+      where: { slug: decoded },
+      include: { products: { include: { product: { include: { images: true, category: true } } } } },
+    });
+  } catch (error) {
+    if (isDatabaseConnectionError(error)) {
+      console.error("Database connection failed, falling back to seasonal collection:", error);
+      return null;
+    }
+    throw error;
+  }
 }

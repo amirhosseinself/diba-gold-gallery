@@ -61,6 +61,16 @@ export default async function ProductDetailPage({
       ? [{ label: "وزن سنگ", value: `${faNumber.format(product.stoneWeight)} گرم` }]
       : []),
     { label: "وزن خالص طلا", value: `${faNumber.format(product.netWeight)} گرم` },
+    ...(product.noMakingCharge || product.makingChargePercent === 0
+      ? [{ label: "اجرت ساخت", value: "بدون اجرت" }]
+      : product.makingChargePercent != null
+        ? [
+            {
+              label: "اجرت ساخت",
+              value: `${faNumber.format(product.makingChargePercent)}٪ · ${faNumber.format(product.makingCharge ?? 0)} تومان`,
+            },
+          ]
+        : []),
     { label: "دسته‌بندی", value: category },
   ];
 
@@ -105,6 +115,11 @@ export default async function ProductDetailPage({
               <span aria-hidden="true">·</span>
               {faNumber.format(product.netWeight)} گرم خالص
             </p>
+            {product.description ? (
+              <p className="pt-2 text-sm leading-8 text-text-secondary">
+                {product.description}
+              </p>
+            ) : null}
           </div>
 
           <div className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
@@ -123,7 +138,14 @@ export default async function ProductDetailPage({
             </dl>
 
             <div className="mt-5 flex flex-wrap items-baseline justify-between gap-2">
-              <span className="text-sm font-medium text-text-secondary">قیمت نهایی</span>
+              <span className="text-sm font-medium text-text-secondary">
+                قیمت نهایی
+                {product.makingChargePercent != null && !product.noMakingCharge ? (
+                  <span className="mt-0.5 block text-[11px] font-normal text-text-secondary/80">
+                    شامل اجرت ساخت
+                  </span>
+                ) : null}
+              </span>
               <span className="flex items-baseline gap-1.5 text-price">
                 <span className="text-2xl font-bold tabular-nums">
                   {faNumber.format(product.manualPrice)}

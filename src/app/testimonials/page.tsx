@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { SafeImage } from "@/components/ui/SafeImage";
 import { StarIcon } from "@/components/ui/icons";
 
 export const metadata = {
@@ -143,7 +143,7 @@ export default function TestimonialsPage() {
               </blockquote>
               <footer className="mt-6 flex items-center gap-3">
                 <div className="h-10 w-10 rounded-full bg-bg-primary overflow-hidden ring-1 ring-border flex-shrink-0">
-                  <Image
+                  <SafeImage
                     src={testimonial.avatar}
                     alt=""
                     fill

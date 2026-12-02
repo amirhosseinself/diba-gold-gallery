@@ -1,11 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import { useCart } from "@/components/providers/CartProvider";
 import { useWishlist } from "@/components/providers/WishlistProvider";
 import { useToast } from "@/components/providers/ToastProvider";
+import { SafeImage } from "@/components/ui/SafeImage";
 import { CartIcon, HeartIcon } from "@/components/ui/icons";
 import type { Product } from "@/features/products/types";
 
@@ -39,7 +39,7 @@ export function ProductCard({ product }: { product: Product }) {
     >
       <div className="relative aspect-[4/5] overflow-hidden bg-bg-primary">
         <Link href={href} className="block h-full w-full" tabIndex={-1} aria-hidden="true">
-          <Image
+          <SafeImage
             src={product.imageUrl}
             alt=""
             width={600}
@@ -54,6 +54,11 @@ export function ProductCard({ product }: { product: Product }) {
           <span className="rounded-full bg-surface/90 px-2 py-0.5 text-[10px] font-medium text-text-primary shadow-sm backdrop-blur sm:px-2.5 sm:py-1 sm:text-[11px]">
             {product.purity}
           </span>
+          {product.noMakingCharge ? (
+            <span className="rounded-full bg-deep-rose-gold/90 px-2 py-0.5 text-[10px] font-medium text-on-dark shadow-sm backdrop-blur sm:px-2.5 sm:py-1 sm:text-[11px]">
+              بدون اجرت
+            </span>
+          ) : null}
           {inCartQty > 0 ? (
             <span className="inline-flex items-center gap-1 rounded-full bg-deep-teal/92 px-2 py-0.5 text-[10px] font-medium text-on-dark shadow-sm backdrop-blur sm:px-2.5 sm:py-1 sm:text-[11px]">
               <span className="h-1.5 w-1.5 rounded-full bg-white/90" aria-hidden="true" />

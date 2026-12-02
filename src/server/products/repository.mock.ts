@@ -1,8 +1,17 @@
 import type { Product } from "@/features/products/types";
 import { isDatabaseConnectionError } from "@/lib/db-error";
+import { decodeSlug, matchesSlug } from "@/lib/slug";
 
 function isMockMode(): boolean {
   return process.env.USE_MOCK_DATA === "true";
+}
+
+function mapImages(images: Array<{ id: string; url: string; alt: string | null }>) {
+  return images.map((image) => ({
+    id: image.id,
+    url: image.url,
+    alt: image.alt ?? undefined,
+  }));
 }
 
 export async function getCatalogProducts(): Promise<Product[]> {
@@ -24,6 +33,7 @@ export async function getCatalogProducts(): Promise<Product[]> {
       id: p.id,
       name: p.name,
       slug: p.slug,
+      description: p.description ?? undefined,
       category: p.category?.name ?? "محصول",
       purity: p.purity,
       grossWeight: Number(p.grossWeight),
@@ -32,13 +42,14 @@ export async function getCatalogProducts(): Promise<Product[]> {
       manualPrice: Number(p.manualPrice),
       currency: "TOMAN",
       imageUrl: p.images[0]?.url ?? "/placeholder-jewelry.svg",
+      images: mapImages(p.images),
       isPublished: p.isPublished,
       isAvailable: p.isAvailable,
       createdAt: p.createdAt.toISOString(),
     }));
   } catch (error) {
     if (isDatabaseConnectionError(error)) {
-      console.error("Database connection failed, falling back to empty products:", error);
+      console.error("Database connection failed, falling back to mock products:", error);
       // Fallback to mock data in case of DB connection issues
       const { mockProducts } = await import("@/features/products/mock");
       return mockProducts;
@@ -48,18 +59,28 @@ export async function getCatalogProducts(): Promise<Product[]> {
 }
 
 export async function getProductBySlug(slug: string): Promise<Product | null> {
+  // Route params can arrive percent-encoded. Compare the decoded value so
+  // Persian slugs resolve correctly instead of producing a false 404.
+  const decoded = decodeSlug(slug);
+
   if (isMockMode()) {
     const { mockProducts } = await import("@/features/products/mock");
-    return mockProducts.find((p) => p.slug === slug) || null;
+    return mockProducts.find((p) => matchesSlug(p.slug, decoded)) ?? null;
   }
 
   try {
     const { prisma } = await import("@/lib/prisma");
 
-    const p = await prisma.product.findUnique({
-      where: { slug },
-      include: { images: true, category: true },
-    });
+    const p =
+      (await prisma.product.findUnique({
+        where: { slug: decoded },
+        include: { images: true, category: true },
+      })) ??
+      // Tolerate legacy/encoded values stored in the database.
+      (await prisma.product.findFirst({
+        where: { slug: { in: [slug, decoded] } },
+        include: { images: true, category: true },
+      }));
 
     if (!p) return null;
 
@@ -67,6 +88,7 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
       id: p.id,
       name: p.name,
       slug: p.slug,
+      description: p.description ?? undefined,
       category: p.category?.name ?? "محصول",
       purity: p.purity,
       grossWeight: Number(p.grossWeight),
@@ -75,6 +97,7 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
       manualPrice: Number(p.manualPrice),
       currency: "TOMAN",
       imageUrl: p.images[0]?.url ?? "/placeholder-jewelry.svg",
+      images: mapImages(p.images),
       isPublished: p.isPublished,
       isAvailable: p.isAvailable,
       createdAt: p.createdAt.toISOString(),
@@ -83,7 +106,7 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
     if (isDatabaseConnectionError(error)) {
       console.error("Database connection failed, falling back to mock:", error);
       const { mockProducts } = await import("@/features/products/mock");
-      return mockProducts.find((p) => p.slug === slug) || null;
+      return mockProducts.find((p) => matchesSlug(p.slug, decoded)) ?? null;
     }
     throw error;
   }

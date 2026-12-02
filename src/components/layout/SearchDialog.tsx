@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { SafeImage } from "@/components/ui/SafeImage";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -129,7 +129,7 @@ export function SearchDialog({
                         onClick={handleClose}
                         className="flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors duration-200 hover:bg-bg-primary"
                       >
-                        <Image
+                        <SafeImage
                           src={p.imageUrl}
                           alt=""
                           width={48}

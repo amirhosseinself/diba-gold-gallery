@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { SafeImage } from "@/components/ui/SafeImage";
 import { CalendarIcon, CameraIcon, HeartIcon, SparklesIcon } from "@/components/ui/icons";
 
 export const metadata = {
@@ -185,7 +185,7 @@ export default function LifestylePage() {
                     </span>
                   </div>
                   <div className="relative aspect-[16/9] lg:aspect-[4/3]">
-                    <Image
+                    <SafeImage
                       src={article.image}
                       alt={article.title}
                       fill
@@ -208,7 +208,7 @@ export default function LifestylePage() {
               ) : (
                 <>
                   <div className="relative aspect-[4/3] overflow-hidden">
-                    <Image
+                    <SafeImage
                       src={article.image}
                       alt={article.title}
                       fill

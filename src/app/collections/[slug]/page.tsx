@@ -1,10 +1,11 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCollectionBySlug } from "@/server/collections/repository";
 import { ProductCard } from "@/components/storefront/ProductCard";
+import { SafeImage } from "@/components/ui/SafeImage";
 import type { Product } from "@/features/products/types";
 import { seasonalCollections } from "@/lib/categories";
+import { decodeSlug } from "@/lib/slug";
 import {
   RingIcon,
   NecklaceIcon,
@@ -28,7 +29,8 @@ const seasonalCollectionIcons: Record<string, React.FC<React.SVGProps<SVGSVGElem
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
+  const { slug: rawSlug } = await params;
+  const slug = decodeSlug(rawSlug);
   const collection = await getCollectionBySlug(slug);
   const seasonal = seasonalCollections.find((c) => c.slug === slug);
   const target = collection ?? seasonal;
@@ -39,7 +41,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 export default async function CollectionDetailPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
+  const { slug: rawSlug } = await params;
+  const slug = decodeSlug(rawSlug);
   const dbCollection = await getCollectionBySlug(slug);
   const seasonalCollection = seasonalCollections.find((c) => c.slug === slug);
 
@@ -115,7 +118,7 @@ export default async function CollectionDetailPage({ params }: { params: Promise
               <Icon className="h-24 w-24" aria-hidden="true" />
             </div>
           )}
-          <Image
+          <SafeImage
             src={collection.image || "/placeholder-jewelry.svg"}
             alt=""
             fill

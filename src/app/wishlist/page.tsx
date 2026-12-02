@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { SafeImage } from "@/components/ui/SafeImage";
 import Link from "next/link";
 import { useWishlist } from "@/components/providers/WishlistProvider";
 import { useCart } from "@/components/providers/CartProvider";
@@ -51,7 +51,7 @@ export default function WishlistPage() {
           >
             <div className="relative aspect-[4/5] overflow-hidden bg-bg-primary">
               <Link href={`/products/${product.slug}`} className="block h-full w-full" tabIndex={-1}>
-                <Image
+                <SafeImage
                   src={product.imageUrl}
                   alt=""
                   width={600}

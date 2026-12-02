@@ -1,12 +1,19 @@
 import Image from "next/image";
 import Link from "next/link";
-import { getContentPage } from "@/server/content/repository";
 
 export const instant = false;
 
 export const metadata = {
   title: "درباره ما",
   description: "داستان دیبا گالری، تعهد به اصالت، ظرافت در طراحی و همراهی مطمئن در انتخاب طلای ۱۸ عیار.",
+};
+
+const aboutContent = {
+  title: "درباره دیبا گالری",
+  intro:
+    "دیبا گالری با تمرکز بر طلا و جواهرات ۱۸ عیار، ترکیبی از طراحی مدرن، اصالت و تجربه‌ای مطمئن را برای انتخاب‌های خاص شما خلق می‌کند. هر قطعه پیش از رسیدن به ویترین، از مراحل دقیق طراحی، ساخت و کنترل کیفیت عبور می‌کند تا زیبایی و دوام آن در کنار هم دیده شود.",
+  story:
+    "از یک انتخاب ساده تا ساختن مجموعه‌ای که امروز در کنار شماست، مسیر دیبا بر پایه احترام به سلیقه، شفافیت در اطلاعات و همراهی صادقانه شکل گرفته است. ما باور داریم خرید طلا باید آرام، روشن و خاطره‌انگیز باشد؛ چه در گالری و چه در تجربه خرید آنلاین.",
 };
 
 const values = [
@@ -24,12 +31,10 @@ const values = [
   },
 ];
 
-export default async function AboutPage() {
-  const page = await getContentPage("about");
-  const title = page?.title ?? "درباره دیبا گالری";
-  const content =
-    page?.content ??
-    "دیبا گالری با تمرکز بر طلا و جواهرات ۱۸ عیار، ترکیبی از طراحی مدرن، اصالت و تجربه‌ای مطمئن را برای انتخاب‌های خاص شما خلق می‌کند.";
+export default function AboutPage() {
+  const title = aboutContent.title;
+  const content = aboutContent.intro;
+  const story = aboutContent.story;
 
   return (
     <div className="bg-bg-primary">
@@ -43,6 +48,9 @@ export default async function AboutPage() {
               </h1>
               <p className="mt-5 text-sm leading-8 text-text-secondary sm:text-base">
                 {content}
+              </p>
+              <p className="mt-4 text-sm leading-8 text-text-secondary sm:text-base">
+                {story}
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link
