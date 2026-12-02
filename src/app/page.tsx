@@ -21,6 +21,8 @@ import {
 
 export const instant = false;
 
+const faNumber = new Intl.NumberFormat("fa-IR");
+
 const categories = [
   {
     name: "انگشتر",
@@ -111,7 +113,7 @@ export default async function HomePage() {
         />
         <div aria-hidden="true" className="hero-grain absolute inset-0" />
 
-        <div className="relative mx-auto flex min-h-[560px] max-w-7xl flex-col justify-between px-4 pb-6 pt-12 sm:px-6 sm:pb-8 sm:pt-16 lg:min-h-[660px] lg:px-8 lg:pt-20">
+        <div className="relative mx-auto flex h-[90dvh] max-w-7xl flex-col justify-between px-4 pb-6 pt-12 sm:px-6 sm:pb-8 sm:pt-16 lg:h-[700px] lg:px-8 lg:pt-20">
           <div className="grid flex-1 items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
             <div className="max-w-xl">
               <p className="hero-reveal hero-reveal-1 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.34em] text-warm-rose-gold">
@@ -192,373 +194,379 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl space-y-10 px-4 py-8 sm:px-6 lg:space-y-14 lg:px-8">
+      <div className="mx-auto max-w-7xl space-y-12 px-4 py-12 sm:px-6 lg:space-y-20 lg:px-8 lg:py-20">
         {/* Categories */}
-      <section className="space-y-4 sm:space-y-6">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-deep-rose-gold sm:text-[11px]">
-              Categories
-            </p>
-            <h2 className="mt-1 text-lg font-semibold text-text-primary sm:text-2xl">
-              دسته‌بندی‌ها
-            </h2>
-          </div>
-          <Link
-            href="/products"
-            className="inline-flex items-center gap-1.5 py-1 text-xs font-medium text-deep-rose-gold transition-colors duration-200 hover:text-text-primary sm:text-sm"
-          >
-            مشاهده همه
-            <ArrowLeftIcon className="h-4 w-4" />
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          {categories.map((category, index) => {
-            const count = published.filter(
-              (product) => product.category === category.name,
-            ).length;
-
-            return (
-              <Link
-                key={category.name}
-                href={`/products?category=${encodeURIComponent(category.name)}`}
-                className="group relative overflow-hidden rounded-[1.5rem] border border-border bg-surface shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-accent hover:shadow-[0_24px_50px_-30px_rgba(64,84,84,0.55)]"
-              >
-                <div className="relative aspect-[4/5] overflow-hidden bg-bg-primary">
-                  <Image
-                    src={category.image}
-                    alt=""
-                    fill
-                    sizes="(min-width: 1024px) 25vw, 50vw"
-                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-text-primary/90 via-text-primary/25 to-transparent" />
-                  <span className="absolute end-3 top-3 text-[9px] font-medium tracking-[0.24em] text-white/55 sm:end-4 sm:top-4 sm:text-[10px]">
-                    {new Intl.NumberFormat("fa-IR", { minimumIntegerDigits: 2 }).format(
-                      index + 1,
-                    )}
-                  </span>
-                  <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3 sm:gap-3 sm:p-4">
-                    <div className="min-w-0">
-                      <span className="inline-flex rounded-full border border-white/20 bg-white/10 px-2 py-0.5 text-[9px] text-white/85 backdrop-blur-sm sm:text-[10px]">
-                        {count > 0
-                          ? `${new Intl.NumberFormat("fa-IR").format(count)} محصول`
-                          : category.hint}
-                      </span>
-                      <h3 className="mt-1.5 text-sm font-semibold text-white sm:mt-2 sm:text-lg">
-                        {category.name}
-                      </h3>
-                      <p className="mt-0.5 hidden text-[11px] text-white/65 sm:block">
-                        {category.hint}
-                      </p>
-                    </div>
-                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/10 text-white backdrop-blur-sm transition-colors duration-300 group-hover:border-accent group-hover:bg-accent group-hover:text-text-primary sm:h-9 sm:w-9">
-                      <ArrowLeftIcon className="h-4 w-4 transition-transform duration-300 group-hover:-translate-x-0.5" />
-                    </span>
-                  </div>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Curated products rail */}
-      <ProductRail
-        eyebrow="Curated"
-        title="پیشنهادهای دیبا"
-        description="انتخابی متعادل از طرح‌های شاخص دیبا برای استفاده روزمره و مناسبت‌ها."
-        products={railProducts}
-      />
-
-      {/* Collections */}
-      {featuredCollections.length > 0 ? (
-        <section className="space-y-4 sm:space-y-6">
-          <div className="flex flex-wrap items-end justify-between gap-3">
+        <section className="space-y-6 sm:space-y-8">
+          <div className="flex flex-wrap items-end justify-between gap-4 fade-up">
             <div>
               <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-deep-rose-gold sm:text-[11px]">
-                Collections
+                Categories
               </p>
-              <h2 className="mt-1 text-lg font-semibold text-text-primary sm:text-2xl">
-                کالکشن‌های منتخب
-              </h2>
-            </div>
-            <Link
-              href="/collections"
-              className="inline-flex items-center gap-1.5 py-1 text-xs font-medium text-deep-rose-gold transition-colors duration-200 hover:text-text-primary sm:text-sm"
-            >
-              همه کالکشن‌ها
-              <ArrowLeftIcon className="h-4 w-4" />
-            </Link>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {featuredCollections.map((collection) => (
-              <Link
-                key={collection.id}
-                href={`/collections/${collection.slug}`}
-                className="group relative overflow-hidden rounded-2xl border border-border bg-bg-primary shadow-sm transition-shadow duration-300 hover:shadow-[0_20px_45px_-28px_rgba(64,84,84,0.55)]"
-              >
-                <div className="relative aspect-[4/5]">
-                  <Image
-                    src={collection.image || "/placeholder-jewelry.svg"}
-                    alt=""
-                    fill
-                    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                    className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-text-primary/80 via-text-primary/15 to-transparent" />
-                  <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
-                    <h3 className="text-base font-semibold text-white sm:text-lg">
-                      {collection.name}
-                    </h3>
-                    {collection.description ? (
-                      <p className="mt-1 line-clamp-2 text-[11px] leading-5 text-white/80 sm:mt-1.5 sm:text-xs sm:leading-6">
-                        {collection.description}
-                      </p>
-                    ) : null}
-                    <span className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-medium text-white sm:mt-3 sm:text-xs">
-                      مشاهده کالکشن
-                      <ArrowLeftIcon className="h-3.5 w-3.5" />
-                    </span>
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-      ) : null}
-
-      {/* Story */}
-      <section className="grid items-center gap-6 overflow-hidden rounded-[2rem] border border-border bg-bg-secondary p-5 sm:p-8 lg:grid-cols-2 lg:p-10">
-        <div className="relative aspect-[4/3] overflow-hidden rounded-[1.5rem] bg-bg-primary lg:aspect-[5/4]">
-          <Image
-            src="/images/editorial/about.jpg"
-            alt="ظرافت ساخت جواهرات دیبا"
-            fill
-            sizes="(min-width: 1024px) 50vw, 100vw"
-            className="object-cover"
-          />
-          <div className="absolute bottom-4 start-4 rounded-xl bg-surface/90 px-4 py-3 shadow-sm backdrop-blur">
-            <p className="text-[10px] uppercase tracking-[0.22em] text-deep-rose-gold">
-              18K Gold
-            </p>
-            <p className="mt-1 text-sm font-medium text-text-primary">
-              ظرافت در هر جزئیات
-            </p>
-          </div>
-        </div>
-        <div>
-          <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-deep-rose-gold">
-            Our Story
-          </p>
-          <h2 className="mt-3 text-2xl font-semibold leading-snug text-text-primary sm:text-3xl">
-            طلا، روایتگر لحظه‌های شما
-          </h2>
-          <p className="mt-4 text-sm leading-8 text-text-secondary sm:text-base">
-            در دیبا گالری، هر قطعه با نگاه به جزئیات انتخاب می‌شود؛ از فرم و
-            پرداخت سطح تا تناسب وزن و راحتی استفاده. هدف ما این است که جواهر شما
-            سال‌ها همراه روزهای مهم زندگی‌تان بماند.
-          </p>
-          <ul className="mt-5 space-y-3">
-            {[
-              "طلای ۱۸ عیار با مشخصات شفاف",
-              "طراحی مدرن و قابل استفاده روزمره",
-              "همراهی و مشاوره پیش از انتخاب",
-            ].map((item) => (
-              <li
-                key={item}
-                className="flex items-start gap-2.5 text-sm text-text-primary"
-              >
-                <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-duck-egg/70 text-deep-teal">
-                  <CheckIcon className="h-3.5 w-3.5" />
-                </span>
-                {item}
-              </li>
-            ))}
-          </ul>
-          <Link
-            href="/about"
-            className="mt-7 inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-border px-6 text-sm font-medium text-text-primary transition-colors duration-200 hover:border-accent hover:text-deep-rose-gold"
-          >
-            درباره دیبا گالری
-            <ArrowLeftIcon className="h-4 w-4" />
-          </Link>
-        </div>
-      </section>
-
-      {/* New arrivals */}
-      {latest.length > 0 ? (
-        <section className="space-y-4 sm:space-y-6">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-deep-rose-gold sm:text-[11px]">
-                New Arrivals
-              </p>
-              <h2 className="mt-1 text-lg font-semibold text-text-primary sm:text-2xl">
-                تازه رسیده‌ها
+              <h2 className="mt-1.5 text-xl font-semibold text-text-primary sm:text-3xl fade-up-delay-1">
+                دسته‌بندی‌ها
               </h2>
             </div>
             <Link
               href="/products"
-              className="inline-flex items-center gap-1.5 py-1 text-xs font-medium text-deep-rose-gold transition-colors duration-200 hover:text-text-primary sm:text-sm"
+              className="inline-flex items-center gap-1.5 py-1 text-xs font-medium text-deep-rose-gold transition-colors duration-200 hover:text-text-primary sm:text-sm fade-up-delay-2"
             >
               مشاهده همه
               <ArrowLeftIcon className="h-4 w-4" />
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4 lg:gap-5">
-            {latest.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
+          <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+            {categories.map((category, index) => {
+              const count = published.filter(
+                (product) => product.category === category.name,
+              ).length;
+
+              return (
+                <Link
+                  key={category.name}
+                  href={`/products?category=${encodeURIComponent(category.name)}`}
+                  className="group relative overflow-hidden rounded-[2rem] border border-border bg-surface shadow-sm transition-all duration-500 hover:-translate-y-1.5 hover:border-accent hover:shadow-[0_32px_64px_-32px_rgba(64,84,84,0.45)]"
+                  style={{ animation: `fade-in-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) both ${0.1 * (index + 1)}s` }}
+                >
+                  <div className="relative aspect-[4/5] overflow-hidden bg-bg-primary">
+                    <Image
+                      src={category.image}
+                      alt=""
+                      fill
+                      sizes="(min-width: 1024px) 25vw, 50vw"
+                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.08]"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-text-primary/95 via-text-primary/20 to-transparent transition-opacity duration-300 group-hover:from-text-primary" />
+                    <span className="absolute end-4 top-4 text-[10px] font-medium tracking-[0.24em] text-white/50 sm:end-5 sm:top-5 sm:text-[11px]">
+                      {faNumber.format(index + 1).padStart(2, "۰")}
+                    </span>
+                    <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 sm:gap-4 sm:p-6">
+                      <div className="min-w-0">
+                        <span className="inline-flex rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-[9px] text-white/90 backdrop-blur-md sm:text-[10px]">
+                          {count > 0
+                            ? `${faNumber.format(count)} محصول`
+                            : category.hint}
+                        </span>
+                        <h3 className="mt-2 text-base font-semibold text-white sm:mt-2.5 sm:text-xl">
+                          {category.name}
+                        </h3>
+                        <p className="mt-1 hidden text-xs text-white/70 sm:block">
+                          {category.hint}
+                        </p>
+                      </div>
+                      <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/10 text-white backdrop-blur-md transition-all duration-300 group-hover:border-accent group-hover:bg-accent group-hover:text-text-primary sm:h-11 sm:w-11">
+                        <ArrowLeftIcon className="h-5 w-5 transition-transform duration-300 group-hover:-translate-x-1" />
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         </section>
-      ) : null}
 
-      {/* Trust */}
-      <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        {values.map((value) => (
-          <article
-            key={value.title}
-            className="rounded-2xl border border-border bg-surface p-4 shadow-sm sm:p-5"
-          >
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-bg-primary text-deep-rose-gold">
-              <value.icon className="h-5 w-5" />
-            </span>
-            <h3 className="mt-3 text-sm font-semibold text-text-primary">
-              {value.title}
-            </h3>
-            <p className="mt-1.5 text-xs leading-6 text-text-secondary">
-              {value.description}
+        {/* Curated products rail */}
+        <section className="fade-up">
+          <ProductRail
+            eyebrow="Curated"
+            title="پیشنهادهای دیبا"
+            description="انتخابی متعادل از طرح‌های شاخص دیبا برای استفاده روزمره و مناسبت‌ها."
+            products={railProducts}
+          />
+        </section>
+
+        {/* Collections */}
+        {featuredCollections.length > 0 ? (
+          <section className="space-y-6 sm:space-y-8">
+            <div className="flex flex-wrap items-end justify-between gap-4 fade-up">
+              <div>
+                <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-deep-rose-gold sm:text-[11px]">
+                  Collections
+                </p>
+                <h2 className="mt-1.5 text-xl font-semibold text-text-primary sm:text-3xl fade-up-delay-1">
+                  کالکشن‌های منتخب
+                </h2>
+              </div>
+              <Link
+                href="/collections"
+                className="inline-flex items-center gap-1.5 py-1 text-xs font-medium text-deep-rose-gold transition-colors duration-200 hover:text-text-primary sm:text-sm fade-up-delay-2"
+              >
+                همه کالکشن‌ها
+                <ArrowLeftIcon className="h-4 w-4" />
+              </Link>
+            </div>
+
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {featuredCollections.map((collection, index) => (
+                <Link
+                  key={collection.id}
+                  href={`/collections/${collection.slug}`}
+                  className="group relative overflow-hidden rounded-[2rem] border border-border bg-bg-primary shadow-sm transition-all duration-500 hover:shadow-[0_32px_64px_-32px_rgba(64,84,84,0.45)]"
+                  style={{ animation: `fade-in-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) both ${0.12 * (index + 1)}s` }}
+                >
+                  <div className="relative aspect-[4/5]">
+                    <Image
+                      src={collection.image || "/placeholder-jewelry.svg"}
+                      alt=""
+                      fill
+                      sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-text-primary/95 via-text-primary/20 to-transparent transition-opacity duration-300 group-hover:from-text-primary" />
+                    <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8">
+                      <h3 className="text-lg font-semibold text-white sm:text-2xl">
+                        {collection.name}
+                      </h3>
+                      {collection.description ? (
+                        <p className="mt-2 line-clamp-2 text-xs leading-6 text-white/80 sm:mt-3 sm:text-sm sm:leading-7">
+                          {collection.description}
+                        </p>
+                      ) : null}
+                      <span className="mt-4 inline-flex items-center gap-2 text-xs font-medium text-white transition-colors duration-200 group-hover:text-accent sm:mt-5 sm:text-sm">
+                        مشاهده کالکشن
+                        <ArrowLeftIcon className="h-4 w-4" />
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        ) : null}
+
+        {/* Story */}
+        <section className="grid items-center gap-8 overflow-hidden rounded-[2.5rem] border border-border bg-white p-6 sm:p-10 lg:grid-cols-2 lg:gap-16 lg:p-16 fade-up">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] bg-bg-primary lg:aspect-[5/4]">
+            <Image
+              src="/images/editorial/about.jpg"
+              alt="ظرافت ساخت جواهرات دیبا"
+              fill
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              className="object-cover transition-transform duration-700 hover:scale-105"
+            />
+            <div className="absolute bottom-6 start-6 rounded-2xl bg-white/90 px-5 py-4 shadow-xl backdrop-blur-md border border-white/50">
+              <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-deep-rose-gold">
+                18K Gold
+              </p>
+              <p className="mt-1 text-sm font-semibold text-text-primary">
+                ظرافت در هر جزئیات
+              </p>
+            </div>
+          </div>
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-deep-rose-gold">
+              Our Story
             </p>
-          </article>
-        ))}
-      </section>
-
-      {/* FAQ */}
-      <section className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-start lg:gap-12">
-        <div className="lg:sticky lg:top-24">
-          <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-deep-rose-gold">
-            FAQ
-          </p>
-          <h2 className="mt-1 text-xl font-semibold text-text-primary sm:text-2xl">
-            پرسش‌های پرتکرار
-          </h2>
-          <p className="mt-3 text-sm leading-7 text-text-secondary">
-            پاسخ کوتاه به سؤال‌هایی که پیش از خرید طلا بیشتر پرسیده می‌شود. اگر
-            پاسخ خود را پیدا نکردید، خوشحال می‌شویم کمک کنیم.
-          </p>
-          <div className="mt-5 flex flex-wrap gap-3">
+            <h2 className="mt-4 text-3xl font-semibold leading-tight text-text-primary sm:text-4xl lg:text-5xl">
+              طلا، روایتگر لحظه‌های شما
+            </h2>
+            <p className="mt-6 text-sm leading-8 text-text-secondary sm:text-base sm:leading-9">
+              در دیبا گالری، هر قطعه با نگاه به جزئیات انتخاب می‌شود؛ از فرم و
+              پرداخت سطح تا تناسب وزن و راحتی استفاده. هدف ما این است که جواهر شما
+              سال‌ها همراه روزهای مهم زندگی‌تان بماند.
+            </p>
+            <ul className="mt-8 space-y-4">
+              {[
+                "طلای ۱۸ عیار با مشخصات شفاف",
+                "طراحی مدرن و قابل استفاده روزمره",
+                "همراهی و مشاوره پیش از انتخاب",
+              ].map((item) => (
+                <li
+                  key={item}
+                  className="flex items-center gap-3.5 text-sm font-medium text-text-primary sm:text-base"
+                >
+                  <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-duck-egg/60 text-deep-teal">
+                    <CheckIcon className="h-4 w-4" />
+                  </span>
+                  {item}
+                </li>
+              ))}
+            </ul>
             <Link
-              href="/faq"
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-border px-5 text-sm font-medium text-text-primary transition-colors duration-200 hover:border-accent hover:text-deep-rose-gold"
+              href="/about"
+              className="mt-10 inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-deep-teal px-8 text-sm font-medium text-white transition-all duration-200 hover:bg-deep-rose-gold hover:shadow-lg"
             >
-              همه سؤالات
+              درباره دیبا گالری
               <ArrowLeftIcon className="h-4 w-4" />
             </Link>
-            <Link
-              href="/contact"
-              className="inline-flex h-10 items-center justify-center rounded-xl bg-deep-teal px-5 text-sm font-medium text-on-dark transition-colors duration-200 hover:bg-deep-rose-gold"
+          </div>
+        </section>
+
+        {/* New arrivals */}
+        {latest.length > 0 ? (
+          <section className="space-y-6 sm:space-y-8 fade-up">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-deep-rose-gold sm:text-[11px]">
+                  New Arrivals
+                </p>
+                <h2 className="mt-1.5 text-xl font-semibold text-text-primary sm:text-3xl">
+                  تازه رسیده‌ها
+                </h2>
+              </div>
+              <Link
+                href="/products"
+                className="inline-flex items-center gap-1.5 py-1 text-xs font-medium text-deep-rose-gold transition-colors duration-200 hover:text-text-primary sm:text-sm"
+              >
+                مشاهده همه
+                <ArrowLeftIcon className="h-4 w-4" />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-4 lg:gap-8">
+              {latest.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+          </section>
+        ) : null}
+
+        {/* Trust */}
+        <section className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+          {values.map((value, index) => (
+            <article
+              key={value.title}
+              className="group rounded-[2rem] border border-border bg-white p-6 shadow-sm transition-all duration-500 hover:-translate-y-1 hover:border-accent hover:shadow-xl"
+              style={{ animation: `fade-in-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) both ${0.1 * index}s` }}
             >
-              تماس با ما
-            </Link>
-          </div>
-        </div>
-        <FaqAccordion items={faqs.slice(0, 4)} defaultOpen={0} />
-      </section>
+              <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-bg-primary text-deep-rose-gold transition-colors duration-300 group-hover:bg-accent group-hover:text-white">
+                <value.icon className="h-6 w-6" />
+              </span>
+              <h3 className="mt-5 text-base font-semibold text-text-primary sm:text-lg">
+                {value.title}
+              </h3>
+              <p className="mt-2 text-xs leading-6 text-text-secondary sm:text-sm sm:leading-7">
+                {value.description}
+              </p>
+            </article>
+          ))}
+        </section>
 
-      {/* Instagram */}
-      <section className="space-y-5">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-deep-rose-gold">
-              Instagram
+        {/* FAQ */}
+        <section className="grid gap-10 rounded-[2.5rem] border border-border bg-bg-primary/30 p-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-start lg:gap-20 lg:p-16 fade-up">
+          <div className="lg:sticky lg:top-24">
+            <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-deep-rose-gold">
+              FAQ
             </p>
-            <h2 className="mt-1 text-xl font-semibold text-text-primary sm:text-2xl">
-              دیبا در اینستاگرام
+            <h2 className="mt-3 text-2xl font-semibold text-text-primary sm:text-4xl">
+              پرسش‌های پرتکرار
             </h2>
+            <p className="mt-5 text-sm leading-8 text-text-secondary sm:text-base sm:leading-9">
+              پاسخ کوتاه به سؤال‌هایی که پیش از خرید طلا بیشتر پرسیده می‌شود. اگر
+              پاسخ خود را پیدا نکردید، خوشحال می‌شویم کمک کنیم.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-4">
+              <Link
+                href="/faq"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-border bg-white px-6 text-sm font-medium text-text-primary transition-all duration-200 hover:border-accent hover:text-deep-rose-gold hover:shadow-md"
+              >
+                همه سؤالات
+                <ArrowLeftIcon className="h-4 w-4" />
+              </Link>
+              <Link
+                href="/contact"
+                className="inline-flex h-12 items-center justify-center rounded-xl bg-deep-teal px-8 text-sm font-medium text-white transition-all duration-200 hover:bg-deep-rose-gold hover:shadow-md"
+              >
+                تماس با ما
+              </Link>
+            </div>
           </div>
-          <a
-            href="https://instagram.com/diba_gold_gallery"
-            target="_blank"
-            rel="noreferrer noopener"
-            className="inline-flex items-center gap-2 py-1 text-sm font-medium text-deep-rose-gold transition-colors duration-200 hover:text-text-primary"
-            dir="ltr"
-          >
-            <InstagramIcon className="h-4 w-4" />
-            @diba_gold_gallery
-          </a>
-        </div>
+          <div className="bg-white rounded-3xl p-2 shadow-sm">
+            <FaqAccordion items={faqs.slice(0, 5)} defaultOpen={0} />
+          </div>
+        </section>
 
-        <div className="grid grid-cols-3 gap-2 sm:gap-3 md:grid-cols-6">
-          {instagramImages.map((src) => (
+        {/* Instagram */}
+        <section className="space-y-6 sm:space-y-8 fade-up">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-deep-rose-gold">
+                Instagram
+              </p>
+              <h2 className="mt-1.5 text-xl font-semibold text-text-primary sm:text-3xl">
+                دیبا در اینستاگرام
+              </h2>
+            </div>
             <a
-              key={src}
               href="https://instagram.com/diba_gold_gallery"
               target="_blank"
               rel="noreferrer noopener"
-              aria-label="مشاهده دیبا گالری در اینستاگرام"
-              className="group relative aspect-square overflow-hidden rounded-xl bg-bg-primary"
+              className="inline-flex items-center gap-2.5 py-1.5 text-sm font-semibold text-deep-rose-gold transition-colors duration-200 hover:text-text-primary"
+              dir="ltr"
             >
-              <Image
-                src={src}
-                alt=""
-                fill
-                sizes="(min-width: 768px) 16vw, 33vw"
-                className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-              />
-              <span className="absolute inset-0 flex items-center justify-center bg-text-primary/45 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
-                <InstagramIcon className="h-6 w-6 text-white" />
-              </span>
+              <InstagramIcon className="h-5 w-5" />
+              @diba_gold_gallery
             </a>
-          ))}
-        </div>
-      </section>
+          </div>
 
-      {/* Visit CTA */}
-      <section className="relative overflow-hidden rounded-[2rem] bg-deep-teal px-6 py-10 text-on-dark sm:px-10 lg:px-12">
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -end-20 -top-20 h-64 w-64 rounded-full border border-white/10"
-        />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-24 -start-16 h-56 w-56 rounded-full border border-white/10"
-        />
-        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-          <div className="max-w-xl">
-            <p className="inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.24em] text-white/70">
-              <SparklesIcon className="h-4 w-4 text-accent" />
-              Visit Diba
-            </p>
-            <h2 className="mt-3 text-2xl font-semibold leading-snug sm:text-3xl">
-              برای دیدن از نزدیک، منتظر شما هستیم
-            </h2>
-            <p className="mt-3 text-sm leading-7 text-white/75">
-              قزوین، مرکز خرید ایرانیان، طبقه سوم، پلاک ۷۹ — پیش از مراجعه برای
-              بررسی موجودی تماس بگیرید.
-            </p>
+          <div className="grid grid-cols-3 gap-3 sm:gap-4 md:grid-cols-6">
+            {instagramImages.map((src, index) => (
+              <a
+                key={src}
+                href="https://instagram.com/diba_gold_gallery"
+                target="_blank"
+                rel="noreferrer noopener"
+                aria-label="مشاهده دیبا گالری در اینستاگرام"
+                className="group relative aspect-square overflow-hidden rounded-2xl bg-bg-primary shadow-sm"
+                style={{ animation: `fade-in-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) both ${0.08 * index}s` }}
+              >
+                <Image
+                  src={src}
+                  alt=""
+                  fill
+                  sizes="(min-width: 768px) 16vw, 33vw"
+                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+                />
+                <span className="absolute inset-0 flex items-center justify-center bg-text-primary/60 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                  <InstagramIcon className="h-8 w-8 text-white" />
+                </span>
+              </a>
+            ))}
           </div>
-          <div className="flex flex-wrap gap-3">
-            <Link
-              href="/stores"
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-white px-6 text-sm font-medium text-deep-teal transition-colors duration-200 hover:bg-warm-rose-gold hover:text-white"
-            >
-              <MapPinIcon className="h-4 w-4" />
-              مسیر و فروشگاه
-            </Link>
-            <Link
-              href="/contact"
-              className="inline-flex h-11 items-center justify-center rounded-xl border border-white/25 px-6 text-sm font-medium text-white transition-colors duration-200 hover:border-white/60 hover:bg-white/10"
-            >
-              تماس با ما
-            </Link>
+        </section>
+
+        {/* Visit CTA */}
+        <section className="relative overflow-hidden rounded-[3rem] bg-deep-teal px-8 py-16 text-on-dark sm:px-12 sm:py-24 lg:px-20 fade-up">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -end-24 -top-24 h-96 w-96 rounded-full border border-white/5"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-32 -start-24 h-80 w-80 rounded-full border border-white/5"
+          />
+          <div className="relative flex flex-col gap-10 lg:flex-row lg:items-center lg:justify-between">
+            <div className="max-w-2xl">
+              <p className="inline-flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.3em] text-white/60">
+                <SparklesIcon className="h-5 w-5 text-accent" />
+                Visit Diba Gallery
+              </p>
+              <h2 className="mt-5 text-3xl font-semibold leading-tight sm:text-5xl">
+                برای دیدن از نزدیک، منتظر شما هستیم
+              </h2>
+              <p className="mt-6 text-sm leading-8 text-white/80 sm:text-lg sm:leading-9">
+                قزوین، مرکز خرید ایرانیان، طبقه سوم، پلاک ۷۹ — پیش از مراجعه برای
+                بررسی موجودی تماس بگیرید.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-4">
+              <Link
+                href="/stores"
+                className="inline-flex h-14 items-center justify-center gap-3 rounded-2xl bg-white px-10 text-base font-semibold text-deep-teal transition-all duration-300 hover:bg-warm-rose-gold hover:text-white hover:shadow-2xl hover:shadow-warm-rose-gold/20"
+              >
+                <MapPinIcon className="h-5 w-5" />
+                مسیر و فروشگاه
+              </Link>
+              <Link
+                href="/contact"
+                className="inline-flex h-14 items-center justify-center rounded-2xl border border-white/20 bg-white/5 px-10 text-base font-semibold text-white backdrop-blur-md transition-all duration-300 hover:border-white/50 hover:bg-white/10"
+              >
+                تماس با ما
+              </Link>
+            </div>
           </div>
-        </div>
-      </section>
-    </div>
+        </section>
+      </div>
     </>
   );
 }
