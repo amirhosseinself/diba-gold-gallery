@@ -5,7 +5,7 @@ export const instant = false;
 
 export const metadata = {
   title: "دسته‌بندی‌ها",
-  description: "دسته‌بندی محصولات دیبا گالری؛ انگشتر، گردنبند، گوشواره، دستبند و بیشتر.",
+  description: "دسته‌بندی محصولات دیبا گالری؛ سرویس، گردنبند، آویز، دستبند، انگشتر، پیرسینگ، مردونه و سکه.",
 };
 
 export default async function CategoriesPage() {

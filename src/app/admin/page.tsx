@@ -11,23 +11,26 @@ export default async function AdminDashboard() {
   ]);
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">داشبورد ادمین</h1>
+      <div>
+        <p className="text-[11px] tracking-[0.18em] text-text-secondary">DIBA ADMIN</p>
+        <h1 className="mt-2 font-serif text-3xl text-text-primary">داشبورد مدیریت</h1>
+      </div>
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-        <div className="rounded-lg bg-bg-secondary p-4 text-center">
+        <div className="rounded-xl border border-border bg-surface p-4 text-center">
           <p className="text-sm text-text-secondary">محصولات</p>
-          <p className="text-2xl font-semibold">{products}</p>
+          <p className="mt-2 text-2xl font-semibold text-text-primary">{products}</p>
         </div>
-        <div className="rounded-lg bg-bg-secondary p-4 text-center">
+        <div className="rounded-xl border border-border bg-surface p-4 text-center">
           <p className="text-sm text-text-secondary">دسته‌بندی‌ها</p>
-          <p className="text-2xl font-semibold">{categories}</p>
+          <p className="mt-2 text-2xl font-semibold text-text-primary">{categories}</p>
         </div>
-        <div className="rounded-lg bg-bg-secondary p-4 text-center">
+        <div className="rounded-xl border border-border bg-surface p-4 text-center">
           <p className="text-sm text-text-secondary">سفارش‌ها</p>
-          <p className="text-2xl font-semibold">{orders}</p>
+          <p className="mt-2 text-2xl font-semibold text-text-primary">{orders}</p>
         </div>
-        <div className="rounded-lg bg-bg-secondary p-4 text-center">
-          <p className="text-sm text-text-secondary">کاربران</p>
-          <p className="text-2xl font-semibold">{customers}</p>
+        <div className="rounded-xl border border-border bg-surface p-4 text-center">
+          <p className="text-sm text-text-secondary">مشتریان</p>
+          <p className="mt-2 text-2xl font-semibold text-text-primary">{customers}</p>
         </div>
       </div>
     </div>

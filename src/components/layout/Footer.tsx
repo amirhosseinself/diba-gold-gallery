@@ -1,15 +1,16 @@
 import Image from "next/image";
 import Link from "next/link";
 import { InstagramIcon, MapPinIcon, PhoneIcon } from "@/components/ui/icons";
+import { getMainCategories } from "@/lib/categories";
 
 const quickLinks = [
   { href: "/products", label: "محصولات" },
   { href: "/collections", label: "کالکشن‌ها" },
   { href: "/blog", label: "بلاگ" },
   { href: "/about", label: "درباره ما" },
-  { href: "/stores", label: "فروشگاه" },
+  { href: "/stores", label: "فروشگاه‌ها" },
   { href: "/contact", label: "تماس با ما" },
-  { href: "/faq", label: "سؤالات متداول" },
+  { href: "/faq", label: "سوالات متداول" },
 ];
 
 const serviceLinks = [
@@ -20,12 +21,10 @@ const serviceLinks = [
   { href: "/cooperation", label: "همکاری با ما" },
 ];
 
-const categoryLinks = [
-  { href: `/products?category=${encodeURIComponent("انگشتر")}`, label: "انگشتر" },
-  { href: `/products?category=${encodeURIComponent("گردنبند")}`, label: "گردنبند" },
-  { href: `/products?category=${encodeURIComponent("گوشواره")}`, label: "گوشواره" },
-  { href: `/products?category=${encodeURIComponent("دستبند")}`, label: "دستبند" },
-];
+const categoryLinks = getMainCategories().map((c) => ({
+  href: `/products?category=${encodeURIComponent(c.name)}`,
+  label: c.name,
+}));
 
 const linkClass =
   "block py-1.5 text-sm text-text-secondary transition-colors duration-200 hover:text-deep-rose-gold";
@@ -54,7 +53,7 @@ export function Footer() {
               </span>
             </Link>
             <p className="mt-4 max-w-xs text-sm leading-6 text-text-secondary">
-              گالری طلای دیبا؛ مجموعه‌ای منتخب از جواهرات ۱۸ عیار با طراحی مدرن و اصالت تضمین‌شده.
+              گالری طلای دیبا؛ مجموعه‌ای منتخب از جواهرات ظریف با طراحی مدرن و اصالت ماندگار.
             </p>
           </div>
 
@@ -90,7 +89,7 @@ export function Footer() {
               <li className="flex gap-2.5">
                 <MapPinIcon className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
                 <span className="leading-6">
-                  قزوین، مرکز خرید ایرانیان، طبقه سوم، پلاک ۷۹
+                  قزوین، مرکز خرید ایرانیان، طبقه سوم، پلاک ۲۰
                 </span>
               </li>
               <li className="flex gap-2.5">
@@ -100,7 +99,7 @@ export function Footer() {
                   className="inline-block py-0.5 transition-colors duration-200 hover:text-deep-rose-gold"
                   dir="ltr"
                 >
-                  ۰۲۸۳۳۳۵۲۹۰۱
+                  028-33352901
                 </a>
               </li>
               <li className="flex gap-2.5">
@@ -110,7 +109,7 @@ export function Footer() {
                   className="inline-block py-0.5 transition-colors duration-200 hover:text-deep-rose-gold"
                   dir="ltr"
                 >
-                  ۰۹۳۵۷۵۱۱۷۳۵
+                  0935-7511735
                 </a>
               </li>
               <li className="flex gap-2.5">

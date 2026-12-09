@@ -25,9 +25,9 @@ const faNumber = new Intl.NumberFormat("fa-IR");
 
 const categories = [
   {
-    name: "انگشتر",
-    hint: "حلقه و انگشتر",
-    image: "/images/products/ring-minimal.jpg",
+    name: "سرویس",
+    hint: "نیم‌ست و ست کامل",
+    image: "/images/editorial/collection-bridal.jpg",
   },
   {
     name: "گردنبند",
@@ -35,14 +35,34 @@ const categories = [
     image: "/images/products/necklace-moon.jpg",
   },
   {
-    name: "گوشواره",
-    hint: "گوشواره و میخ",
-    image: "/images/products/earring-hoop.jpg",
+    name: "آویز",
+    hint: "آویز، چارم و گوشواره",
+    image: "/images/editorial/collection-heritage.jpg",
   },
   {
     name: "دستبند",
-    hint: "دستبند و النگو",
+    hint: "دستبند، بنگل و بندی",
     image: "/images/products/bracelet-chain.jpg",
+  },
+  {
+    name: "انگشتر",
+    hint: "حلقه و انگشتر",
+    image: "/images/products/ring-minimal.jpg",
+  },
+  {
+    name: "پیرسینگ",
+    hint: "جواهر بدنه و گوش",
+    image: "/images/products/earring-stud.jpg",
+  },
+  {
+    name: "مردونه",
+    hint: "مجموعه آقایان",
+    image: "/images/editorial/stores.jpg",
+  },
+  {
+    name: "سکه",
+    hint: "سکه و گرمی",
+    image: "/images/editorial/collection-modern.jpg",
   },
 ];
 

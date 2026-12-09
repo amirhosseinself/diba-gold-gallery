@@ -5,12 +5,11 @@ import {
   BraceletIcon,
   BangleIcon,
   CharmIcon,
-  PearlIcon,
-  GoldStyleIcon,
   PiercingIcon,
   MensIcon,
-  SolitaireIcon,
   HalfSetIcon,
+  GemIcon,
+  CoinIcon,
   KidsIcon,
   NoMakingChargeIcon,
   OmegaIcon,
@@ -23,22 +22,43 @@ import {
 } from "@/components/ui/icons";
 
 /**
- * ۱۴ دسته‌بندی اصلی محصول (از هایلایت‌های اینستاگرام استخراج شده)
+ * ۸ دسته‌بندی اصلی محصول (ساختار خلاصه‌شده)
  * ترتیب بر اساس اولویت نمایش در منو
  */
 export const productCategories = [
   {
-    slug: "ring",
-    name: "انگشتر",
-    hint: "حلقه و انگشتر ۱۸ عیار",
-    icon: RingIcon,
+    slug: "set",
+    name: "سرویس",
+    hint: "نیم‌ست و ست کامل",
+    icon: HalfSetIcon,
     parent: "main",
+  },
+  {
+    slug: "half-set",
+    name: "نیم‌ست",
+    hint: "ست دو تکه گردنبند و گوشواره",
+    icon: HalfSetIcon,
+    parent: "set",
+  },
+  {
+    slug: "full-set",
+    name: "ست کامل",
+    hint: "ست کامل گردنبند، گوشواره و انگشتر",
+    icon: GemIcon,
+    parent: "set",
   },
   {
     slug: "necklace",
     name: "گردنبند",
-    hint: "گردنبند و آویز",
+    hint: "گردنبند ۱۸ عیار",
     icon: NecklaceIcon,
+    parent: "main",
+  },
+  {
+    slug: "pendant",
+    name: "آویز",
+    hint: "آویز، چارم و گوشواره",
+    icon: CharmIcon,
     parent: "main",
   },
   {
@@ -46,12 +66,19 @@ export const productCategories = [
     name: "گوشواره",
     hint: "گوشواره و میخ",
     icon: EarringIcon,
-    parent: "main",
+    parent: "pendant",
+  },
+  {
+    slug: "charm",
+    name: "چارم",
+    hint: "چارم و آویزهای کوچک",
+    icon: CharmIcon,
+    parent: "pendant",
   },
   {
     slug: "bracelet",
     name: "دستبند",
-    hint: "دستبند و النگو",
+    hint: "دستبند، بنگل و بندی",
     icon: BraceletIcon,
     parent: "main",
   },
@@ -70,60 +97,60 @@ export const productCategories = [
     parent: "bracelet",
   },
   {
-    slug: "charm",
-    name: "چارم",
-    hint: "چارم و آویزهای پرچم",
-    icon: CharmIcon,
-    parent: "main",
-  },
-  {
-    slug: "pearl",
-    name: "مرواریدی",
-    hint: "جوهریه‌های مروارید",
-    icon: PearlIcon,
-    parent: "main",
-  },
-  {
-    slug: "gold-style",
-    name: "گلد استایل",
-    hint: "طراحی‌های مدرن و منحصر به فرد",
-    icon: GoldStyleIcon,
+    slug: "ring",
+    name: "انگشتر",
+    hint: "حلقه و انگشتر ۱۸ عیار",
+    icon: RingIcon,
     parent: "main",
   },
   {
     slug: "piercing",
     name: "پیرسینگ",
-    hint: "جوهریه بدنه و گوش",
+    hint: "جواهر بدنه و گوش",
     icon: PiercingIcon,
     parent: "main",
   },
   {
     slug: "mens",
-    name: "مردانه",
-    hint: "مجموعه‌های اختصاصی آقایان",
+    name: "مردونه",
+    hint: "مجموعه اختصاصی آقایان",
     icon: MensIcon,
     parent: "main",
   },
   {
-    slug: "solitaire",
-    name: "تک نگین",
-    hint: "انگشتر و آویز الماس منفرد",
-    icon: SolitaireIcon,
+    slug: "coin",
+    name: "سکه",
+    hint: "سکه طلا و گرمی",
+    icon: CoinIcon,
     parent: "main",
   },
   {
-    slug: "half-set",
-    name: "نیم‌ست",
-    hint: "ست‌های دو تکه گردنبند و گوشواره",
-    icon: HalfSetIcon,
-    parent: "main",
+    slug: "coin-full",
+    name: "تمام",
+    hint: "سکه تمام",
+    icon: CoinIcon,
+    parent: "coin",
   },
   {
-    slug: "kids",
-    name: "کالکشن کودک",
-    hint: "طلا و جواهرات مخصوص کودکان",
-    icon: KidsIcon,
-    parent: "main",
+    slug: "coin-half",
+    name: "نیم",
+    hint: "نیم سکه",
+    icon: CoinIcon,
+    parent: "coin",
+  },
+  {
+    slug: "coin-quarter",
+    name: "ربع",
+    hint: "ربع سکه",
+    icon: CoinIcon,
+    parent: "coin",
+  },
+  {
+    slug: "coin-gram",
+    name: "گرمی",
+    hint: "سکه گرمی",
+    icon: CoinIcon,
+    parent: "coin",
   },
 ];
 
@@ -229,6 +256,20 @@ export function getSubCategories(parentSlug: string) {
   return productCategories.filter((c) => c.parent === parentSlug);
 }
 
+/**
+ * همهٔ نام‌های محصولی که زیر یک دسته (خودش + زیرمجموعه‌ها) قرار می‌گیرند.
+ * برای فیلتر کردن محصولات وقتی کاربر روی دستهٔ مادر کلیک می‌کند.
+ */
+export function getCategoryFamilyNames(nameOrSlug: string): string[] {
+  const category = productCategories.find(
+    (item) => item.name === nameOrSlug || item.slug === nameOrSlug,
+  );
+  if (!category) return [nameOrSlug];
+
+  const children = productCategories.filter((item) => item.parent === category.slug);
+  return [category.name, ...children.flatMap((child) => getCategoryFamilyNames(child.name))];
+}
+
 export function getCollectionBySlug(slug: string) {
   return seasonalCollections.find((c) => c.slug === slug);
 }
@@ -238,7 +279,9 @@ export function getBrandSectionBySlug(slug: string) {
 }
 
 // For backward compatibility with existing code
-export const legacyCategories = ["انگشتر", "گردنبند", "گوشواره", "دستبند"];
+export const legacyCategories = productCategories
+  .filter((category) => category.parent === "main")
+  .map((category) => category.name);
 
 export function getCategoryHint(name: string) {
   const cat = productCategories.find((c) => c.name === name);

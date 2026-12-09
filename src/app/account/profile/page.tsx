@@ -1,8 +1,22 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getSession } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { ProfileForm } from "./ProfileForm";
 
+export const instant = false;
 export const metadata = { title: "پروفایل" };
 
-export default function ProfilePage() {
+export default async function ProfilePage() {
+  const session = await getSession();
+  if (!session?.user?.id) redirect("/login?callbackUrl=/account/profile");
+
+  const user = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: { name: true, phone: true, email: true },
+  });
+  if (!user) redirect("/login?callbackUrl=/account/profile");
+
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       <nav aria-label="مسیر صفحه" className="mb-6 text-xs text-text-secondary">
@@ -10,10 +24,10 @@ export default function ProfilePage() {
         <span aria-hidden="true"> / </span>
         <span className="text-text-primary">پروفایل</span>
       </nav>
-      <h1 className="text-2xl font-semibold text-text-primary">پروفایل</h1>
-      <div className="mt-6 rounded-2xl border border-dashed border-border bg-surface p-8 text-center">
-        <p className="text-sm text-text-secondary">ویرایش پروفایل پس از فعال‌سازی حساب کاربری در دسترس خواهد بود.</p>
-        <Link href="/contact" className="mt-4 inline-flex text-sm font-medium text-deep-rose-gold hover:text-text-primary">تماس با پشتیبانی</Link>
+      <h1 className="font-serif text-3xl text-text-primary">پروفایل</h1>
+      <p className="mt-2 text-sm leading-7 text-text-secondary">اطلاعات حساب شما. شماره موبایل به عنوان شناسه ورود استفاده می‌شود.</p>
+      <div className="mt-6">
+        <ProfileForm initialName={user.name ?? ""} initialEmail={user.email ?? ""} phone={user.phone} />
       </div>
     </div>
   );

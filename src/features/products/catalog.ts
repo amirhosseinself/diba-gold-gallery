@@ -1,4 +1,5 @@
 import type { Product } from "./types";
+import { getCategoryFamilyNames } from "@/lib/categories";
 
 export type SortOption = "recommended" | "price-asc" | "price-desc" | "newest";
 
@@ -35,7 +36,7 @@ export function filterProducts(products: Product[], filters: ProductFilters) {
   return products.filter((product) => {
     if (!product.isPublished) return false;
     if (filters.query && !matchesSearch(product, filters.query)) return false;
-    if (filters.category && product.category !== filters.category) return false;
+    if (filters.category && !getCategoryFamilyNames(filters.category).includes(product.category)) return false;
     if (typeof filters.minPrice === "number" && product.manualPrice < filters.minPrice) return false;
     if (typeof filters.maxPrice === "number" && product.manualPrice > filters.maxPrice) return false;
     if (filters.availableOnly && !product.isAvailable) return false;

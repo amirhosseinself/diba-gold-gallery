@@ -10,9 +10,9 @@ export default function AddressesPage() {
         <span aria-hidden="true"> / </span>
         <span className="text-text-primary">آدرس‌ها</span>
       </nav>
-      <h1 className="text-2xl font-semibold text-text-primary">آدرس‌ها</h1>
+      <h1 className="font-serif text-3xl text-text-primary">آدرس‌ها</h1>
       <div className="mt-6 rounded-2xl border border-dashed border-border bg-surface p-8 text-center">
-        <p className="text-sm text-text-secondary">مدیریت آدرس‌ها پس از فعال‌سازی حساب کاربری در دسترس خواهد بود.</p>
+        <p className="text-sm text-text-secondary">مدیریت آدرس‌ها در این مرحله به‌زودی فعال می‌شود.</p>
         <Link href="/contact" className="mt-4 inline-flex text-sm font-medium text-deep-rose-gold hover:text-text-primary">تماس با پشتیبانی</Link>
       </div>
     </div>

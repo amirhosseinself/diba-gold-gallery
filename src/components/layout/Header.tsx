@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CartCount } from "@/components/layout/CartCount";
+import { AccountNavLink } from "@/components/layout/AccountNavLink";
 import { SearchDialog } from "@/components/layout/SearchDialog";
 import { useWishlist } from "@/components/providers/WishlistProvider";
 import {
@@ -32,7 +33,13 @@ function isActivePath(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function CategoryIcon({ icon: Icon, className = "h-4 w-4" }: { icon: React.FC<React.SVGProps<SVGSVGElement>>; className?: string }) {
+function CategoryIcon({
+  icon: Icon,
+  className = "h-4 w-4",
+}: {
+  icon: React.FC<React.SVGProps<SVGSVGElement>>;
+  className?: string;
+}) {
   return <Icon className={className} aria-hidden="true" />;
 }
 
@@ -80,10 +87,7 @@ function CategoriesMenu() {
       }
     };
     const onPointerDown = (event: PointerEvent) => {
-      if (
-        wrapperRef.current &&
-        !wrapperRef.current.contains(event.target as Node)
-      ) {
+      if (wrapperRef.current && !wrapperRef.current.contains(event.target as Node)) {
         openedByHoverRef.current = false;
         setOpen(false);
         setExpandedCategory(null);
@@ -169,7 +173,7 @@ function CategoriesMenu() {
                         <button
                           type="button"
                           onClick={() => toggleSubCategory(category.slug)}
-                          className="w-full flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-text-primary transition-colors duration-200 hover:bg-bg-primary hover:text-deep-rose-gold"
+                          className="flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-text-primary transition-colors duration-200 hover:bg-bg-primary hover:text-deep-rose-gold"
                         >
                           <span className="flex items-center gap-2">
                             <CategoryIcon icon={category.icon} />
@@ -204,7 +208,7 @@ function CategoriesMenu() {
                                 <Link
                                   href={`/products?category=${encodeURIComponent(sub.name)}`}
                                   onClick={() => setOpen(false)}
-                                  className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-[13px] text-text-secondary transition-colors duration-200 hover:text-deep-rose-gold hover:bg-bg-primary"
+                                  className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-[13px] text-text-secondary transition-colors duration-200 hover:bg-bg-primary hover:text-deep-rose-gold"
                                 >
                                   <CategoryIcon icon={sub.icon} className="h-3.5 w-3.5" />
                                   {sub.name}
@@ -310,7 +314,7 @@ function MobileMenu({
                               <Link
                                 href={`/products?category=${encodeURIComponent(sub.name)}`}
                                 onClick={onClose}
-                                className="flex items-center gap-2 rounded-lg px-2 py-2 text-[13px] text-text-secondary transition-colors duration-200 hover:text-deep-rose-gold hover:bg-bg-primary/50"
+                                className="flex items-center gap-2 rounded-lg px-2 py-2 text-[13px] text-text-secondary transition-colors duration-200 hover:bg-bg-primary/50 hover:text-deep-rose-gold"
                               >
                                 <CategoryIcon icon={sub.icon} className="h-3.5 w-3.5" />
                                 {sub.name}
@@ -334,7 +338,7 @@ function MobileMenu({
                   </li>
                 );
               })}
-              <li className="mt-2 pt-2 border-t border-border">
+              <li className="mt-2 border-t border-border pt-2">
                 <Link
                   href="/products"
                   onClick={onClose}
@@ -347,10 +351,7 @@ function MobileMenu({
                 >
                   همه محصولات
                   {productsActive ? (
-                    <span
-                      aria-hidden="true"
-                      className="h-1.5 w-1.5 rounded-full bg-accent"
-                    />
+                    <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent" />
                   ) : null}
                 </Link>
               </li>
@@ -359,7 +360,6 @@ function MobileMenu({
             <div className="mt-5 space-y-1 border-t border-border pt-3">
               {navLinks.map((link) => {
                 const active = isActivePath(pathname, link.href);
-
                 return (
                   <Link
                     key={link.href}
@@ -373,12 +373,7 @@ function MobileMenu({
                     }`}
                   >
                     {link.label}
-                    {active ? (
-                      <span
-                        aria-hidden="true"
-                        className="h-1.5 w-1.5 rounded-full bg-accent"
-                      />
-                    ) : null}
+                    {active ? <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent" /> : null}
                   </Link>
                 );
               })}
@@ -397,36 +392,22 @@ function MobileMenu({
                 onClick={onClose}
                 aria-current={cartActive ? "page" : undefined}
                 className={`flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition-colors duration-200 ${
-                  cartActive
-                    ? "bg-bg-primary text-deep-rose-gold"
-                    : "text-text-primary hover:bg-bg-primary"
+                  cartActive ? "bg-bg-primary text-deep-rose-gold" : "text-text-primary hover:bg-bg-primary"
                 }`}
               >
                 سبد خرید
-                {cartActive ? (
-                  <span
-                    aria-hidden="true"
-                    className="h-1.5 w-1.5 rounded-full bg-accent"
-                  />
-                ) : null}
+                {cartActive ? <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent" /> : null}
               </Link>
               <Link
                 href="/wishlist"
                 onClick={onClose}
                 aria-current={wishlistActive ? "page" : undefined}
                 className={`flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition-colors duration-200 ${
-                  wishlistActive
-                    ? "bg-bg-primary text-deep-rose-gold"
-                    : "text-text-primary hover:bg-bg-primary"
+                  wishlistActive ? "bg-bg-primary text-deep-rose-gold" : "text-text-primary hover:bg-bg-primary"
                 }`}
               >
                 علاقه‌مندی‌ها
-                {wishlistActive ? (
-                  <span
-                    aria-hidden="true"
-                    className="h-1.5 w-1.5 rounded-full bg-accent"
-                  />
-                ) : null}
+                {wishlistActive ? <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent" /> : null}
               </Link>
             </div>
           </motion.nav>
@@ -455,11 +436,7 @@ export function Header() {
           aria-label={mobileOpen ? "بستن منو" : "باز کردن منو"}
           className={`${actionClass} md:hidden`}
         >
-          {mobileOpen ? (
-            <CloseIcon className="h-5 w-5" />
-          ) : (
-            <MenuIcon className="h-5 w-5" />
-          )}
+          {mobileOpen ? <CloseIcon className="h-5 w-5" /> : <MenuIcon className="h-5 w-5" />}
         </button>
 
         <Link href="/" className="flex shrink-0 items-center gap-2 sm:gap-2.5">
@@ -472,23 +449,15 @@ export function Header() {
             className="h-10 w-10 rounded-full object-cover ring-1 ring-border"
           />
           <span className="hidden min-[370px]:flex flex-col leading-none">
-            <span className="text-base font-semibold tracking-[0.22em] text-text-primary">
-              DIBA
-            </span>
-            <span className="mt-1 text-[9px] tracking-[0.3em] text-text-secondary">
-              GOLD GALLERY
-            </span>
+            <span className="text-base font-semibold tracking-[0.22em] text-text-primary">DIBA</span>
+            <span className="mt-1 text-[9px] tracking-[0.3em] text-text-secondary">GOLD GALLERY</span>
           </span>
         </Link>
 
-        <nav
-          aria-label="ناوبری اصلی"
-          className="mx-auto hidden items-center gap-1 text-sm md:flex"
-        >
+        <nav aria-label="ناوبری اصلی" className="mx-auto hidden items-center gap-1 text-sm md:flex">
           <CategoriesMenu />
           {navLinks.map((link) => {
             const active = isActivePath(pathname, link.href);
-
             return (
               <Link
                 key={link.href}
@@ -501,12 +470,7 @@ export function Header() {
                 }`}
               >
                 {link.label}
-                {active ? (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-x-3 bottom-1 h-0.5 rounded-full bg-accent/80"
-                  />
-                ) : null}
+                {active ? <span aria-hidden="true" className="absolute inset-x-3 bottom-1 h-0.5 rounded-full bg-accent/80" /> : null}
               </Link>
             );
           })}
@@ -527,9 +491,7 @@ export function Header() {
             aria-label="علاقه‌مندی‌ها"
             title="علاقه‌مندی‌ها"
             aria-current={wishlistActive ? "page" : undefined}
-            className={`${actionClass} ${
-              wishlistActive ? "bg-bg-primary text-deep-rose-gold" : ""
-            }`}
+            className={`${actionClass} ${wishlistActive ? "bg-bg-primary text-deep-rose-gold" : ""}`}
           >
             <HeartIcon className="h-5 w-5" />
             {wishlistCount > 0 ? (
@@ -541,6 +503,7 @@ export function Header() {
               </span>
             ) : null}
           </Link>
+          <AccountNavLink className={actionClass} />
           <CartCount />
         </div>
       </div>

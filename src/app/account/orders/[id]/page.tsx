@@ -1,27 +1,28 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { getSession } from "@/lib/auth";
 
 export const instant = false;
 
 const statusMap: Record<string, string> = {
-  pending: "در انتظار",
+  pending: "در انتظار بررسی",
   confirmed: "تایید شده",
   processing: "در حال پردازش",
   shipped: "ارسال شده",
   delivered: "تحویل شده",
   cancelled: "لغو شده",
-  PENDING: "در انتظار",
-  CONFIRMED: "تایید شده",
-  PROCESSING: "در حال پردازش",
-  SHIPPED: "ارسال شده",
-  DELIVERED: "تحویل شده",
-  CANCELLED: "لغو شده",
 };
 
 export default async function OrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const session = await getSession();
+  if (!session?.user?.id) redirect("/login?callbackUrl=/account/orders");
+
   const { id } = await params;
-  const order = await prisma.order.findUnique({ where: { id }, include: { items: true } });
+  const order = await prisma.order.findFirst({
+    where: { id, userId: session.user.id },
+    include: { items: true },
+  });
   if (!order) notFound();
   const fa = new Intl.NumberFormat("fa-IR");
   const paid = order.paymentStatus.toLowerCase() === "paid";
@@ -35,14 +36,14 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
         <span aria-hidden="true"> / </span>
         <span className="text-text-primary tabular-nums">{order.orderNumber}</span>
       </nav>
-      <h1 className="text-2xl font-semibold text-text-primary">سفارش <span className="tabular-nums">{order.orderNumber}</span></h1>
+      <h1 className="font-serif text-3xl text-text-primary">سفارش <span className="tabular-nums">{order.orderNumber}</span></h1>
       <p className="mt-2 text-sm text-text-secondary">
         وضعیت: {statusMap[order.status] ?? order.status} · پرداخت: {paid ? "پرداخت شده" : "در انتظار پرداخت"}
       </p>
 
       <div className="mt-6 rounded-2xl border border-border bg-surface">
         {order.items.length === 0 ? (
-          <p className="p-6 text-center text-sm text-text-secondary">قلمی برای این سفارش ثبت نشده است.</p>
+          <p className="p-6 text-center text-sm text-text-secondary">جزئیات اقلام این سفارش هنوز ثبت نشده است.</p>
         ) : (
           <ul className="divide-y divide-border">
             {order.items.map((i) => (

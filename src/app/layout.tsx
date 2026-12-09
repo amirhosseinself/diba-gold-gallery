@@ -11,6 +11,8 @@ const vazirmatn = Vazirmatn({
   subsets: ["arabic", "latin"],
   variable: "--font-vazirmatn",
   display: "swap",
+  fallback: ["Tahoma", "Arial", "sans-serif"],
+  preload: true,
 });
 
 const inter = Inter({
@@ -21,14 +23,13 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: {
-    default: "دیبا گالری | طلای خاص و مدرن",
-    template: "%s | دیبا گالری",
+    default: "دیبا گلد گالری | طلای خاص و مدرن",
+    template: "%s | دیبا گلد گالری",
   },
   description:
-    "گالری طلای دیبا؛ مجموعه‌ای منتخب از جواهرات ۱۸ عیار با طراحی مدرن و اصالت تضمین‌شده. قزوین، مرکز خرید ایرانیان.",
+    "گالری طلای دیبا؛ مجموعه‌ای منتخب از جواهرات ظریف با طراحی مدرن و اصالت ماندگار. خرید آنلاین، مشاهده کالکشن‌ها و مشاوره تخصصی.",
   applicationName: "Diba Gold Gallery",
   icons: {
-    // Real dimensions verified from the files in /public.
     icon: [{ url: "/ico.jpg", type: "image/jpeg", sizes: "150x150" }],
     shortcut: ["/ico.jpg"],
     apple: [{ url: "/icon.jpg", type: "image/jpeg", sizes: "1080x1080" }],
@@ -47,7 +48,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="fa" dir="rtl" className={`${vazirmatn.variable} ${inter.variable}`}>
-      <body className="flex min-h-screen flex-col bg-bg-primary text-text-primary">
+      <body className="flex min-h-screen flex-col bg-bg-primary font-sans text-text-primary antialiased">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-text-primary focus:shadow-lg"

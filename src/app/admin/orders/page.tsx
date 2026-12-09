@@ -1,19 +1,52 @@
 import { prisma } from "@/lib/prisma";
+import { updateOrderStatus } from "./actions";
 
 export const instant = false;
 
+const statusLabels: Record<string, string> = {
+  pending: "در انتظار بررسی",
+  confirmed: "تایید شده",
+  processing: "در حال پردازش",
+  shipped: "ارسال شده",
+  delivered: "تحویل شده",
+  cancelled: "لغو شده",
+};
+
 export default async function AdminOrdersPage() {
-  const orders = await prisma.order.findMany({ orderBy: { createdAt: "desc" } });
+  const orders = await prisma.order.findMany({ orderBy: { createdAt: "desc" }, include: { items: true } });
+  const fa = new Intl.NumberFormat("fa-IR");
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">سفارش‌ها</h1>
-      <ul className="space-y-2">
-        {orders.map((o) => (
-          <li key={o.id} className="rounded-lg bg-bg-secondary p-3 text-sm">
-            {o.orderNumber} — {o.status} — {o.paymentStatus}
-          </li>
-        ))}
-      </ul>
+      <div>
+        <p className="text-[11px] tracking-[0.18em] text-text-secondary">مدیریت</p>
+        <h1 className="mt-2 font-serif text-3xl text-text-primary">سفارش‌ها</h1>
+      </div>
+      <div className="space-y-3">
+        {orders.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-border bg-surface p-8 text-center text-sm text-text-secondary">سفارشی ثبت نشده است.</div>
+        ) : (
+          orders.map((o) => (
+            <div key={o.id} className="rounded-xl border border-border bg-surface p-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <p className="font-semibold text-text-primary tabular-nums">{o.orderNumber}</p>
+                  <p className="mt-1 text-xs text-text-secondary">{o.guestName || "بدون نام"} · <span dir="ltr">{o.guestPhone || "-"}</span></p>
+                  <p className="mt-1 text-xs text-text-secondary tabular-nums">{new Intl.DateTimeFormat("fa-IR").format(o.createdAt)} · {fa.format(Number(o.total))} تومان · {o.items.length} قلم</p>
+                </div>
+                <form action={updateOrderStatus} className="flex items-center gap-2">
+                  <input type="hidden" name="id" value={o.id} />
+                  <select name="status" defaultValue={o.status} className="h-10 rounded-lg border border-border-medium bg-white px-3 text-sm">
+                    {Object.entries(statusLabels).map(([value, label]) => (
+                      <option key={value} value={value}>{label}</option>
+                    ))}
+                  </select>
+                  <button type="submit" className="h-10 rounded-lg bg-deep-teal px-4 text-sm text-on-dark transition-colors hover:bg-deep-rose-gold">ذخیره</button>
+                </form>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
     </div>
   );
 }

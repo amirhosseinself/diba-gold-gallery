@@ -9,8 +9,18 @@ datasource db {
 model User {
   id        String    @id @default(cuid())
   phone     String    @unique
+  email     String?   // optional email for verification
+  password  String?   // hashed password for login with password
   name      String?
   role      String    @default("customer")
+  
+  // OTP fields
+  otp           String?   // OTP code
+  otpExpires    DateTime? // when OTP expires
+  lastOtpSentAt DateTime? // for rate limiting OTP sending
+  
+  lastLoginAt   DateTime? // optional, to track last login time
+  
   addresses Address[]
   orders    Order[]
   createdAt DateTime  @default(now())
@@ -29,8 +39,8 @@ model Address {
   street     String
   postalCode String?
   isDefault  Boolean  @default(false)
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }
 
 model Category {
@@ -55,23 +65,23 @@ model Collection {
   image       String?
   isActive    Boolean             @default(true)
   products    CollectionProduct[]
-  createdAt   DateTime            @default(now())
-  updatedAt   DateTime            @updatedAt
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
 }
 
 model CollectionProduct {
   collectionId String
   productId    String
-  collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
-  product      Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
-  sortOrder    Int        @default(0)
+  collection   Collection   @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  product      Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sortOrder    Int          @default(0)
   @@id([collectionId, productId])
 }
 
 model Product {
   id          String           @id @default(cuid())
   categoryId  String
-  category    Category         @relation(fields: [categoryId], references: [id])
+  category    Category       @relation(fields: [categoryId], references: [id])
   name        String
   slug        String           @unique
   description String?
@@ -142,27 +152,27 @@ model OrderItem {
   productSlug String?
   quantity    Int
   unitPrice   Decimal  @db.Decimal(18, 2)
-  weightGram  Decimal? @db.Decimal(10, 3)
+  weightGram  Decimal?  @db.Decimal(10, 3)
   finalAmount Decimal  @db.Decimal(18, 2)
-  createdAt   DateTime @default(now())
+  createdAt   DateTime  @default(now())
 }
 
 model Payment {
-  id             String   @id @default(cuid())
+  id             String      @id @default(cuid())
   orderId        String
-  order          Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  order          Order      @relation(fields: [orderId], references: [id], onDelete: Cascade)
   provider       String
-  status         String   @default("pending")
-  amount         Decimal  @db.Decimal(18, 2)
-  idempotencyKey String   @unique
+  status         String      @default("pending")
+  amount         Decimal     @db.Decimal(18, 2)
+  idempotencyKey String      @unique
   gatewayRef     String?
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
 }
 
 model BlogCategory {
   id    String     @id @default(cuid())
-  name  String
+  name  String     @unique
   slug  String     @unique
   posts BlogPost[]
 }

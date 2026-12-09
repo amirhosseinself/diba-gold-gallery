@@ -5,7 +5,37 @@ import { PrismaPg } from "@prisma/adapter-pg";
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL ?? "" });
 const prisma = new PrismaClient({ adapter });
 
-const categories = ["انگشتر", "گردنبند", "گوشواره", "دستبند"];
+type SeedCategory = { name: string; slug: string; parent?: string };
+
+const categories: SeedCategory[] = [
+  { name: "سرویس", slug: "set" },
+  { name: "نیم‌ست", slug: "half-set", parent: "set" },
+  { name: "ست کامل", slug: "full-set", parent: "set" },
+  { name: "گردنبند", slug: "necklace" },
+  { name: "آویز", slug: "pendant" },
+  { name: "گوشواره", slug: "earring", parent: "pendant" },
+  { name: "چارم", slug: "charm", parent: "pendant" },
+  { name: "دستبند", slug: "bracelet" },
+  { name: "بنگل", slug: "bangle", parent: "bracelet" },
+  { name: "دستبند بندی", slug: "chain-bracelet", parent: "bracelet" },
+  { name: "انگشتر", slug: "ring" },
+  { name: "پیرسینگ", slug: "piercing" },
+  { name: "مردونه", slug: "mens" },
+  { name: "سکه", slug: "coin" },
+  { name: "تمام", slug: "coin-full", parent: "coin" },
+  { name: "نیم", slug: "coin-half", parent: "coin" },
+  { name: "ربع", slug: "coin-quarter", parent: "coin" },
+  { name: "گرمی", slug: "coin-gram", parent: "coin" },
+];
+
+const legacyCategorySlugs = ["انگشتر", "گردنبند", "گوشواره", "دستبند"];
+const legacyCollectionSlugs = ["modern-gold", "bridal", "heritage"];
+const legacyToSlug: Record<string, string> = {
+  انگشتر: "ring",
+  گردنبند: "necklace",
+  گوشواره: "earring",
+  دستبند: "bracelet",
+};
 
 type SeedProduct = {
   name: string;
@@ -200,35 +230,6 @@ const products: SeedProduct[] = [
   },
 ];
 
-const collections = [
-  {
-    name: "طلاهای مدرن",
-    slug: "modern-gold",
-    description: "فرم‌های ساده و خطوط امروزی برای استفاده روزمره.",
-    image: "/images/editorial/collection-modern.jpg",
-    productSlugs: ["ring-yurman", "ring-minimal", "necklace-minimal", "bracelet-modern"],
-  },
-  {
-    name: "کلکسیون عروس",
-    slug: "bridal",
-    description: "قطعه‌های شاخص برای روزهای خاص و ماندگار.",
-    image: "/images/editorial/collection-bridal.jpg",
-    productSlugs: ["ring-classic", "necklace-moon", "earring-pearl"],
-  },
-  {
-    name: "کلکسیون میراث",
-    slug: "heritage",
-    description: "طراحی‌های الهام‌گرفته از ظرافت جواهرات کلاسیک.",
-    image: "/images/editorial/collection-heritage.jpg",
-    productSlugs: [
-      "necklace-delicate",
-      "earring-stud",
-      "bracelet-gemstone",
-      "necklace-venetian",
-    ],
-  },
-];
-
 const posts = [
   {
     title: "به دیبا خوش آمدید",
@@ -257,16 +258,17 @@ const posts = [
 ];
 
 async function main() {
-  for (const name of categories) {
+  for (const [index, c] of categories.entries()) {
+    const parent = c.parent ? await prisma.category.findUnique({ where: { slug: c.parent } }) : null;
     await prisma.category.upsert({
-      where: { slug: name },
-      update: {},
-      create: { name, slug: name, sortOrder: categories.indexOf(name) },
+      where: { slug: c.slug },
+      update: { name: c.name, parentId: parent?.id ?? null, sortOrder: index, isActive: true },
+      create: { name: c.name, slug: c.slug, parentId: parent?.id ?? null, sortOrder: index },
     });
   }
 
   for (const p of products) {
-    const category = await prisma.category.findUnique({ where: { slug: p.category } });
+    const category = await prisma.category.findUnique({ where: { slug: legacyToSlug[p.category] ?? p.category } });
     if (!category) continue;
 
     const product = await prisma.product.upsert({
@@ -311,42 +313,15 @@ async function main() {
     }
   }
 
-  for (const c of collections) {
-    const collection = await prisma.collection.upsert({
-      where: { slug: c.slug },
-      update: {
-        name: c.name,
-        description: c.description,
-        image: c.image,
-        isActive: true,
-      },
-      create: {
-        name: c.name,
-        slug: c.slug,
-        description: c.description,
-        image: c.image,
-        isActive: true,
-      },
-    });
-
-    for (const [index, slug] of c.productSlugs.entries()) {
-      const product = await prisma.product.findUnique({ where: { slug } });
-      if (!product) continue;
-      await prisma.collectionProduct.upsert({
-        where: {
-          collectionId_productId: { collectionId: collection.id, productId: product.id },
-        },
-        update: { sortOrder: index },
-        create: { collectionId: collection.id, productId: product.id, sortOrder: index },
-      });
+  for (const legacySlug of legacyCategorySlugs) {
+    const legacy = await prisma.category.findUnique({ where: { slug: legacySlug }, include: { products: { select: { id: true } } } });
+    if (legacy && legacy.products.length === 0 && legacy.slug !== legacyToSlug[legacySlug]) {
+      await prisma.category.delete({ where: { id: legacy.id } });
     }
   }
 
-  const blogCat = await prisma.blogCategory.upsert({
-    where: { slug: "news" },
-    update: {},
-    create: { name: "اخبار", slug: "news" },
-  });
+  await prisma.collection.deleteMany({ where: { slug: { in: legacyCollectionSlugs } } });
+  await prisma.blogCategory.deleteMany({ where: { slug: "news" } });
 
   for (const post of posts) {
     await prisma.blogPost.upsert({
@@ -359,7 +334,6 @@ async function main() {
         status: "published",
       },
       create: {
-        categoryId: blogCat.id,
         title: post.title,
         slug: post.slug,
         excerpt: post.excerpt,

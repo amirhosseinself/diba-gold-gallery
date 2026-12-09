@@ -235,6 +235,16 @@ export function BangleIcon(props: IconProps) {
   );
 }
 
+export function CoinIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <circle cx="12" cy="12" r="8" />
+      <circle cx="12" cy="12" r="4.5" />
+      <path d="M12 8.5v7M9.5 10.5h5M9.5 13.5h5" strokeWidth="1.5" />
+    </IconBase>
+  );
+}
+
 export function CharmIcon(props: IconProps) {
   return (
     <IconBase {...props}>
