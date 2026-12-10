@@ -17,6 +17,7 @@ const serviceLinks = [
   { href: "/shipping", label: "ارسال و تحویل" },
   { href: "/returns", label: "بازگشت کالا" },
   { href: "/size-guide", label: "راهنمای سایز" },
+  { href: "/terms", label: "قوانین و مقررات" },
   { href: "/privacy", label: "حریم خصوصی" },
   { href: "/cooperation", label: "همکاری با ما" },
 ];
