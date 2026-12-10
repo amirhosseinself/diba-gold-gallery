@@ -1,4 +1,4 @@
-import type { MetadataRoute } from "next";
+﻿import type { MetadataRoute } from "next";
 import { getCatalogProducts } from "@/server/products/repository";
 import { getCategories } from "@/server/categories/repository";
 import { getCollections } from "@/server/collections/repository";
@@ -19,6 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/products",
     "/categories",
     "/collections",
+    "/gold-trade",
     "/about",
     "/contact",
     "/faq",
@@ -30,6 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/privacy",
     "/size-guide",
     "/cooperation",
+    "/track-order",
   ].map((path) => ({
     url: `${baseUrl}${path}`,
     lastModified: new Date(),

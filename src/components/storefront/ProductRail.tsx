@@ -170,7 +170,7 @@ export function ProductRail({
       <div
         ref={scrollerRef}
         style={{ scrollbarWidth: "none" }}
-        className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-[11vw] sm:mx-0 sm:gap-4 sm:px-0"
+        className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-[11vw] sm:mx-0 sm:px-0"
       >
         {products.map((product) => (
           <div

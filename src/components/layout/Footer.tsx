@@ -1,4 +1,4 @@
-import Image from "next/image";
+﻿import Image from "next/image";
 import Link from "next/link";
 import { InstagramIcon, MapPinIcon, PhoneIcon } from "@/components/ui/icons";
 import { getMainCategories } from "@/lib/categories";
@@ -6,6 +6,7 @@ import { getMainCategories } from "@/lib/categories";
 const quickLinks = [
   { href: "/products", label: "محصولات" },
   { href: "/collections", label: "کالکشن‌ها" },
+  { href: "/gold-trade", label: "خرید و فروش طلا" },
   { href: "/blog", label: "بلاگ" },
   { href: "/about", label: "درباره ما" },
   { href: "/stores", label: "فروشگاه‌ها" },
@@ -14,6 +15,7 @@ const quickLinks = [
 ];
 
 const serviceLinks = [
+  { href: "/track-order", label: "پیگیری سفارش" },
   { href: "/shipping", label: "ارسال و تحویل" },
   { href: "/returns", label: "بازگشت کالا" },
   { href: "/size-guide", label: "راهنمای سایز" },
@@ -54,7 +56,7 @@ export function Footer() {
               </span>
             </Link>
             <p className="mt-4 max-w-xs text-sm leading-6 text-text-secondary">
-              گالری طلای دیبا؛ مجموعه‌ای منتخب از جواهرات ظریف با طراحی مدرن و اصالت ماندگار.
+              طراحی اصیل، جزئیات ظریف و تجربه‌ای مطمئن از خرید طلا و جواهر در گالری دیبا.
             </p>
           </div>
 
@@ -85,12 +87,12 @@ export function Footer() {
           </nav>
 
           <div>
-            <h2 className="mb-3 text-sm font-semibold text-text-primary">تماس با گالری</h2>
+            <h2 className="mb-3 text-sm font-semibold text-text-primary">تماس و فروشگاه</h2>
             <ul className="space-y-3 text-sm text-text-secondary">
               <li className="flex gap-2.5">
                 <MapPinIcon className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
                 <span className="leading-6">
-                  قزوین، مرکز خرید ایرانیان، طبقه سوم، پلاک ۲۰
+                  قزوین، چهار راه شهرداری، جنب بانک ملت، پلاک ۵۸
                 </span>
               </li>
               <li className="flex gap-2.5">
@@ -130,7 +132,7 @@ export function Footer() {
         </div>
 
         <div className="mt-10 space-y-4 border-t border-border pt-6 text-xs text-text-secondary">
-          <nav aria-label="خدمات مشتریان" className="flex flex-wrap gap-x-5 gap-y-2">
+          <nav aria-label="لینک‌های سرویس" className="flex flex-wrap gap-x-5 gap-y-2">
             {serviceLinks.map((link) => (
               <Link
                 key={link.href}
@@ -142,8 +144,8 @@ export function Footer() {
             ))}
           </nav>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <p>© ۲۰۲۶ گالری طلای دیبا. تمامی حقوق محفوظ است.</p>
-            <p>طراحی شده برای تجربه‌ای آرام و لوکس از خرید طلا.</p>
+            <p>© تمامی حقوق برای گالری دیبا محفوظ است.</p>
+            <p>طراحی شده با تمرکز بر کیفیت، اعتماد و جزئیات.</p>
           </div>
         </div>
       </div>

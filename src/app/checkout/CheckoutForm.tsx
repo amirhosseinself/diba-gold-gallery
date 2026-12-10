@@ -3,8 +3,17 @@
 import { useState } from "react";
 import { useCart } from "@/components/providers/CartProvider";
 import { placeOrder } from "./actions";
+import Link from "next/link";
 
-export function CheckoutForm({ initialName, initialPhone }: { initialName?: string; initialPhone?: string }) {
+export function CheckoutForm({
+  initialName,
+  initialPhone,
+  isLoggedIn,
+}: {
+  initialName?: string;
+  initialPhone?: string;
+  isLoggedIn?: boolean;
+}) {
   const { items } = useCart();
   const [pending, setPending] = useState(false);
 
@@ -27,7 +36,7 @@ export function CheckoutForm({ initialName, initialPhone }: { initialName?: stri
 
       {cartItems.length === 0 ? (
         <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-          سبد خرید شما خالی است. ابتدا محصولی اضافه کنید.
+          سبد خرید شما خالی است. ابتدا محصولی را انتخاب کنید.
         </div>
       ) : null}
 
@@ -39,7 +48,7 @@ export function CheckoutForm({ initialName, initialPhone }: { initialName?: stri
             defaultValue={initialName ?? ""}
             required
             className="h-12 w-full rounded-xl border border-border bg-white px-3 text-sm text-text-primary outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/10"
-            placeholder="نام گیرنده سفارش"
+            placeholder="نام خود را وارد کنید"
           />
         </div>
 
@@ -54,6 +63,9 @@ export function CheckoutForm({ initialName, initialPhone }: { initialName?: stri
             className="h-12 w-full rounded-xl border border-border bg-white px-3 text-sm text-text-primary outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/10"
             placeholder="09xxxxxxxxx"
           />
+          {!isLoggedIn ? (
+            <p className="mt-2 text-[11px] leading-5 text-text-secondary">این شماره برای پیگیری سفارش استفاده می‌شود.</p>
+          ) : null}
         </div>
 
         <div>
@@ -61,7 +73,7 @@ export function CheckoutForm({ initialName, initialPhone }: { initialName?: stri
           <input
             name="shippingCity"
             className="h-12 w-full rounded-xl border border-border bg-white px-3 text-sm text-text-primary outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/10"
-            placeholder="مثلاً تهران"
+            placeholder="نام شهر"
           />
         </div>
       </div>
@@ -77,7 +89,10 @@ export function CheckoutForm({ initialName, initialPhone }: { initialName?: stri
       </div>
 
       <p className="text-xs leading-6 text-text-secondary">
-        پرداخت آنلاین در این مرحله فعال نیست؛ سفارش شما ثبت و توسط تیم دیبا پیگیری می‌شود.
+        پس از ثبت سفارش، شماره سفارش نمایش داده می‌شود و می‌توانید وضعیت آن را پیگیری کنید.
+        {isLoggedIn ? " سفارش در بخش سفارش‌های حساب کاربری شما نیز ثبت می‌شود." : (
+          <> برای پیگیری مهمان از صفحه <Link href="/track-order" className="text-deep-rose-gold hover:text-text-primary">پیگیری سفارش</Link> استفاده کنید.</>
+        )}
       </p>
 
       <button

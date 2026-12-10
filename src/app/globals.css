@@ -27,6 +27,23 @@
   --font-sans:
     var(--font-vazirmatn), var(--font-inter), ui-sans-serif, system-ui, -apple-system,
     BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
+
+  /*
+   * Type scale  mobile-first, fluid where it pays off.
+   * Vazirmatn needs a little more line-height than Latin faces, so body
+   * copy sits at 1.85 and headings never go below 1.18.
+   */
+  --type-display: clamp(2rem, 1.6rem + 1.8vw, 3rem);
+  --type-h1: clamp(1.5rem, 1.3rem + 1vw, 2.25rem);
+  --type-h2: clamp(1.25rem, 1.12rem + 0.5vw, 1.5rem);
+  --type-h3: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --type-body: 1rem;
+  --type-body-sm: 0.9375rem;
+  --type-meta: 0.8125rem;
+  --type-caption: 0.75rem;
+  --type-eyebrow: 0.6875rem;
+  --type-price: 1.0625rem;
+  --type-price-lg: clamp(1.625rem, 1.4rem + 1vw, 2rem);
 }
 
 @theme inline {
@@ -62,6 +79,8 @@
     background: var(--color-bg-primary);
     color: var(--color-text-primary);
     font-family: var(--font-sans);
+    font-size: var(--type-body);
+    line-height: 1.8;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
@@ -70,6 +89,7 @@
   h2,
   h3,
   h4 {
+    line-height: 1.35;
     text-wrap: balance;
   }
 
@@ -107,6 +127,102 @@
 :focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
+}
+
+/*
+ * Composite type utilities.
+ * Prefer these over ad-hoc `text-[..]` + leading pairs so pages share one
+ * rhythm. They intentionally include weight/line-height; do not combine them
+ * with conflicting font-size/line-height utilities on the same element.
+ */
+@utility type-display {
+  font-size: var(--type-display);
+  line-height: 1.18;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+@utility type-h1 {
+  font-size: var(--type-h1);
+  line-height: 1.32;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+@utility type-h2 {
+  font-size: var(--type-h2);
+  line-height: 1.4;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+@utility type-h3 {
+  font-size: var(--type-h3);
+  line-height: 1.55;
+  font-weight: 600;
+}
+
+@utility type-body {
+  font-size: var(--type-body);
+  line-height: 1.8;
+}
+
+@utility type-body-sm {
+  font-size: var(--type-body-sm);
+  line-height: 1.8;
+}
+
+@utility type-meta {
+  font-size: var(--type-meta);
+  line-height: 1.7;
+}
+
+@utility type-caption {
+  font-size: var(--type-caption);
+  line-height: 1.6;
+  letter-spacing: 0.01em;
+}
+
+@utility type-eyebrow {
+  font-size: var(--type-eyebrow);
+  line-height: 1.5;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+@utility type-price {
+  font-size: var(--type-price);
+  line-height: 1.4;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+@utility type-price-lg {
+  font-size: var(--type-price-lg);
+  line-height: 1.2;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Bottom safe area for fixed mobile action bars. */
+@utility pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+}
+
+@keyframes sticky-cta-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sticky-cta-enter {
+  animation: sticky-cta-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .no-scrollbar {

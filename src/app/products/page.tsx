@@ -85,7 +85,7 @@ export default async function ProductsPage({
   };
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:space-y-8 sm:px-6 lg:px-8">
       <nav aria-label="مسیر صفحه" className="text-xs text-text-secondary">
         <Link href="/" className="transition-colors duration-200 hover:text-deep-rose-gold">
           خانه
@@ -444,7 +444,7 @@ export default async function ProductsPage({
               ) : null}
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4 lg:gap-5">
+            <div className="grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-3 lg:gap-6 xl:grid-cols-4">
               {result.items.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}

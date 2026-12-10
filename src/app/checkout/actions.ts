@@ -96,5 +96,10 @@ export async function placeOrder(formData: FormData) {
     },
   });
 
-  redirect(dbUser ? "/account/orders?placed=1" : "/?order=placed");
+  if (dbUser) {
+    redirect("/account/orders?placed=1");
+  }
+
+  const params = new URLSearchParams({ placed: "1", orderNumber });
+  redirect(`/track-order?${params.toString()}`);
 }

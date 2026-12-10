@@ -11,7 +11,23 @@ import type { Product } from "@/features/products/types";
 
 const faNumber = new Intl.NumberFormat("fa-IR");
 
-export function ProductCard({ product }: { product: Product }) {
+function formatPrice(value: number) {
+  return faNumber.format(value);
+}
+
+type ProductCardProps = {
+  product: Product;
+  /** Toggle the add-to-cart CTA (default: shown). */
+  showAddToCart?: boolean;
+  /** Toggle the purity/weight meta line (default: shown). */
+  showMeta?: boolean;
+};
+
+export function ProductCard({
+  product,
+  showAddToCart = true,
+  showMeta = true,
+}: ProductCardProps) {
   const { addItem, getQuantity } = useCart();
   const { isWishlisted, toggle } = useWishlist();
   const { show } = useToast();
@@ -23,8 +39,10 @@ export function ProductCard({ product }: { product: Product }) {
   const addLabel = !product.isAvailable
     ? "ناموجود"
     : inCartQty > 0
-      ? `افزودن بیشتر${inCartQty > 1 ? ` (${faNumber.format(inCartQty)})` : ""}`
+      ? "افزودن بیشتر"
       : "افزودن به سبد";
+  const addAriaLabel =
+    inCartQty > 0 ? `${addLabel} (${faNumber.format(inCartQty)} در سبد)` : addLabel;
 
   function handleAdd() {
     addItem(product);
@@ -35,22 +53,21 @@ export function ProductCard({ product }: { product: Product }) {
     <motion.article
       whileHover={reduceMotion ? undefined : { y: -4 }}
       transition={{ duration: 0.2, ease: "easeOut" }}
-      className="group flex h-full flex-col overflow-hidden rounded-xl border border-border/80 bg-surface shadow-none transition-shadow duration-300 hover:shadow-[0_20px_45px_-28px_rgba(64,84,84,0.55)] sm:rounded-2xl sm:shadow-sm"
+      className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-border/80 bg-surface shadow-none transition-shadow duration-300 hover:shadow-[0_20px_45px_-28px_rgba(64,84,84,0.55)] sm:rounded-2xl sm:shadow-sm"
     >
+      {/* ---------- Media ---------- */}
       <div className="relative aspect-[4/5] overflow-hidden bg-bg-primary">
-        <Link href={href} className="block h-full w-full" tabIndex={-1} aria-hidden="true">
-          <SafeImage
-            src={product.imageUrl}
-            alt=""
-            width={600}
-            height={750}
-            sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 78vw"
-            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-            loading="lazy"
-          />
-        </Link>
+        <SafeImage
+          src={product.imageUrl}
+          alt=""
+          width={600}
+          height={750}
+          sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 78vw"
+          className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+          loading="lazy"
+        />
 
-        <div className="absolute start-2 top-2 flex flex-col items-start gap-1.5 sm:start-3 sm:top-3 sm:gap-2">
+        <div className="pointer-events-none absolute start-2 top-2 z-10 flex flex-col items-start gap-1.5 sm:start-3 sm:top-3 sm:gap-2">
           <span className="rounded-full bg-surface/90 px-2 py-0.5 text-[10px] font-medium text-text-primary shadow-sm backdrop-blur sm:px-2.5 sm:py-1 sm:text-[11px]">
             {product.purity}
           </span>
@@ -78,7 +95,7 @@ export function ProductCard({ product }: { product: Product }) {
           }}
           aria-pressed={wishlisted}
           aria-label={wishlisted ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"}
-          className={`absolute end-2 top-2 inline-flex h-8 w-8 items-center justify-center rounded-full border shadow-sm backdrop-blur transition-colors duration-200 sm:end-3 sm:top-3 sm:h-9 sm:w-9 ${
+          className={`absolute end-2 top-2 z-20 inline-flex h-8 w-8 items-center justify-center rounded-full border shadow-sm backdrop-blur transition-colors duration-200 sm:end-3 sm:top-3 sm:h-9 sm:w-9 ${
             wishlisted
               ? "border-deep-rose-gold bg-deep-rose-gold text-on-dark"
               : "border-border bg-surface/90 text-text-primary hover:border-accent hover:text-deep-rose-gold"
@@ -94,59 +111,57 @@ export function ProductCard({ product }: { product: Product }) {
         ) : null}
       </div>
 
-      <div className="flex flex-1 flex-col gap-1.5 p-2.5 sm:gap-2.5 sm:p-5">
-        <Link href={href} className="focus-visible:outline-none">
-          <h3 className="line-clamp-2 text-xs font-semibold leading-[18px] text-text-primary transition-colors duration-200 group-hover:text-deep-rose-gold sm:min-h-10 sm:text-sm sm:leading-5">
-            {product.name}
-          </h3>
-        </Link>
+      {/* ---------- Body ---------- */}
+      <div className="flex flex-1 flex-col gap-2 p-3 sm:gap-2.5 sm:p-4">
+        <h3 className="line-clamp-2 min-h-9 text-xs font-semibold leading-[18px] text-text-primary transition-colors duration-200 group-hover:text-deep-rose-gold sm:min-h-10 sm:text-sm sm:leading-5">
+          {product.name}
+        </h3>
 
-        <p className="hidden text-[11px] text-text-secondary tabular-nums sm:block">
-          {product.purity}
-          <span aria-hidden="true"> · </span>
-          {faNumber.format(product.netWeight)} گرم خالص
-        </p>
+        {showMeta ? (
+          <p className="line-clamp-1 text-[11px] leading-5 text-text-secondary tabular-nums sm:text-xs">
+            {product.purity}
+            <span aria-hidden="true"> · </span>
+            {faNumber.format(product.netWeight)} گرم خالص
+          </p>
+        ) : null}
 
-        <div className="mt-auto flex items-end justify-between gap-2 pt-0.5">
+        <div className="mt-auto flex flex-col gap-2 pt-1">
           <p className="flex items-baseline gap-1 text-price">
             <span className="text-sm font-bold tabular-nums sm:text-base">
-              {faNumber.format(product.manualPrice)}
+              {formatPrice(product.manualPrice)}
             </span>
             <span className="text-[10px] font-medium text-text-secondary sm:text-[11px]">
               تومان
             </span>
           </p>
 
-          <button
-            type="button"
-            disabled={!product.isAvailable}
-            onClick={handleAdd}
-            aria-label={addLabel}
-            title={addLabel}
-            className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors duration-200 disabled:cursor-not-allowed disabled:bg-border disabled:text-text-secondary sm:hidden ${
-              inCartQty > 0
-                ? "bg-deep-teal/10 text-deep-teal hover:bg-deep-teal hover:text-on-dark"
-                : "bg-deep-teal text-on-dark hover:bg-deep-rose-gold"
-            }`}
-          >
-            <CartIcon className="h-4 w-4" />
-          </button>
+          {showAddToCart ? (
+            <button
+              type="button"
+              disabled={!product.isAvailable}
+              onClick={handleAdd}
+              aria-label={addAriaLabel}
+              title={addAriaLabel}
+              className={`relative z-20 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-colors duration-200 disabled:cursor-not-allowed disabled:bg-border disabled:text-text-secondary sm:h-10 sm:rounded-xl ${
+                inCartQty > 0
+                  ? "border border-deep-teal/25 bg-deep-teal/8 text-deep-teal hover:bg-deep-teal hover:text-on-dark"
+                  : "bg-deep-teal text-on-dark hover:bg-deep-rose-gold"
+              }`}
+            >
+              <CartIcon className="h-4 w-4 shrink-0" />
+              <span className="truncate">{addLabel}</span>
+            </button>
+          ) : null}
         </div>
-
-        <button
-          type="button"
-          disabled={!product.isAvailable}
-          onClick={handleAdd}
-          className={`mt-1 hidden h-10 w-full items-center justify-center gap-2 rounded-xl px-3 text-xs font-medium transition-colors duration-200 disabled:cursor-not-allowed disabled:bg-border disabled:text-text-secondary sm:inline-flex ${
-            inCartQty > 0
-              ? "border border-deep-teal/25 bg-deep-teal/8 text-deep-teal hover:bg-deep-teal hover:text-on-dark"
-              : "bg-deep-teal text-on-dark hover:bg-deep-rose-gold"
-          }`}
-        >
-          <CartIcon className="h-4 w-4" />
-          {addLabel}
-        </button>
       </div>
+
+      {/* Full-card link: stretched overlay keeps the whole card clickable while
+          the wishlist and cart buttons stay interactive above it. */}
+      <Link
+        href={href}
+        aria-label={product.name}
+        className="absolute inset-0 z-10 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent sm:rounded-2xl"
+      />
     </motion.article>
   );
 }

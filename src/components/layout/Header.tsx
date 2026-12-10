@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -21,6 +21,8 @@ import { getMainCategories, getSubCategories } from "@/lib/categories";
 
 const navLinks = [
   { href: "/collections", label: "کالکشن‌ها" },
+  { href: "/gold-trade", label: "خرید و فروش طلا" },
+  { href: "/track-order", label: "پیگیری سفارش" },
   { href: "/blog", label: "بلاگ" },
   { href: "/about", label: "درباره ما" },
   { href: "/contact", label: "تماس" },
@@ -133,7 +135,7 @@ function CategoriesMenu() {
             : "text-text-primary"
         }`}
       >
-        دسته‌بندی‌ها
+        دسته‌بندی محصولات
         <ChevronDownIcon
           className={`h-4 w-4 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
         />
@@ -159,7 +161,7 @@ function CategoriesMenu() {
           >
             <div className="w-[26rem] rounded-2xl border border-border bg-surface p-2 shadow-xl shadow-text-primary/10">
               <p className="px-3 pb-2 pt-1 text-[11px] font-medium uppercase tracking-[0.18em] text-text-secondary">
-                خرید بر اساس دسته‌بندی
+                مرور بر اساس دسته‌بندی
               </p>
               <ul className="space-y-0.5">
                 {mainCategories.map((category) => {
@@ -281,7 +283,7 @@ function MobileMenu({
           />
           <motion.nav
             id="mobile-menu"
-            aria-label="ناوبری موبایل"
+            aria-label="منوی موبایل"
             className="absolute inset-x-0 top-full z-40 max-h-[calc(100vh-4rem)] overflow-y-auto border-b border-border bg-surface px-4 pb-6 pt-4 shadow-xl md:hidden"
             initial={reduceMotion ? false : { opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -289,7 +291,7 @@ function MobileMenu({
             transition={{ duration: 0.22, ease: "easeOut" }}
           >
             <p className="px-1 pb-2 text-[11px] font-medium uppercase tracking-[0.18em] text-text-secondary">
-              دسته‌بندی‌ها
+              دسته‌بندی محصولات
             </p>
             <ul className="space-y-1">
               {mainCategories.map((category) => {
@@ -454,7 +456,7 @@ export function Header() {
           </span>
         </Link>
 
-        <nav aria-label="ناوبری اصلی" className="mx-auto hidden items-center gap-1 text-sm md:flex">
+        <nav aria-label="منوی اصلی" className="mx-auto hidden items-center gap-1 text-sm md:flex">
           <CategoriesMenu />
           {navLinks.map((link) => {
             const active = isActivePath(pathname, link.href);
