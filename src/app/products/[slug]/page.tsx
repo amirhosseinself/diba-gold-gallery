@@ -50,7 +50,9 @@ export default async function ProductDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const product = await getProductBySlug(slug);
+  const { applyLivePricingOne } = await import("@/lib/product-pricing");
+  const rawProduct = await getProductBySlug(slug);
+  const { product } = await applyLivePricingOne(rawProduct);
   if (!product) notFound();
 
   const category = product.category;

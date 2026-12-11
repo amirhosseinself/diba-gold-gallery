@@ -86,6 +86,11 @@ export async function getGoldMarketSnapshot(): Promise<GoldMarketSnapshot> {
   }
 }
 
+export async function getGold18kPricePerGram(): Promise<number | null> {
+  const snapshot = await getGoldMarketSnapshot();
+  return snapshot.gold18k?.price ?? null;
+}
+
 export function formatToman(price: number): string {
   return new Intl.NumberFormat("fa-IR").format(Math.round(price));
 }

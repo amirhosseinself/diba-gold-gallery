@@ -47,15 +47,24 @@ export async function placeOrder(formData: FormData) {
   const ids = [...new Set(requested.map((i) => i.productId))];
   const products = await prisma.product.findMany({
     where: { id: { in: ids }, isPublished: true, isAvailable: true },
-    select: { id: true, name: true, slug: true, manualPrice: true, netWeight: true },
+    select: { id: true, name: true, slug: true, manualPrice: true, netWeight: true, makingPercent: true },
   });
   const byId = new Map(products.map((p) => [p.id, p]));
+
+  const { getGold18kPricePerGram } = await import("@/lib/market-prices");
+  const { calcProductPrice, roundToman } = await import("@/lib/pricing");
+  const goldPerGram = await getGold18kPricePerGram();
 
   const items = requested
     .map((i) => {
       const p = byId.get(i.productId);
       if (!p) return null;
-      const unitPrice = Math.round(Number(p.manualPrice));
+      const makingPercent = Number(p.makingPercent ?? 0);
+      let unitPrice = Math.round(Number(p.manualPrice));
+      if (goldPerGram && p.netWeight != null && makingPercent > 0) {
+        const b = calcProductPrice({ goldPerGram, weightGram: Number(p.netWeight), makingPercent });
+        unitPrice = roundToman(b.total);
+      }
       return {
         productId: p.id,
         productName: p.name,

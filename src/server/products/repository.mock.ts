@@ -1,6 +1,7 @@
 import type { Product } from "@/features/products/types";
 import { isDatabaseConnectionError } from "@/lib/db-error";
 import { decodeSlug, matchesSlug } from "@/lib/slug";
+import { applyLivePricing, applyLivePricingOne } from "@/lib/product-pricing";
 
 function isMockMode(): boolean {
   return process.env.USE_MOCK_DATA === "true";
@@ -29,7 +30,7 @@ export async function getCatalogProducts(): Promise<Product[]> {
       orderBy: { createdAt: "desc" },
     });
 
-    return products.map((p) => ({
+    const mapped: Product[] = products.map((p) => ({
       id: p.id,
       name: p.name,
       slug: p.slug,
@@ -39,6 +40,7 @@ export async function getCatalogProducts(): Promise<Product[]> {
       grossWeight: Number(p.grossWeight),
       stoneWeight: p.stoneWeight ? Number(p.stoneWeight) : undefined,
       netWeight: Number(p.netWeight),
+      makingChargePercent: p.makingPercent == null ? undefined : Number(p.makingPercent),
       manualPrice: Number(p.manualPrice),
       currency: "TOMAN",
       imageUrl: p.images[0]?.url ?? "/placeholder-jewelry.svg",
@@ -47,6 +49,7 @@ export async function getCatalogProducts(): Promise<Product[]> {
       isAvailable: p.isAvailable,
       createdAt: p.createdAt.toISOString(),
     }));
+    return (await applyLivePricing(mapped)).products;
   } catch (error) {
     if (isDatabaseConnectionError(error)) {
       console.error("Database connection failed, falling back to mock products:", error);
@@ -84,7 +87,7 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
 
     if (!p) return null;
 
-    return {
+    const mapped: Product = {
       id: p.id,
       name: p.name,
       slug: p.slug,
@@ -94,6 +97,7 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
       grossWeight: Number(p.grossWeight),
       stoneWeight: p.stoneWeight ? Number(p.stoneWeight) : undefined,
       netWeight: Number(p.netWeight),
+      makingChargePercent: p.makingPercent == null ? undefined : Number(p.makingPercent),
       manualPrice: Number(p.manualPrice),
       currency: "TOMAN",
       imageUrl: p.images[0]?.url ?? "/placeholder-jewelry.svg",
@@ -102,6 +106,7 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
       isAvailable: p.isAvailable,
       createdAt: p.createdAt.toISOString(),
     };
+    return (await applyLivePricingOne(mapped)).product;
   } catch (error) {
     if (isDatabaseConnectionError(error)) {
       console.error("Database connection failed, falling back to mock:", error);

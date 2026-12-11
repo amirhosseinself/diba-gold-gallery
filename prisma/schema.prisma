@@ -90,6 +90,7 @@ model Product {
   stoneWeight Decimal?         @db.Decimal(10, 3)
   netWeight   Decimal          @db.Decimal(10, 3)
   manualPrice Decimal          @db.Decimal(18, 2)
+  makingPercent Decimal        @default(0) @db.Decimal(6, 2)
   currency    String           @default("TOMAN")
   isPublished Boolean          @default(false)
   isAvailable Boolean          @default(true)
