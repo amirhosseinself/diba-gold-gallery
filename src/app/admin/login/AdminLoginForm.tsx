@@ -34,7 +34,7 @@ export function AdminLoginForm() {
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error || "ورود ناموفق بود.");
       setStep("otp");
-      setMessage("کد تایید ارسال شد.");
+      setMessage("کد تایید ارسال شد. (در محیط توسعه، کد در لاگ سرور نمایش داده می‌شود)");
     } catch (err) {
       setError(err instanceof Error ? err.message : "خطا در ورود.");
     } finally {
@@ -53,7 +53,7 @@ export function AdminLoginForm() {
         redirect: false,
         callbackUrl,
       });
-      if (result?.error) throw new Error("کد تایید نامعتبر است.");
+      if (result?.error) throw new Error("کد تایید نامعتبر یا منقضی شده است.");
       router.push(result?.url || callbackUrl);
       router.refresh();
     } catch (err) {
@@ -69,7 +69,7 @@ export function AdminLoginForm() {
         <p className="text-[11px] tracking-[0.2em] text-primary">DIBA ADMIN</p>
         <h1 className="mt-3 font-sans text-3xl text-text-primary">ورود ادمین</h1>
         <p className="mt-2 text-sm leading-7 text-text-secondary">
-          ورود مدیر با شماره موبایل، رمز عبور و کد یکبارمصرف انجام می‌شود.
+          ورود مدیر با شماره موبایل، رمز عبور و کد یک‌بارمصرف انجام می‌شود.
         </p>
 
         <form onSubmit={step === "credentials" ? start : verify} className="mt-6 space-y-4">
