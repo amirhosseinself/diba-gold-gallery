@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -74,7 +74,7 @@ export function AdminLoginForm() {
   const maskedPhone = useMemo(() => {
     const p = normalizePhone(phone);
     if (p.length < 11) return p;
-    return `${p.slice(0, 4)} â€¢â€¢â€¢ ${p.slice(-4)}`;
+    return `${p.slice(0, 4)} *** ${p.slice(-4)}`;
   }, [phone]);
 
   async function start(e: React.FormEvent) {
@@ -84,8 +84,8 @@ export function AdminLoginForm() {
     setMessage(null);
     try {
       const normalizedPhone = normalizePhone(phone);
-      if (!phoneValid) throw new Error("Ø´Ù…Ø§Ø±Ù‡ Ù…ÙˆØ¨Ø§ÛŒÙ„ Ù…Ø¹ØªØ¨Ø± Ù†ÛŒØ³Øª (Ù…Ø«Ø§Ù„: 09123456789).");
-      if (!password) throw new Error("Ø±Ù…Ø² Ø¹Ø¨ÙˆØ± Ø±Ø§ ÙˆØ§Ø±Ø¯ Ú©Ù†ÛŒØ¯.");
+      if (!phoneValid) throw new Error("شماره موبایل معتبر نیست (مثال: 09123456789).");
+      if (!password) throw new Error("رمز عبور را وارد کنید.");
 
       const res = await fetch("/api/auth/login-start", {
         method: "POST",
@@ -95,14 +95,14 @@ export function AdminLoginForm() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         if (typeof data?.retryAfterSec === "number") setCooldown(data.retryAfterSec);
-        throw new Error(data?.error || "ÙˆØ±ÙˆØ¯ Ù†Ø§Ù…ÙˆÙÙ‚ Ø¨ÙˆØ¯.");
+        throw new Error(data?.error || "ورود ناموفق بود.");
       }
 
       setStep("otp");
       setCooldown(typeof data?.cooldownSec === "number" ? data.cooldownSec : 60);
-      setMessage("Ú©Ø¯ ØªØ§ÛŒÛŒØ¯ Ø§Ø±Ø³Ø§Ù„ Ø´Ø¯. Ø¯Ø± Ù…Ø­ÛŒØ· ØªÙˆØ³Ø¹Ù‡ØŒ Ú©Ø¯ Ø¯Ø± Ù„Ø§Ú¯ Ø³Ø±ÙˆØ± Ù†Ù…Ø§ÛŒØ´ Ø¯Ø§Ø¯Ù‡ Ù…ÛŒâ€ŒØ´ÙˆØ¯.");
+      setMessage("کد تایید ارسال شد. در محیط توسعه، کد در لاگ سرور نمایش داده می‌شود.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Ø®Ø·Ø§ Ø¯Ø± ÙˆØ±ÙˆØ¯.");
+      setError(err instanceof Error ? err.message : "خطا در ورود.");
     } finally {
       setLoading(false);
     }
@@ -119,11 +119,11 @@ export function AdminLoginForm() {
         redirect: false,
         callbackUrl,
       });
-      if (result?.error) throw new Error("Ú©Ø¯ ØªØ§ÛŒÛŒØ¯ Ù†Ø§Ù…Ø¹ØªØ¨Ø± ÛŒØ§ Ù…Ù†Ù‚Ø¶ÛŒ Ø´Ø¯Ù‡ Ø§Ø³Øª. Ø¯ÙˆØ¨Ø§Ø±Ù‡ ØªÙ„Ø§Ø´ Ú©Ù†ÛŒØ¯.");
+      if (result?.error) throw new Error("کد تایید نامعتبر یا منقضی شده است. دوباره تلاش کنید.");
       router.push(result?.url || callbackUrl);
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Ø®Ø·Ø§ Ø¯Ø± ØªØ§ÛŒÛŒØ¯.");
+      setError(err instanceof Error ? err.message : "خطا در تایید.");
     } finally {
       setLoading(false);
     }
@@ -143,12 +143,12 @@ export function AdminLoginForm() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         if (typeof data?.retryAfterSec === "number") setCooldown(data.retryAfterSec);
-        throw new Error(data?.error || "Ø§Ø±Ø³Ø§Ù„ Ù…Ø¬Ø¯Ø¯ Ú©Ø¯ Ù†Ø§Ù…ÙˆÙÙ‚ Ø¨ÙˆØ¯.");
+        throw new Error(data?.error || "ارسال مجدد کد ناموفق بود.");
       }
       setCooldown(typeof data?.cooldownSec === "number" ? data.cooldownSec : 60);
-      setMessage("Ú©Ø¯ Ø¬Ø¯ÛŒØ¯ Ø§Ø±Ø³Ø§Ù„ Ø´Ø¯.");
+      setMessage("کد جدید ارسال شد.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Ø®Ø·Ø§ Ø¯Ø± Ø§Ø±Ø³Ø§Ù„ Ù…Ø¬Ø¯Ø¯ Ú©Ø¯.");
+      setError(err instanceof Error ? err.message : "خطا در ارسال مجدد کد.");
     } finally {
       setLoading(false);
     }
@@ -171,12 +171,12 @@ export function AdminLoginForm() {
             <div className="relative">
               <p className="text-[11px] tracking-[0.28em] text-white/70">DIBA GOLD GALLERY</p>
               <h2 className="mt-5 font-sans text-3xl font-semibold leading-snug">
-                Ù¾Ù†Ù„ Ù…Ø¯ÛŒØ±ÛŒØª
+                پنل مدیریت
                 <br />
-                Ø¯ÛŒØ¨Ø§ Ú¯Ù„Ø¯ Ú¯Ø§Ù„Ø±ÛŒ
+                دیبا گلد گالری
               </h2>
               <p className="mt-4 max-w-sm text-sm leading-7 text-white/75">
-                Ø¯Ø³ØªØ±Ø³ÛŒ Ø§Ù…Ù† Ø¨Ø±Ø§ÛŒ Ù…Ø¯ÛŒØ±ÛŒØª Ù…Ø­ØµÙˆÙ„Ø§ØªØŒ Ø³ÙØ§Ø±Ø´â€ŒÙ‡Ø§ØŒ Ù…Ø­ØªÙˆØ§ Ùˆ Ù…ÙˆØ¬ÙˆØ¯ÛŒ. ÙˆØ±ÙˆØ¯ Ø¨Ø§ Ø±Ù…Ø² Ø¹Ø¨ÙˆØ± Ùˆ Ú©Ø¯ ÛŒÚ©â€ŒØ¨Ø§Ø±Ù…ØµØ±Ù Ø§Ù†Ø¬Ø§Ù… Ù…ÛŒâ€ŒØ´ÙˆØ¯.
+                دسترسی امن برای مدیریت محصولات، سفارش‌ها، محتوا و موجودی. ورود با رمز عبور و کد یک‌بارمصرف انجام می‌شود.
               </p>
             </div>
 
@@ -184,11 +184,11 @@ export function AdminLoginForm() {
               <div className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-sm">
                 <span className="mt-0.5 text-accent"><ShieldIcon /></span>
                 <div>
-                  <p className="text-sm font-medium text-white">ÙˆØ±ÙˆØ¯ Ø¯Ùˆ Ù…Ø±Ø­Ù„Ù‡â€ŒØ§ÛŒ</p>
-                  <p className="mt-1 text-xs leading-6 text-white/70">Ù¾Ø³ Ø§Ø² Ø¨Ø±Ø±Ø³ÛŒ Ø±Ù…Ø² Ø¹Ø¨ÙˆØ±ØŒ Ú©Ø¯ ØªØ§ÛŒÛŒØ¯ ÛŒÚ©â€ŒØ¨Ø§Ø±Ù…ØµØ±Ù Ø§Ø±Ø³Ø§Ù„ Ù…ÛŒâ€ŒØ´ÙˆØ¯.</p>
+                  <p className="text-sm font-medium text-white">ورود دو مرحله‌ای</p>
+                  <p className="mt-1 text-xs leading-6 text-white/70">پس از بررسی رمز عبور، کد تایید یک‌بارمصرف ارسال می‌شود.</p>
                 </div>
               </div>
-              <p className="text-xs text-white/55">Ø¯Ø³ØªØ±Ø³ÛŒ Ø§ÛŒÙ† Ø¨Ø®Ø´ ÙÙ‚Ø· Ø¨Ø±Ø§ÛŒ Ù…Ø¯ÛŒØ±Ø§Ù† Ù…Ø¬Ø§Ø² Ø§Ø³Øª.</p>
+              <p className="text-xs text-white/55">دسترسی این بخش فقط برای مدیران مجاز است.</p>
             </div>
           </aside>
 
@@ -197,34 +197,34 @@ export function AdminLoginForm() {
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <p className="text-[11px] font-medium tracking-[0.24em] text-deep-rose-gold">ADMIN ACCESS</p>
-                  <h1 className="mt-3 font-sans text-3xl font-semibold leading-tight text-text-primary">ÙˆØ±ÙˆØ¯ Ø¨Ù‡ Ù¾Ù†Ù„ Ù…Ø¯ÛŒØ±ÛŒØª</h1>
+                  <h1 className="mt-3 font-sans text-3xl font-semibold leading-tight text-text-primary">ورود به پنل مدیریت</h1>
                   <p className="mt-2 text-sm leading-7 text-text-secondary">
-                    Ø¨Ø±Ø§ÛŒ Ø§Ø¯Ø§Ù…Ù‡ØŒ Ø´Ù…Ø§Ø±Ù‡ Ù…ÙˆØ¨Ø§ÛŒÙ„ Ùˆ Ø±Ù…Ø² Ø¹Ø¨ÙˆØ± Ø®ÙˆØ¯ Ø±Ø§ ÙˆØ§Ø±Ø¯ Ú©Ù†ÛŒØ¯.
+                    برای ادامه، شماره موبایل و رمز عبور خود را وارد کنید.
                   </p>
                 </div>
                 <Link
                   href="/"
                   className="shrink-0 rounded-lg border border-border px-3 py-2 text-xs text-text-secondary transition-colors hover:border-accent hover:text-text-primary"
                 >
-                  Ø¨Ø§Ø²Ú¯Ø´Øª Ø¨Ù‡ Ø³Ø§ÛŒØª
+                  بازگشت به سایت
                 </Link>
               </div>
 
               <div className="mt-7 grid grid-cols-2 gap-2 rounded-2xl bg-bg-primary/70 p-1.5">
                 <div className={`flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm ${step === "credentials" ? "bg-surface text-text-primary shadow-sm" : "text-text-secondary"}`}>
-                  <span className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-semibold ${step === "credentials" ? "bg-deep-teal text-white" : "bg-border/70 text-text-secondary"}`}>Û±</span>
-                  <span>Ø§Ø·Ù„Ø§Ø¹Ø§Øª ÙˆØ±ÙˆØ¯</span>
+                  <span className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-semibold ${step === "credentials" ? "bg-deep-teal text-white" : "bg-border/70 text-text-secondary"}`}>۱</span>
+                  <span>اطلاعات ورود</span>
                 </div>
                 <div className={`flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm ${step === "otp" ? "bg-surface text-text-primary shadow-sm" : "text-text-secondary"}`}>
-                  <span className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-semibold ${step === "otp" ? "bg-deep-teal text-white" : "bg-border/70 text-text-secondary"}`}>Û²</span>
-                  <span>Ú©Ø¯ ØªØ§ÛŒÛŒØ¯</span>
+                  <span className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-semibold ${step === "otp" ? "bg-deep-teal text-white" : "bg-border/70 text-text-secondary"}`}>۲</span>
+                  <span>کد تایید</span>
                 </div>
               </div>
 
               <form onSubmit={step === "credentials" ? start : verify} className="mt-7 space-y-5">
                 <div>
                   <label htmlFor="admin-phone" className="mb-2 block text-sm font-medium text-text-primary">
-                    Ø´Ù…Ø§Ø±Ù‡ Ù…ÙˆØ¨Ø§ÛŒÙ„
+                    شماره موبایل
                   </label>
                   <div className="relative">
                     <span className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-text-secondary/70">
@@ -243,14 +243,14 @@ export function AdminLoginForm() {
                     />
                   </div>
                   {phone.length > 0 && !phoneValid ? (
-                    <p className="mt-2 text-xs text-error">ÙØ±Ù…Øª Ø´Ù…Ø§Ø±Ù‡ Ù…ÙˆØ¨Ø§ÛŒÙ„ ØµØ­ÛŒØ­ Ù†ÛŒØ³Øª.</p>
+                    <p className="mt-2 text-xs text-error">فرمت شماره موبایل صحیح نیست.</p>
                   ) : null}
                 </div>
 
                 {step === "credentials" ? (
                   <div>
                     <label htmlFor="admin-password" className="mb-2 block text-sm font-medium text-text-primary">
-                      Ø±Ù…Ø² Ø¹Ø¨ÙˆØ±
+                      رمز عبور
                     </label>
                     <div className="relative">
                       <span className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-text-secondary/70">
@@ -262,14 +262,14 @@ export function AdminLoginForm() {
                         autoComplete="current-password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        placeholder="Ø±Ù…Ø² Ø¹Ø¨ÙˆØ± Ø®ÙˆØ¯ Ø±Ø§ ÙˆØ§Ø±Ø¯ Ú©Ù†ÛŒØ¯"
+                        placeholder="رمز عبور خود را وارد کنید"
                         className="h-12 w-full rounded-xl border border-border bg-white ps-11 pe-12 text-sm text-text-primary outline-none transition-all placeholder:text-text-secondary/45 focus:border-accent focus:ring-4 focus:ring-accent/10"
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword((v) => !v)}
                         className="absolute end-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-text-secondary transition-colors hover:bg-bg-primary hover:text-text-primary"
-                        aria-label={showPassword ? "Ù¾Ù†Ù‡Ø§Ù† Ú©Ø±Ø¯Ù† Ø±Ù…Ø² Ø¹Ø¨ÙˆØ±" : "Ù†Ù…Ø§ÛŒØ´ Ø±Ù…Ø² Ø¹Ø¨ÙˆØ±"}
+                        aria-label={showPassword ? "پنهان کردن رمز عبور" : "نمایش رمز عبور"}
                       >
                         <EyeIcon off={showPassword} />
                       </button>
@@ -279,9 +279,9 @@ export function AdminLoginForm() {
                   <div className="rounded-2xl border border-border bg-bg-primary/50 p-4 sm:p-5">
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <p className="text-sm font-medium text-text-primary">Ú©Ø¯ ØªØ§ÛŒÛŒØ¯ Ø§Ø±Ø³Ø§Ù„ Ø´Ø¯</p>
+                        <p className="text-sm font-medium text-text-primary">کد تایید ارسال شد</p>
                         <p className="mt-1 text-xs leading-6 text-text-secondary">
-                          Ú©Ø¯ Û¶ Ø±Ù‚Ù…ÛŒ Ø§Ø±Ø³Ø§Ù„â€ŒØ´Ø¯Ù‡ Ø¨Ù‡ Ø´Ù…Ø§Ø±Ù‡ <span dir="ltr" className="font-medium text-text-primary">{maskedPhone}</span> Ø±Ø§ ÙˆØ§Ø±Ø¯ Ú©Ù†ÛŒØ¯.
+                          کد ۶ رقمی ارسال‌شده به شماره <span dir="ltr" className="font-medium text-text-primary">{maskedPhone}</span> را وارد کنید.
                         </p>
                       </div>
                       <button
@@ -294,13 +294,13 @@ export function AdminLoginForm() {
                         }}
                         className="shrink-0 text-xs font-medium text-deep-rose-gold underline-offset-4 hover:underline"
                       >
-                        ÙˆÛŒØ±Ø§ÛŒØ´ Ø´Ù…Ø§Ø±Ù‡
+                        ویرایش شماره
                       </button>
                     </div>
 
                     <div className="mt-4">
                       <label htmlFor="admin-otp" className="mb-2 block text-sm font-medium text-text-primary">
-                        Ú©Ø¯ ØªØ§ÛŒÛŒØ¯
+                        کد تایید
                       </label>
                       <input
                         id="admin-otp"
@@ -315,14 +315,14 @@ export function AdminLoginForm() {
                     </div>
 
                     <div className="mt-3 flex items-center justify-between gap-3 text-xs">
-                      <span className="text-text-secondary">Ø§Ø¹ØªØ¨Ø§Ø± Ú©Ø¯ Ù…Ø­Ø¯ÙˆØ¯ Ø§Ø³Øª.</span>
+                      <span className="text-text-secondary">اعتبار کد محدود است.</span>
                       <button
                         type="button"
                         onClick={resendOtp}
                         disabled={loading || cooldown > 0}
                         className="font-medium text-deep-rose-gold underline-offset-4 hover:underline disabled:cursor-not-allowed disabled:text-text-secondary/50 disabled:no-underline"
                       >
-                        {cooldown > 0 ? `Ø§Ø±Ø³Ø§Ù„ Ù…Ø¬Ø¯Ø¯ (${cooldown} Ø«Ø§Ù†ÛŒÙ‡)` : "Ø§Ø±Ø³Ø§Ù„ Ù…Ø¬Ø¯Ø¯ Ú©Ø¯"}
+                        {cooldown > 0 ? `ارسال مجدد (${cooldown} ثانیه)` : "ارسال مجدد کد"}
                       </button>
                     </div>
                   </div>
@@ -344,16 +344,16 @@ export function AdminLoginForm() {
                   disabled={loading || (step === "credentials" ? !phoneValid || !password : !otpValid)}
                   className="inline-flex h-12 w-full items-center justify-center rounded-xl bg-deep-teal px-4 text-sm font-medium text-white transition-all duration-200 hover:bg-deep-rose-gold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/20 disabled:cursor-not-allowed disabled:opacity-55"
                 >
-                  {loading ? "Ù„Ø·ÙØ§Ù‹ ØµØ¨Ø± Ú©Ù†ÛŒØ¯..." : step === "credentials" ? "Ø§Ø¯Ø§Ù…Ù‡ Ùˆ Ø¯Ø±ÛŒØ§ÙØª Ú©Ø¯" : "ØªØ§ÛŒÛŒØ¯ Ùˆ ÙˆØ±ÙˆØ¯ Ø¨Ù‡ Ù¾Ù†Ù„"}
+                  {loading ? "لطفاً صبر کنید..." : step === "credentials" ? "ادامه و دریافت کد" : "تایید و ورود به پنل"}
                 </button>
 
                 {step === "otp" ? (
                   <p className="text-center text-[11px] leading-6 text-text-secondary">
-                    Ø§Ú¯Ø± Ú©Ø¯ Ø±Ø§ Ø¯Ø±ÛŒØ§ÙØª Ù†Ú©Ø±Ø¯ÛŒØ¯ØŒ Ù„Ø§Ú¯ Ø³Ø±ÙˆØ± Ø±Ø§ Ø¨Ø±Ø±Ø³ÛŒ Ú©Ù†ÛŒØ¯ ÛŒØ§ Ù¾Ø³ Ø§Ø² Ù¾Ø§ÛŒØ§Ù† Ø´Ù…Ø§Ø±Ù†Ø¯Ù‡ Â«Ø§Ø±Ø³Ø§Ù„ Ù…Ø¬Ø¯Ø¯Â» Ø±Ø§ Ø¨Ø²Ù†ÛŒØ¯.
+                    اگر کد را دریافت نکردید، لاگ سرور را بررسی کنید یا پس از پایان شمارنده «ارسال مجدد» را بزنید.
                   </p>
                 ) : (
                   <p className="text-center text-[11px] leading-6 text-text-secondary">
-                    Ø§ÛŒÙ† Ø¨Ø®Ø´ ÙÙ‚Ø· Ø¨Ø±Ø§ÛŒ Ù…Ø¯ÛŒØ±Ø§Ù† Ø§Ø³Øª. Ø§Ø·Ù„Ø§Ø¹Ø§Øª ÙˆØ±ÙˆØ¯ Ø¯Ø± Ø§Ø®ØªÛŒØ§Ø± Ø§ÙØ±Ø§Ø¯ ØºÛŒØ±Ù…Ø¬Ø§Ø² Ù‚Ø±Ø§Ø± Ù†Ú¯ÛŒØ±Ø¯.
+                    این بخش فقط برای مدیران است. اطلاعات ورود در اختیار افراد غیرمجاز قرار نگیرد.
                   </p>
                 )}
               </form>
@@ -364,4 +364,3 @@ export function AdminLoginForm() {
     </main>
   );
 }
-
