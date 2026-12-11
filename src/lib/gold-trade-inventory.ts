@@ -1,4 +1,4 @@
-﻿import type { GoldMarketSnapshot } from "@/lib/market-prices";
+import type { GoldMarketSnapshot } from "@/lib/market-prices";
 import { getGoldTradeProducts, type GoldTradeProduct } from "@/lib/gold-trade";
 import { prisma } from "@/lib/prisma";
 
@@ -23,11 +23,17 @@ export const GOLD_TRADE_BASE_PRODUCTS = [
 ] as const;
 
 export async function ensureGoldTradeInventory() {
-  const existing = await prisma.goldTradeInventory.findMany({ select: { productId: true } });
-  const have = new Set(existing.map((x) => x.productId));
+  const client = prisma as any;
+  if (!client.goldTradeInventory?.findMany) {
+    throw new Error(
+      "Prisma client is outdated (goldTradeInventory model missing). Restart dev server after `npx prisma generate`."
+    );
+  }
+  const existing = await client.goldTradeInventory.findMany({ select: { productId: true } });
+  const have = new Set(existing.map((x: any) => x.productId));
   const missing = GOLD_TRADE_BASE_PRODUCTS.filter((p) => !have.has(p.id));
   if (missing.length > 0) {
-    await prisma.goldTradeInventory.createMany({
+    await client.goldTradeInventory.createMany({
       data: missing.map((p) => ({
         productId: p.id,
         kind: p.kind,
@@ -41,13 +47,15 @@ export async function ensureGoldTradeInventory() {
   }
 }
 
-export async function getGoldTradeProductsWithStock(market: GoldMarketSnapshot): Promise<GoldTradeProductWithStock[]> {
+export async function getGoldTradeProductsWithStock(
+  market: GoldMarketSnapshot
+): Promise<GoldTradeProductWithStock[]> {
   await ensureGoldTradeInventory();
   const priced = getGoldTradeProducts(market);
-  const rows = await prisma.goldTradeInventory.findMany();
-  const byId = new Map(rows.map((r) => [r.productId, r]));
+  const rows = await (prisma as any).goldTradeInventory.findMany();
+  const byId = new Map(rows.map((r: any) => [r.productId, r]));
   return priced.map((p) => {
-    const row = byId.get(p.id);
+    const row = byId.get(p.id) as any;
     return {
       ...p,
       stock: row?.stock ?? 0,
