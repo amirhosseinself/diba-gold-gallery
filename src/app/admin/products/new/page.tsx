@@ -14,7 +14,7 @@ export default async function NewProductPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="font-serif text-3xl text-text-primary">محصول جدید</h1>
+        <h1 className="font-sans text-3xl text-text-primary">محصول جدید</h1>
         <p className="mt-2 text-sm text-text-secondary">
           قیمت نهایی به‌صورت خودکار با فرمول محاسبه می‌شود: قیمت لحظه‌ای طلا + اجرت ساخت + سود {PROFIT_PERCENT}٪ + مالیات {TAX_PERCENT}٪ (روی اجرت و سود).
         </p>

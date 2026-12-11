@@ -13,7 +13,7 @@ export default async function AdminDashboard() {
     <div className="space-y-6">
       <div>
         <p className="text-[11px] tracking-[0.18em] text-text-secondary">DIBA ADMIN</p>
-        <h1 className="mt-2 font-serif text-3xl text-text-primary">داشبورد مدیریت</h1>
+        <h1 className="mt-2 font-sans text-3xl text-text-primary">داشبورد مدیریت</h1>
       </div>
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
         <div className="rounded-xl border border-border bg-surface p-4 text-center">

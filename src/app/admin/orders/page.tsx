@@ -13,7 +13,7 @@ export default async function AdminOrdersPage() {
     <div className="space-y-4">
       <div>
         <p className="text-[11px] tracking-[0.18em] text-text-secondary">مدیریت</p>
-        <h1 className="mt-2 font-serif text-3xl text-text-primary">سفارش‌ها</h1>
+        <h1 className="mt-2 font-sans text-3xl text-text-primary">سفارش‌ها</h1>
         <p className="mt-2 text-sm text-text-secondary">وضعیت‌ها برای پنل مدیریت، حساب کاربری و پیگیری عمومی یکسان هستند.</p>
       </div>
       <div className="space-y-3">

@@ -163,7 +163,7 @@ export function LoginForm() {
         <section className="order-2 p-6 sm:p-8 lg:order-1 lg:p-10">
           <div className="mx-auto max-w-md">
             <p className="text-[11px] font-medium tracking-[0.28em] text-deep-rose-gold">DIBA GOLD GALLERY</p>
-            <h1 className="mt-3 font-serif text-3xl leading-tight text-text-primary sm:text-4xl">ورود به حساب کاربری</h1>
+            <h1 className="mt-3 font-sans text-3xl leading-tight text-text-primary sm:text-4xl">ورود به حساب کاربری</h1>
             <p className="mt-3 text-sm leading-7 text-text-secondary">
               برای امنیت بیشتر، ورود در دو مرحله انجام می‌شود: رمز عبور + کد یکبارمصرف.
             </p>
@@ -293,7 +293,7 @@ export function LoginForm() {
           <div className="relative flex h-full flex-col justify-between">
             <div>
               <p className="text-[11px] tracking-[0.28em] text-white/70">SECURE SIGN IN</p>
-              <h2 className="mt-4 font-serif text-3xl leading-snug sm:text-4xl">خریدی امن،<br />تجربه‌ای آرام</h2>
+              <h2 className="mt-4 font-sans text-3xl leading-snug sm:text-4xl">خریدی امن،<br />تجربه‌ای آرام</h2>
               <p className="mt-4 max-w-sm text-sm leading-7 text-white/75">
                 با ورود به حساب کاربری، سفارش‌های خود را پیگیری کنید و خرید بعدی‌تان سریع‌تر انجام شود.
               </p>

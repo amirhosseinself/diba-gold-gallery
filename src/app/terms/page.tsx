@@ -61,7 +61,7 @@ export default function TermsPage() {
         <span className="text-text-primary">قوانین و مقررات</span>
       </nav>
 
-      <h1 className="font-serif text-2xl font-semibold text-text-primary sm:text-3xl">
+      <h1 className="font-sans text-2xl font-semibold text-text-primary sm:text-3xl">
         قوانین و مقررات
       </h1>
       <p className="mt-3 text-sm leading-7 text-text-secondary">

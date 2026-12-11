@@ -8,7 +8,7 @@ export default async function AdminProductsPage() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="font-serif text-3xl text-text-primary">محصولات</h1>
+        <h1 className="font-sans text-3xl text-text-primary">محصولات</h1>
         <Link href="/admin/products/new" className="rounded-lg bg-deep-teal px-4 py-2 text-sm text-on-dark hover:bg-deep-rose-gold">افزودن محصول</Link>
       </div>
       <div className="space-y-2">

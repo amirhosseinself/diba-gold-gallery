@@ -32,7 +32,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[11px] tracking-[0.18em] text-text-secondary">حساب کاربری</p>
-          <h1 className="mt-2 font-serif text-3xl text-text-primary">سفارش‌ها</h1>
+          <h1 className="mt-2 font-sans text-3xl text-text-primary">سفارش‌ها</h1>
           <p className="mt-2 text-sm text-text-secondary">وضعیت و جزئیات سفارش‌های خود را اینجا ببینید.</p>
         </div>
         <Link href="/track-order" className="inline-flex h-10 items-center justify-center rounded-xl border border-border px-4 text-sm font-medium text-text-primary transition-colors hover:border-accent hover:text-deep-rose-gold">

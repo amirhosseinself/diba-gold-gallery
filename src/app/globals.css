@@ -24,9 +24,12 @@
   --color-duck-egg: #c9dbdb;
   --color-warm-rose-gold: #cc9c74;
   --color-warm-ivory: #f4f0ea;
+  /* Single source of truth for site font. Do not switch to another font here. */
   --font-sans:
     var(--font-vazirmatn), var(--font-inter), ui-sans-serif, system-ui, -apple-system,
     BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
+  /* Safety: map serif to the same stack so accidental font-sans never changes the brand font. */
+  --font-sans: var(--font-sans);
 
   /*
    * Type scale  mobile-first, fluid where it pays off.
@@ -66,6 +69,7 @@
   --color-duck-egg: var(--color-duck-egg);
   --color-warm-rose-gold: var(--color-warm-rose-gold);
   --color-warm-ivory: var(--color-warm-ivory);
+  --font-sans: var(--font-sans);
   --font-sans: var(--font-sans);
 }
 

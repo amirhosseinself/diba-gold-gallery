@@ -7,10 +7,12 @@ import { Footer } from "@/components/layout/Footer";
 import { RouteProgress } from "@/components/layout/RouteProgress";
 import { Providers } from "@/components/providers/Providers";
 
+// Site brand font: Vazirmatn. Keep this as the only UI font unless product explicitly changes it.
 const vazirmatn = Vazirmatn({
   subsets: ["arabic", "latin"],
   variable: "--font-vazirmatn",
   display: "swap",
+  weight: ["300", "400", "500", "600", "700"],
   fallback: ["Tahoma", "Arial", "sans-serif"],
   preload: true,
 });
@@ -47,7 +49,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fa" dir="rtl" className={`${vazirmatn.variable} ${inter.variable}`}>
+    <html lang="fa" dir="rtl" className={`${vazirmatn.variable} ${inter.variable}`} data-font="vazirmatn">
       <body className="flex min-h-screen flex-col bg-bg-primary font-sans text-text-primary antialiased">
         <a
           href="#main-content"

@@ -19,7 +19,7 @@ export default async function AccountPage() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-[11px] tracking-[0.2em] text-primary">DIBA GOLD</p>
-          <h1 className="mt-3 font-serif text-3xl text-text-primary">حساب کاربری</h1>
+          <h1 className="mt-3 font-sans text-3xl text-text-primary">حساب کاربری</h1>
           <p className="mt-3 text-sm leading-7 text-text-secondary">
             {user.name ? `${user.name}، ` : ""}خوش آمدید. از این بخش می‌توانید سفارش‌ها و اطلاعات حساب خود را مدیریت کنید.
           </p>

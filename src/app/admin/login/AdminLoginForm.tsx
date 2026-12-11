@@ -67,7 +67,7 @@ export function AdminLoginForm() {
     <div className="mx-auto max-w-md px-4 py-10">
       <div className="border border-border-light bg-white p-6 shadow-sm">
         <p className="text-[11px] tracking-[0.2em] text-primary">DIBA ADMIN</p>
-        <h1 className="mt-3 font-serif text-3xl text-text-primary">ورود ادمین</h1>
+        <h1 className="mt-3 font-sans text-3xl text-text-primary">ورود ادمین</h1>
         <p className="mt-2 text-sm leading-7 text-text-secondary">
           ورود مدیر با شماره موبایل، رمز عبور و کد یکبارمصرف انجام می‌شود.
         </p>

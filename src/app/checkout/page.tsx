@@ -17,7 +17,7 @@ export default async function CheckoutPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
       <p className="text-[11px] tracking-[0.2em] text-text-secondary">DIBA CHECKOUT</p>
-      <h1 className="mt-2 font-serif text-3xl text-text-primary">تسویه حساب</h1>
+      <h1 className="mt-2 font-sans text-3xl text-text-primary">تسویه حساب</h1>
       <p className="mt-2 text-sm leading-7 text-text-secondary">اطلاعات تماس و آدرس را وارد کنید تا سفارش شما ثبت شود.</p>
       {!user ? (
         <p className="mt-3 text-sm text-text-secondary">

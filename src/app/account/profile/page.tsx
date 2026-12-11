@@ -24,7 +24,7 @@ export default async function ProfilePage() {
         <span aria-hidden="true"> / </span>
         <span className="text-text-primary">پروفایل</span>
       </nav>
-      <h1 className="font-serif text-3xl text-text-primary">پروفایل</h1>
+      <h1 className="font-sans text-3xl text-text-primary">پروفایل</h1>
       <p className="mt-2 text-sm leading-7 text-text-secondary">اطلاعات حساب شما. شماره موبایل به عنوان شناسه ورود استفاده می‌شود.</p>
       <div className="mt-6">
         <ProfileForm initialName={user.name ?? ""} initialEmail={user.email ?? ""} phone={user.phone} />
