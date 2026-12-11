@@ -27,24 +27,14 @@ export async function POST(req: NextRequest) {
     }
 
     const amountToman = product.unitPrice * quantity;
-    const item = await prisma.tradeRequest.create({
-      data: {
-        type: "buy", // only sell-to-customer flow on this page
-        assetType: product.kind,
-        assetName: `${product.label} (${product.weightGram}g x ${quantity})`,
-        quantity: String(quantity),
-        amountToman,
-        name,
-        phone,
-        note,
-        status: "new",
-      },
-      select: { id: true },
-    });
-
-    return NextResponse.json({ ok: true, id: item.id, amountToman });
+    // Legacy endpoint kept safe: do not create inconsistent requests. Use checkout flow.
+    return NextResponse.json({
+      ok: false,
+      error: "برای خرید از مسیر پرداخت استفاده کنید.",
+      quote: { amountToman, productId: product.id, quantity, name, phone, note },
+    }, { status: 400 });
   } catch (e) {
-    console.error("gold-trade POST", e);
-    return NextResponse.json({ error: "خطای سرور." }, { status: 500 });
+    console.error("gold-trade POST error", e);
+    return NextResponse.json({ error: "خطا در ثبت درخواست. لطفاً دوباره تلاش کنید." }, { status: 500 });
   }
 }

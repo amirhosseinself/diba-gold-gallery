@@ -9,6 +9,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <a href="/admin/categories" className="block rounded-lg border border-border bg-surface px-3 py-2 transition-colors hover:border-accent">دسته‌بندی‌ها</a>
           <a href="/admin/collections" className="block rounded-lg border border-border bg-surface px-3 py-2 transition-colors hover:border-accent">کالکشن‌ها</a>
           <a href="/admin/orders" className="block rounded-lg border border-border bg-surface px-3 py-2 transition-colors hover:border-accent">سفارش‌ها</a>
+          <a href="/admin/gold-trade" className="block rounded-lg border border-border bg-surface px-3 py-2 transition-colors hover:border-accent">موجودی شمش و سکه</a>
           <a href="/admin/blog" className="block rounded-lg border border-border bg-surface px-3 py-2 transition-colors hover:border-accent">بلاگ</a>
           <a href="/admin/content" className="block rounded-lg border border-border bg-surface px-3 py-2 transition-colors hover:border-accent">محتوا</a>
           <a href="/admin/settings" className="block rounded-lg border border-border bg-surface px-3 py-2 transition-colors hover:border-accent">تنظیمات</a>

@@ -3,19 +3,26 @@ import Link from "next/link";
 import { getGoldMarketSnapshot, formatToman } from "@/lib/market-prices";
 import { GoldTradeForm } from "./GoldTradeForm";
 import { ArrowLeftIcon, PhoneIcon, ShieldCheckIcon, SparklesIcon } from "@/components/ui/icons";
-import { getGoldTradeProducts, type GoldTradeProduct } from "@/lib/gold-trade";
+import { getGoldTradeProductsWithStock } from "@/lib/gold-trade-inventory";
 
 export const metadata: Metadata = {
   title: "خرید شمش و سکه طلا",
   description: "خرید شمش و سکه طلا با قیمت مبتنی بر وزن و نرخ لحظه‌ای طلا در گالری دیبا.",
 };
 
-function PriceRow({ label, price, hint }: { label: string; price?: number; hint?: string }) {
+export const instant = false;
+
+function PriceRow({ label, price, hint, stock }: { label: string; price?: number; hint?: string; stock?: number }) {
   return (
     <div className="flex items-center justify-between gap-4 border-b border-border/70 py-3 last:border-0">
       <div>
         <span className="text-sm text-text-primary">{label}</span>
         {hint ? <p className="mt-0.5 text-[11px] text-text-secondary">{hint}</p> : null}
+        {typeof stock === "number" ? (
+          <p className={`mt-0.5 text-[11px] ${stock > 0 ? "text-emerald-700" : "text-red-600"}`}>
+            {stock > 0 ? `موجودی: ${new Intl.NumberFormat("fa-IR").format(stock)} عدد` : "ناموجود"}
+          </p>
+        ) : null}
       </div>
       <div className="text-end">
         <div className="text-sm font-semibold tabular-nums text-price">
@@ -28,7 +35,7 @@ function PriceRow({ label, price, hint }: { label: string; price?: number; hint?
 
 export default async function GoldTradePage() {
   const market = await getGoldMarketSnapshot();
-  const products = getGoldTradeProducts(market);
+  const products = await getGoldTradeProductsWithStock(market);
 
   const coins = products.filter((p) => p.kind === "coin");
   const bars = products.filter((p) => p.kind === "bullion");
@@ -44,11 +51,11 @@ export default async function GoldTradePage() {
                 خرید شمش و سکه طلا از دیبا
               </h1>
               <p className="mt-4 max-w-xl text-sm leading-8 text-text-secondary sm:text-base">
-                قیمت هر کالا بر اساس وزن مشخص و نرخ لحظه‌ای طلا محاسبه می‌شود. محصول را انتخاب کنید، تعداد را مشخص کنید و درخواست خرید ثبت کنید.
+                قیمت هر کالا بر اساس وزن مشخص و نرخ لحظه‌ای طلا محاسبه می‌شود. موجودی قبل از پرداخت بررسی می‌شود.
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <a href="#trade-form" className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-deep-teal px-6 text-sm font-medium text-white transition-colors hover:bg-deep-rose-gold">
-                  ثبت درخواست خرید
+                  ادامه و پرداخت
                   <ArrowLeftIcon className="h-4 w-4" />
                 </a>
                 <a href="tel:+982833352901" className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-border px-5 text-sm font-medium text-text-primary transition-colors hover:border-accent hover:bg-bg-primary">
@@ -91,7 +98,7 @@ export default async function GoldTradePage() {
                 <h3 className="mb-2 text-sm font-semibold text-text-primary">سکه (وزن مشخص)</h3>
                 <div className="rounded-xl bg-bg-primary/60 px-4">
                   {coins.map((c) => (
-                    <PriceRow key={c.id} label={c.label} hint={`وزن ${formatToman(c.weightGram)} گرم`} price={c.unitPrice} />
+                    <PriceRow key={c.id} label={c.label} hint={`وزن ${formatToman(c.weightGram)} گرم`} price={c.unitPrice} stock={c.stock} />
                   ))}
                 </div>
               </div>
@@ -99,14 +106,14 @@ export default async function GoldTradePage() {
                 <h3 className="mb-2 text-sm font-semibold text-text-primary">شمش طلا (وزن مشخص)</h3>
                 <div className="rounded-xl bg-bg-primary/60 px-4">
                   {bars.map((b) => (
-                    <PriceRow key={b.id} label={b.label} hint={`وزن ${formatToman(b.weightGram)} گرم`} price={b.unitPrice} />
+                    <PriceRow key={b.id} label={b.label} hint={`وزن ${formatToman(b.weightGram)} گرم`} price={b.unitPrice} stock={b.stock} />
                   ))}
                 </div>
               </div>
             </div>
 
             <p className="mt-4 text-[11px] leading-6 text-text-secondary">
-              قیمت شمش بر اساس وزن × نرخ لحظه‌ای هر گرم طلای ۱۸ عیار محاسبه می‌شود. قیمت سکه‌ها بر اساس نرخ لحظه‌ای بازار است. مبلغ نهایی در زمان تسویه قطعی می‌شود.
+              قیمت شمش بر اساس وزن × نرخ لحظه‌ای هر گرم طلای ۱۸ عیار محاسبه می‌شود. قیمت سکه‌ها بر اساس نرخ لحظه‌ای بازار است. مبلغ نهایی در زمان پرداخت قطعی می‌شود.
             </p>
           </div>
 
@@ -115,8 +122,8 @@ export default async function GoldTradePage() {
             <ol className="mt-4 grid gap-3 sm:grid-cols-3">
               {[
                 ["۱", "انتخاب کالا", "شمش یا سکه با وزن مشخص را انتخاب کنید."],
-                ["۲", "ثبت درخواست", "تعداد و اطلاعات تماس را وارد کنید."],
-                ["۳", "هماهنگی و تسویه", "کارشناس دیبا برای تأیید نهایی و تحویل با شما تماس می‌گیرد."],
+                ["۲", "بررسی موجودی", "سیستم موجودی و قیمت لحظه‌ای را بررسی می‌کند."],
+                ["۳", "پرداخت", "پس از تأیید موجودی به درگاه پرداخت منتقل می‌شوید."],
               ].map(([n, t, d]) => (
                 <li key={n} className="rounded-xl border border-border bg-bg-primary/50 p-4">
                   <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-deep-teal text-xs font-semibold text-white">{n}</span>
@@ -125,19 +132,14 @@ export default async function GoldTradePage() {
                 </li>
               ))}
             </ol>
-            <div className="mt-4 flex flex-wrap gap-3 text-xs">
-              <Link href="/products?category=%D8%B3%DA%A9%D9%87" className="text-deep-rose-gold hover:underline underline-offset-4">مشاهده محصولات سکه</Link>
-              <span className="text-border">|</span>
-              <Link href="/terms" className="text-text-secondary hover:text-deep-rose-gold">قوانین و مقررات</Link>
-            </div>
           </div>
         </section>
 
         <section id="trade-form" className="scroll-mt-24">
           <div className="mb-4">
-            <p className="text-[11px] font-medium tracking-[0.18em] text-deep-rose-gold">REQUEST</p>
-            <h2 className="mt-2 text-xl font-semibold text-text-primary">ثبت درخواست خرید</h2>
-            <p className="mt-2 text-sm leading-7 text-text-secondary">این صفحه فقط برای ثبت درخواست خرید از دیبا است. قیمت بر اساس وزن و نرخ لحظه‌ای محاسبه می‌شود.</p>
+            <p className="text-[11px] font-medium tracking-[0.18em] text-deep-rose-gold">CHECKOUT</p>
+            <h2 className="mt-2 text-xl font-semibold text-text-primary">خرید شمش / سکه</h2>
+            <p className="mt-2 text-sm leading-7 text-text-secondary">این صفحه فقط برای خرید از دیبا است. قبل از انتقال به درگاه، موجودی و قیمت لحظه‌ای بررسی می‌شود.</p>
           </div>
           <GoldTradeForm products={products} />
         </section>

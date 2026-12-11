@@ -1,0 +1,21 @@
+﻿"use server";
+
+import { prisma } from "@/lib/prisma";
+import { revalidatePath } from "next/cache";
+import { GOLD_TRADE_BASE_PRODUCTS, ensureGoldTradeInventory } from "@/lib/gold-trade-inventory";
+
+export async function updateGoldTradeStock(formData: FormData) {
+  await ensureGoldTradeInventory();
+  const id = String(formData.get("id") ?? "");
+  const stockRaw = Number(formData.get("stock") ?? 0);
+  const isActive = formData.get("isActive") === "on";
+  const allowed = new Set(GOLD_TRADE_BASE_PRODUCTS.map((p) => p.id));
+  if (!id || !allowed.has(id as any)) return;
+  const stock = Number.isFinite(stockRaw) ? Math.max(0, Math.floor(stockRaw)) : 0;
+  await prisma.goldTradeInventory.update({
+    where: { productId: id },
+    data: { stock, isActive },
+  });
+  revalidatePath("/admin/gold-trade");
+  revalidatePath("/gold-trade");
+}

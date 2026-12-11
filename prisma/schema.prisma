@@ -219,3 +219,15 @@ model TradeRequest {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
+
+model GoldTradeInventory {
+  id          String   @id @default(cuid())
+  productId   String   @unique
+  kind        String
+  label       String
+  weightGram  Decimal  @db.Decimal(10, 3)
+  stock       Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
