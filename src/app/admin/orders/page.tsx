@@ -79,6 +79,12 @@ export default async function AdminOrdersPage({
     return query ? `/admin/orders?${query}` : "/admin/orders";
   };
 
+  const exportParams = new URLSearchParams();
+  if (q) exportParams.set("q", q);
+  if (status !== "all") exportParams.set("status", status);
+  if (payment !== "all") exportParams.set("payment", payment);
+  const exportQuery = exportParams.toString();
+
   return (
     <div className="space-y-4">
       <div>
@@ -131,6 +137,12 @@ export default async function AdminOrdersPage({
             پاک کردن
           </Link>
         ) : null}
+        <a
+          href={`/api/admin/orders/export${exportQuery ? `?${exportQuery}` : ""}`}
+          className="h-10 rounded-lg border border-border px-4 text-sm leading-10 text-text-secondary transition-colors hover:border-accent hover:text-text-primary"
+        >
+          خروجی CSV
+        </a>
       </form>
 
       <div className="space-y-2">

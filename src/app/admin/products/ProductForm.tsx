@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import type { ProductActionState } from "./actions";
+import { ImageUploader } from "@/components/admin/ImageUploader";
 
 type CategoryOption = {
   id: string;
@@ -184,20 +185,13 @@ export function ProductForm({
         />
       </label>
 
-      <label className="block">
-        <span className={labelClass}>تصاویر محصول (هر خط یک آدرس)</span>
-        <textarea
-          name="imageUrls"
-          rows={3}
-          defaultValue={initial.imageUrls}
-          placeholder={"/images/products/gold-necklace.jpg\nhttps://example.com/image.jpg"}
-          className={areaClass}
-          dir="ltr"
-        />
-        <span className="mt-1 block text-[11px] text-text-secondary">
-          آدرس‌ها به ترتیب نمایش استفاده می‌شوند. اگر خالی بماند، تصویر جایگزین نمایش داده می‌شود.
+      <div>
+        <span className={labelClass}>تصاویر محصول</span>
+        <ImageUploader name="imageUrls" defaultValue={initial.imageUrls} multiple max={8} />
+        <span className="mt-1.5 block text-[11px] text-text-secondary">
+          تصویر اول به‌عنوان تصویر اصلی استفاده می‌شود. اگر تصویری انتخاب نشود، تصویر جایگزین نمایش داده می‌شود.
         </span>
-      </label>
+      </div>
 
       <label className="block">
         <span className={labelClass}>قیمت دستی (تومان) — فقط وقتی قیمت لحظه‌ای در دسترس نیست</span>

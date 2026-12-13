@@ -8,47 +8,79 @@ export const instant = false;
 const fieldClass =
   "h-10 rounded-lg border border-border bg-white px-3 text-sm text-text-primary outline-none transition-colors placeholder:text-text-secondary/50 focus:border-accent focus:ring-2 focus:ring-accent/20";
 
+const PAGE_SIZE = 10;
+
 export default async function AdminBlogPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; status?: string; deleted?: string }>;
+  searchParams: Promise<{ q?: string; status?: string; page?: string; deleted?: string }>;
 }) {
   const sp = await searchParams;
   const q = (sp.q ?? "").trim();
   const status = sp.status ?? "all";
+  const page = Math.max(1, Number(sp.page) || 1);
 
-  const posts = await prisma.blogPost.findMany({
-    where: {
-      ...(q
-        ? {
-            OR: [
-              { title: { contains: q, mode: "insensitive" as const } },
-              { slug: { contains: q, mode: "insensitive" as const } },
-            ],
-          }
-        : {}),
-      ...(status === "draft" || status === "published" ? { status } : {}),
-    },
-    orderBy: { createdAt: "desc" },
-    include: { category: { select: { name: true } } },
-  });
+  const where = {
+    ...(q
+      ? {
+          OR: [
+            { title: { contains: q, mode: "insensitive" as const } },
+            { slug: { contains: q, mode: "insensitive" as const } },
+          ],
+        }
+      : {}),
+    ...(status === "draft" || status === "published" ? { status } : {}),
+  };
+
+  const [posts, total] = await Promise.all([
+    prisma.blogPost.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      include: { category: { select: { name: true } } },
+      skip: (page - 1) * PAGE_SIZE,
+      take: PAGE_SIZE,
+    }),
+    prisma.blogPost.count({ where }),
+  ]);
 
   const fa = new Intl.NumberFormat("fa-IR");
   const dateFmt = new Intl.DateTimeFormat("fa-IR");
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+
+  const buildUrl = (overrides: Record<string, string | undefined>) => {
+    const params = new URLSearchParams();
+    if (q) params.set("q", q);
+    if (status !== "all") params.set("status", status);
+    if (page > 1) params.set("page", String(page));
+    Object.entries(overrides).forEach(([key, value]) => {
+      if (!value || value === "all") params.delete(key);
+      else params.set(key, value);
+    });
+    const query = params.toString();
+    return query ? `/admin/blog?${query}` : "/admin/blog";
+  };
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-sans text-3xl text-text-primary">بلاگ</h1>
-          <p className="mt-1 text-xs text-text-secondary">{fa.format(posts.length)} مقاله</p>
+          <p className="mt-1 text-xs text-text-secondary">{fa.format(total)} مقاله</p>
         </div>
-        <Link
-          href="/admin/blog/new"
-          className="rounded-lg bg-deep-teal px-4 py-2 text-sm text-on-dark transition-colors hover:bg-deep-rose-gold"
-        >
-          مقاله جدید
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/admin/blog/categories"
+            className="rounded-lg border border-border px-4 py-2 text-sm text-text-secondary transition-colors hover:border-accent hover:text-text-primary"
+          >
+            دسته‌بندی‌ها
+          </Link>
+          <Link
+            href="/admin/blog/new"
+            className="rounded-lg bg-deep-teal px-4 py-2 text-sm text-on-dark transition-colors hover:bg-deep-rose-gold"
+          >
+            مقاله جدید
+          </Link>
+        </div>
       </div>
 
       {sp.deleted ? (
@@ -142,6 +174,28 @@ export default async function AdminBlogPage({
           ))
         )}
       </div>
+
+      {totalPages > 1 ? (
+        <nav aria-label="صفحه‌بندی مقاله‌ها" className="flex items-center justify-center gap-1.5">
+          {Array.from({ length: totalPages }, (_, index) => index + 1).map((pageNumber) => {
+            const active = pageNumber === page;
+            return (
+              <Link
+                key={pageNumber}
+                href={buildUrl({ page: String(pageNumber) })}
+                aria-current={active ? "page" : undefined}
+                className={`inline-flex h-9 min-w-9 items-center justify-center rounded-lg px-3 text-sm tabular-nums transition-colors ${
+                  active
+                    ? "bg-deep-teal font-medium text-on-dark"
+                    : "border border-border text-text-primary hover:bg-bg-primary"
+                }`}
+              >
+                {fa.format(pageNumber)}
+              </Link>
+            );
+          })}
+        </nav>
+      ) : null}
     </div>
   );
 }

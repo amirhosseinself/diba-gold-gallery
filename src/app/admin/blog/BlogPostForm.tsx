@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import type { BlogActionState } from "./actions";
+import { ImageUploader } from "@/components/admin/ImageUploader";
 
 type CategoryOption = { id: string; name: string };
 
@@ -67,7 +68,7 @@ export function BlogPostForm({
         </label>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2">
         <label className="block">
           <span className={labelClass}>دسته‌بندی</span>
           <select name="categoryId" defaultValue={initial.categoryId} className={fieldClass}>
@@ -86,10 +87,11 @@ export function BlogPostForm({
             <option value="published">منتشرشده</option>
           </select>
         </label>
-        <label className="block">
-          <span className={labelClass}>تصویر کاور (آدرس)</span>
-          <input name="coverImage" defaultValue={initial.coverImage} className={fieldClass} dir="ltr" placeholder="/images/blog/post.jpg" />
-        </label>
+      </div>
+
+      <div>
+        <span className={labelClass}>تصویر کاور</span>
+        <ImageUploader name="coverImage" defaultValue={initial.coverImage} multiple={false} />
       </div>
 
       <label className="block">

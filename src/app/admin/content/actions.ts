@@ -29,8 +29,11 @@ function isDuplicate(error: unknown): boolean {
   return Boolean(error && typeof error === "object" && (error as { code?: string }).code === "P2002");
 }
 
-function refresh() {
+function refresh(...slugs: (string | null | undefined)[]) {
   revalidatePath("/admin/content");
+  for (const slug of slugs) {
+    if (slug) revalidatePath(`/p/${slug}`);
+  }
 }
 
 export async function createContentPage(formData: FormData) {
@@ -47,7 +50,7 @@ export async function createContentPage(formData: FormData) {
     back("error=unknown");
   }
 
-  refresh();
+  refresh(data.slug);
   back("saved=created");
 }
 
@@ -60,14 +63,18 @@ export async function updateContentPage(formData: FormData) {
   if (problem) back(`error=${problem}`);
 
   try {
-    await prisma.contentPage.update({ where: { id }, data });
+    const current = await prisma.contentPage.update({
+      where: { id },
+      data,
+      select: { slug: true },
+    });
+    refresh(current.slug, data.slug);
   } catch (error) {
     if (isDuplicate(error)) back("error=duplicate");
     console.error("updateContentPage failed", error);
     back("error=unknown");
   }
 
-  refresh();
   back("saved=updated");
 }
 
@@ -77,12 +84,12 @@ export async function deleteContentPage(formData: FormData) {
   if (!id) return;
 
   try {
-    await prisma.contentPage.delete({ where: { id } });
+    const removed = await prisma.contentPage.delete({ where: { id }, select: { slug: true } });
+    refresh(removed.slug);
   } catch (error) {
     console.error("deleteContentPage failed", error);
     back("error=unknown");
   }
 
-  refresh();
   back("deleted=1");
 }
