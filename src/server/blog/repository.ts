@@ -5,5 +5,8 @@ export async function getBlogPosts() {
 }
 
 export async function getBlogPostBySlug(slug: string) {
-  return prisma.blogPost.findUnique({ where: { slug }, include: { category: true } });
+  return prisma.blogPost.findFirst({
+    where: { slug, status: "published" },
+    include: { category: true },
+  });
 }

@@ -38,7 +38,7 @@ export async function getCategories(): Promise<CategoryRow[]> {
   }
 
   try {
-    return await prisma.category.findMany({ orderBy: { sortOrder: "asc" } });
+    return await prisma.category.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" } });
   } catch (error) {
     if (isDatabaseConnectionError(error)) {
       console.error("Database connection failed, falling back to mock categories:", error);
@@ -56,7 +56,7 @@ export async function getCategoryBySlug(slug: string): Promise<CategoryRow | nul
   }
 
   try {
-    return await prisma.category.findUnique({ where: { slug: decoded } });
+    return await prisma.category.findFirst({ where: { slug: decoded, isActive: true } });
   } catch (error) {
     if (isDatabaseConnectionError(error)) {
       console.error("Database connection failed, falling back to mock category:", error);

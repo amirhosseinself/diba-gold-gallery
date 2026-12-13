@@ -60,7 +60,9 @@ export default async function CollectionDetailPage({ params }: { params: Promise
 
   let products: Product[] = [];
   if (dbCollection) {
-    products = dbCollection.products.map((cp) => ({
+    products = dbCollection.products
+      .filter((cp) => cp.product.isPublished)
+      .map((cp) => ({
       id: cp.product.id,
       name: cp.product.name,
       slug: cp.product.slug,

@@ -26,8 +26,13 @@ export async function getCollectionBySlug(slug: string) {
   const decoded = decodeSlug(slug);
   try {
     return await prisma.collection.findUnique({
-      where: { slug: decoded },
-      include: { products: { include: { product: { include: { images: true, category: true } } } } },
+      where: { slug: decoded, isActive: true },
+      include: {
+        products: {
+          orderBy: { sortOrder: "asc" },
+          include: { product: { include: { images: true, category: true } } },
+        },
+      },
     });
   } catch (error) {
     if (isDatabaseConnectionError(error)) {

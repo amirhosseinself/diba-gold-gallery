@@ -1,17 +1,147 @@
+import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { deleteBlogPost, toggleBlogPostStatus } from "./actions";
+import { DeleteButton } from "../products/DeleteButton";
 
 export const instant = false;
 
-export default async function AdminBlogPage() {
-  const posts = await prisma.blogPost.findMany({ orderBy: { createdAt: "desc" } });
+const fieldClass =
+  "h-10 rounded-lg border border-border bg-white px-3 text-sm text-text-primary outline-none transition-colors placeholder:text-text-secondary/50 focus:border-accent focus:ring-2 focus:ring-accent/20";
+
+export default async function AdminBlogPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; status?: string; deleted?: string }>;
+}) {
+  const sp = await searchParams;
+  const q = (sp.q ?? "").trim();
+  const status = sp.status ?? "all";
+
+  const posts = await prisma.blogPost.findMany({
+    where: {
+      ...(q
+        ? {
+            OR: [
+              { title: { contains: q, mode: "insensitive" as const } },
+              { slug: { contains: q, mode: "insensitive" as const } },
+            ],
+          }
+        : {}),
+      ...(status === "draft" || status === "published" ? { status } : {}),
+    },
+    orderBy: { createdAt: "desc" },
+    include: { category: { select: { name: true } } },
+  });
+
+  const fa = new Intl.NumberFormat("fa-IR");
+  const dateFmt = new Intl.DateTimeFormat("fa-IR");
+
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">بلاگ</h1>
-      <ul className="space-y-2">
-        {posts.map((p) => (
-          <li key={p.id} className="rounded-lg bg-bg-secondary p-3 text-sm">{p.title} ({p.status})</li>
-        ))}
-      </ul>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="font-sans text-3xl text-text-primary">بلاگ</h1>
+          <p className="mt-1 text-xs text-text-secondary">{fa.format(posts.length)} مقاله</p>
+        </div>
+        <Link
+          href="/admin/blog/new"
+          className="rounded-lg bg-deep-teal px-4 py-2 text-sm text-on-dark transition-colors hover:bg-deep-rose-gold"
+        >
+          مقاله جدید
+        </Link>
+      </div>
+
+      {sp.deleted ? (
+        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800" role="status">
+          مقاله حذف شد.
+        </div>
+      ) : null}
+
+      <form method="get" action="/admin/blog" className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-surface p-3">
+        <label htmlFor="admin-blog-q" className="sr-only">
+          جستجوی مقاله
+        </label>
+        <input
+          id="admin-blog-q"
+          name="q"
+          defaultValue={q}
+          placeholder="عنوان یا اسلاگ…"
+          className={`${fieldClass} min-w-52 flex-1`}
+        />
+        <label htmlFor="admin-blog-status" className="sr-only">
+          وضعیت مقاله
+        </label>
+        <select id="admin-blog-status" name="status" defaultValue={status} className={fieldClass}>
+          <option value="all">همه وضعیت‌ها</option>
+          <option value="published">منتشرشده</option>
+          <option value="draft">پیش‌نویس</option>
+        </select>
+        <button type="submit" className="h-10 rounded-lg bg-deep-teal px-4 text-sm text-on-dark transition-colors hover:bg-deep-rose-gold">
+          فیلتر
+        </button>
+        {q || status !== "all" ? (
+          <Link href="/admin/blog" className="h-10 rounded-lg border border-border px-4 text-sm leading-10 text-text-secondary transition-colors hover:border-accent">
+            پاک کردن
+          </Link>
+        ) : null}
+      </form>
+
+      <div className="space-y-2">
+        {posts.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-border bg-surface p-10 text-center text-sm text-text-secondary">
+            مقاله‌ای با این فیلترها پیدا نشد.
+          </div>
+        ) : (
+          posts.map((post) => (
+            <div key={post.id} className="rounded-xl border border-border bg-surface p-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Link
+                      href={`/admin/blog/${post.id}/edit`}
+                      className="truncate font-medium text-text-primary transition-colors hover:text-deep-rose-gold"
+                    >
+                      {post.title}
+                    </Link>
+                    <span
+                      className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-medium ${
+                        post.status === "published"
+                          ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                          : "border-amber-200 bg-amber-50 text-amber-800"
+                      }`}
+                    >
+                      {post.status === "published" ? "منتشرشده" : "پیش‌نویس"}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs text-text-secondary">
+                    {post.category?.name ? `${post.category.name} · ` : ""}
+                    <span dir="ltr">{post.slug}</span> · {dateFmt.format(post.createdAt)}
+                  </p>
+                </div>
+
+                <div className="flex shrink-0 flex-wrap items-center gap-3">
+                  <Link
+                    href={`/admin/blog/${post.id}/edit`}
+                    className="text-xs font-medium text-deep-rose-gold underline-offset-4 hover:underline"
+                  >
+                    ویرایش
+                  </Link>
+                  <form action={toggleBlogPostStatus}>
+                    <input type="hidden" name="id" value={post.id} />
+                    <button type="submit" className="text-xs text-text-secondary transition-colors hover:text-text-primary hover:underline">
+                      {post.status === "published" ? "لغو انتشار" : "انتشار"}
+                    </button>
+                  </form>
+                  <form action={deleteBlogPost}>
+                    <input type="hidden" name="id" value={post.id} />
+                    <DeleteButton confirmMessage={`مقاله «${post.title}» حذف شود؟`} />
+                  </form>
+                </div>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
     </div>
   );
 }

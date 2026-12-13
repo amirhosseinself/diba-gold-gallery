@@ -75,13 +75,13 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
     const { prisma } = await import("@/lib/prisma");
 
     const p =
-      (await prisma.product.findUnique({
-        where: { slug: decoded },
+      (await prisma.product.findFirst({
+        where: { slug: decoded, isPublished: true },
         include: { images: true, category: true },
       })) ??
       // Tolerate legacy/encoded values stored in the database.
       (await prisma.product.findFirst({
-        where: { slug: { in: [slug, decoded] } },
+        where: { slug: { in: [slug, decoded] }, isPublished: true },
         include: { images: true, category: true },
       }));
 
