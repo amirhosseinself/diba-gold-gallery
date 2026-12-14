@@ -44,21 +44,21 @@ export function ProfileForm({
   return (
     <form onSubmit={onSubmit} className="space-y-4 rounded-2xl border border-border bg-surface p-5 sm:p-6">
       <div>
-        <label className="mb-2 block text-sm text-text-primary">شماره موبایل</label>
-        <input value={phone} disabled dir="ltr" className="h-12 w-full border border-border-medium bg-bg-secondary px-3 text-sm text-text-muted" />
-        <p className="mt-1 text-xs text-text-muted">شماره موبایل شناسه ورود شماست و در این مرحله قابل تغییر نیست.</p>
+        <label htmlFor="profile-phone" className="mb-2 block text-sm text-text-primary">شماره موبایل</label>
+        <input id="profile-phone" value={phone} disabled dir="ltr" className="h-12 w-full rounded-xl border border-border bg-bg-primary px-3 text-sm text-text-secondary" />
+        <p className="mt-1 text-xs text-text-secondary">شماره موبایل شناسه ورود شماست و در این بخش قابل تغییر نیست.</p>
       </div>
       <div>
-        <label className="mb-2 block text-sm text-text-primary">نام</label>
-        <input value={name} onChange={(e) => setName(e.target.value)} className="h-12 w-full border border-border-medium bg-white px-3 text-sm outline-none focus:border-primary" placeholder="نام و نام خانوادگی" />
+        <label htmlFor="profile-name" className="mb-2 block text-sm text-text-primary">نام</label>
+        <input id="profile-name" value={name} onChange={(e) => setName(e.target.value)} className="h-12 w-full rounded-xl border border-border bg-white px-3 text-sm outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/10" placeholder="نام و نام خانوادگی" maxLength={80} />
       </div>
       <div>
-        <label className="mb-2 block text-sm text-text-primary">ایمیل</label>
-        <input value={email} onChange={(e) => setEmail(e.target.value)} dir="ltr" type="email" className="h-12 w-full border border-border-medium bg-white px-3 text-sm outline-none focus:border-primary" placeholder="you@example.com" />
+        <label htmlFor="profile-email" className="mb-2 block text-sm text-text-primary">ایمیل</label>
+        <input id="profile-email" value={email} onChange={(e) => setEmail(e.target.value)} dir="ltr" type="email" className="h-12 w-full rounded-xl border border-border bg-white px-3 text-sm outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/10" placeholder="you@example.com" maxLength={120} />
       </div>
-      {error && <p className="border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-      {message && <p className="border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{message}</p>}
-      <button type="submit" disabled={loading} className="inline-flex h-11 items-center justify-center bg-primary px-6 text-sm font-medium text-white transition-colors hover:bg-primary-hover disabled:opacity-60">
+      {error && <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{error}</p>}
+      {message && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700" role="status">{message}</p>}
+      <button type="submit" disabled={loading} className="inline-flex h-11 items-center justify-center rounded-xl bg-deep-teal px-6 text-sm font-medium text-white transition-colors hover:bg-deep-rose-gold disabled:opacity-60">
         {loading ? "در حال ذخیره..." : "ذخیره تغییرات"}
       </button>
     </form>

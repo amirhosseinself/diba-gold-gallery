@@ -15,7 +15,6 @@ export default function TrackOrderPage() {
       <h1 className="mt-2 font-sans text-3xl text-text-primary">پیگیری سفارش</h1>
       <p className="mt-3 max-w-2xl text-sm leading-7 text-text-secondary">
         برای مشاهده وضعیت سفارش، شماره سفارش و شماره موبایلی که هنگام ثبت سفارش وارد کرده‌اید را بنویسید.
-        این صفحه فقط وضعیت همان سفارش را نمایش می‌دهد.
       </p>
 
       <div className="mt-6">

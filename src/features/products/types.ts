@@ -22,6 +22,10 @@ export type Product = {
   /** Explicit flag for the "بدون اجرت" collection. */
   noMakingCharge?: boolean;
   manualPrice: number;
+  pricingMode?: "live" | "manual";
+  profitPercent?: number;
+  taxPercent?: number;
+  computedPrice?: number;
   currency: "TOMAN";
   imageUrl: string;
   images?: ProductImage[];

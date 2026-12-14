@@ -8,14 +8,29 @@ import {
   orderStatusLabel,
   orderStatusSteps,
 } from "@/lib/order-status";
+import { resumeOrderPayment } from "../payment-actions";
 
 export const instant = false;
+export const metadata = { title: "جزئیات سفارش" };
 
-export default async function OrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
+function asText(value: unknown): string {
+  if (typeof value === "string") return value;
+  if (value == null) return "";
+  return String(value);
+}
+
+export default async function OrderDetailPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ payment?: string }>;
+}) {
   const session = await getSession();
   if (!session?.user?.id) redirect("/login?callbackUrl=/account/orders");
 
   const { id } = await params;
+  const sp = await searchParams;
   const order = await prisma.order.findFirst({
     where: { id, userId: session.user.id },
     include: { items: true },
@@ -25,6 +40,14 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
   const paid = order.paymentStatus.toLowerCase() === "paid";
   const status = normalizeOrderStatus(order.status);
   const steps = orderStatusSteps(order.status);
+  const canPay = !paid && status !== "cancelled" && status !== "delivered";
+
+  const snap = (order.addressSnapshot ?? {}) as Record<string, unknown>;
+  const shippingCity = asText(snap.city).trim();
+  const shippingAddress = asText(snap.address).trim();
+  const postalCode = asText(snap.postalCode).trim();
+  const note = asText(snap.note).trim();
+  const hasShipping = Boolean(shippingCity || shippingAddress || postalCode || note);
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
@@ -35,6 +58,17 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
         <span aria-hidden="true"> / </span>
         <span className="text-text-primary tabular-nums">{order.orderNumber}</span>
       </nav>
+
+      {sp.payment === "paid" ? (
+        <div className="mb-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+          پرداخت با موفقیت انجام شد. وضعیت سفارش به‌روزرسانی شد.
+        </div>
+      ) : null}
+      {sp.payment === "failed" ? (
+        <div className="mb-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          پرداخت انجام نشد یا لغو شد. اگر مبلغی کسر شده باشد، بر اساس قوانین درگاه بانکی بازگردانده می‌شود.
+        </div>
+      ) : null}
 
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
@@ -50,11 +84,28 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
           <span className={`inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-medium ${ORDER_STATUS_BADGE_CLASS[status]}`}>
             {orderStatusLabel(order.status)}
           </span>
-          <span className={`inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-medium ${paid ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-border bg-bg-primary text-text-secondary"}`}>
+          <span className={`inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-medium ${paid ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-amber-200 bg-amber-50 text-amber-800"}`}>
             {paid ? "پرداخت شده" : "در انتظار پرداخت"}
           </span>
         </div>
       </div>
+
+      {canPay ? (
+        <div className="mt-5 rounded-2xl border border-amber-200 bg-amber-50/60 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-medium text-amber-900">پرداخت این سفارش هنوز انجام نشده است.</p>
+              <p className="mt-1 text-xs leading-6 text-amber-800">برای ادامه، پرداخت آنلاین (در حال حاضر محیط تست) را انجام دهید.</p>
+            </div>
+            <form action={resumeOrderPayment}>
+              <input type="hidden" name="orderId" value={order.id} />
+              <button type="submit" className="inline-flex h-10 items-center justify-center rounded-xl bg-deep-teal px-4 text-sm font-medium text-white transition-colors hover:bg-deep-rose-gold">
+                ادامه پرداخت
+              </button>
+            </form>
+          </div>
+        </div>
+      ) : null}
 
       <section className="mt-6 rounded-2xl border border-border bg-surface p-5 sm:p-6">
         <div className="flex items-center justify-between gap-3">
@@ -100,40 +151,77 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
         </ol>
       </section>
 
-      <div className="mt-6 rounded-2xl border border-border bg-surface">
-        <div className="border-b border-border px-5 py-4">
-          <h2 className="text-sm font-semibold text-text-primary">اقلام سفارش</h2>
-        </div>
-        {order.items.length === 0 ? (
-          <p className="p-6 text-center text-sm text-text-secondary">جزئیات اقلام این سفارش هنوز ثبت نشده است.</p>
-        ) : (
-          <ul className="divide-y divide-border">
-            {order.items.map((i) => (
-              <li key={i.id} className="flex items-center justify-between gap-4 p-4 text-sm sm:p-5">
-                <div>
-                  <p className="font-medium text-text-primary">{i.productName}</p>
-                  <p className="mt-1 text-xs text-text-secondary tabular-nums">تعداد: {fa.format(i.quantity)}</p>
-                </div>
-                <p className="shrink-0 font-semibold text-price tabular-nums">{fa.format(Number(i.finalAmount))} <span className="text-xs font-normal text-text-secondary">تومان</span></p>
-              </li>
-            ))}
-          </ul>
-        )}
-        <div className="space-y-2 border-t border-border p-4 text-sm sm:p-5">
-          <div className="flex items-center justify-between text-text-secondary">
-            <span>جمع کالا</span>
-            <span className="tabular-nums">{fa.format(Number(order.subtotal))} تومان</span>
+      <div className="mt-6 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+        <div className="rounded-2xl border border-border bg-surface">
+          <div className="border-b border-border px-5 py-4">
+            <h2 className="text-sm font-semibold text-text-primary">اقلام سفارش</h2>
           </div>
-          {Number(order.shippingCost) > 0 ? (
+          {order.items.length === 0 ? (
+            <p className="p-6 text-center text-sm text-text-secondary">جزئیات اقلام این سفارش هنوز ثبت نشده است.</p>
+          ) : (
+            <ul className="divide-y divide-border">
+              {order.items.map((i) => (
+                <li key={i.id} className="flex items-center justify-between gap-4 p-4 text-sm sm:p-5">
+                  <div>
+                    <p className="font-medium text-text-primary">{i.productName}</p>
+                    <p className="mt-1 text-xs text-text-secondary tabular-nums">تعداد: {fa.format(i.quantity)}</p>
+                  </div>
+                  <p className="shrink-0 font-semibold text-price tabular-nums">{fa.format(Number(i.finalAmount))} <span className="text-xs font-normal text-text-secondary">تومان</span></p>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="space-y-2 border-t border-border p-4 text-sm sm:p-5">
             <div className="flex items-center justify-between text-text-secondary">
-              <span>ارسال</span>
-              <span className="tabular-nums">{fa.format(Number(order.shippingCost))} تومان</span>
+              <span>جمع کالا</span>
+              <span className="tabular-nums">{fa.format(Number(order.subtotal))} تومان</span>
             </div>
-          ) : null}
-          <div className="flex items-center justify-between border-t border-border pt-2 font-semibold text-text-primary">
-            <span>جمع کل</span>
-            <span className="text-price tabular-nums">{fa.format(Number(order.total))} <span className="text-xs font-normal text-text-secondary">تومان</span></span>
+            {Number(order.shippingCost) > 0 ? (
+              <div className="flex items-center justify-between text-text-secondary">
+                <span>ارسال</span>
+                <span className="tabular-nums">{fa.format(Number(order.shippingCost))} تومان</span>
+              </div>
+            ) : null}
+            <div className="flex items-center justify-between border-t border-border pt-2 font-semibold text-text-primary">
+              <span>جمع کل</span>
+              <span className="text-price tabular-nums">{fa.format(Number(order.total))} <span className="text-xs font-normal text-text-secondary">تومان</span></span>
+            </div>
           </div>
+        </div>
+
+        <div className="rounded-2xl border border-border bg-surface p-5">
+          <h2 className="text-sm font-semibold text-text-primary">اطلاعات تحویل و تماس</h2>
+          <dl className="mt-4 space-y-3 text-sm">
+            <div>
+              <dt className="text-[11px] text-text-secondary">گیرنده</dt>
+              <dd className="mt-1 text-text-primary">{order.guestName || "—"}</dd>
+            </div>
+            <div>
+              <dt className="text-[11px] text-text-secondary">شماره تماس</dt>
+              <dd className="mt-1 text-text-primary tabular-nums" dir="ltr">{order.guestPhone || "—"}</dd>
+            </div>
+            <div>
+              <dt className="text-[11px] text-text-secondary">شهر</dt>
+              <dd className="mt-1 text-text-primary">{shippingCity || "—"}</dd>
+            </div>
+            <div>
+              <dt className="text-[11px] text-text-secondary">آدرس</dt>
+              <dd className="mt-1 leading-6 text-text-primary">{shippingAddress || "—"}</dd>
+            </div>
+            <div>
+              <dt className="text-[11px] text-text-secondary">کد پستی</dt>
+              <dd className="mt-1 text-text-primary tabular-nums" dir="ltr">{postalCode || "—"}</dd>
+            </div>
+            {note ? (
+              <div>
+                <dt className="text-[11px] text-text-secondary">توضیحات</dt>
+                <dd className="mt-1 leading-6 text-text-primary">{note}</dd>
+              </div>
+            ) : null}
+          </dl>
+          {!hasShipping ? (
+            <p className="mt-4 text-xs leading-6 text-text-secondary">اطلاعات ارسال برای این سفارش ثبت نشده است.</p>
+          ) : null}
         </div>
       </div>
 

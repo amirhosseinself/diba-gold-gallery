@@ -1,4 +1,4 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { getGoldMarketSnapshot } from "@/lib/market-prices";
 import { getGoldTradeProductsWithStock } from "@/lib/gold-trade-inventory";
 
@@ -13,10 +13,10 @@ export async function POST(req: NextRequest) {
     const product = products.find((p) => p.id === productId);
 
     if (!product) {
-      return NextResponse.json({ ok: false, error: "کالای انتخاب‌شده معتبر نیست." }, { status: 400 });
+      return NextResponse.json({ ok: false, error: "محصول انتخاب‌شده معتبر نیست." }, { status: 400 });
     }
     if (!product.isActive) {
-      return NextResponse.json({ ok: false, error: "این کالا در حال حاضر فعال نیست." }, { status: 400 });
+      return NextResponse.json({ ok: false, error: "این کالا در حال حاضر قابل خرید نیست." }, { status: 400 });
     }
     if (!product.unitPrice) {
       return NextResponse.json({ ok: false, error: "قیمت لحظه‌ای در دسترس نیست. کمی بعد دوباره تلاش کنید." }, { status: 503 });
@@ -38,6 +38,6 @@ export async function POST(req: NextRequest) {
     });
   } catch (e) {
     console.error("gold-trade quote error", e);
-    return NextResponse.json({ ok: false, error: "خطا در بررسی موجودی/قیمت. لطفاً دوباره تلاش کنید." }, { status: 500 });
+    return NextResponse.json({ ok: false, error: "خطا در دریافت قیمت/موجودی. دوباره تلاش کنید." }, { status: 500 });
   }
 }

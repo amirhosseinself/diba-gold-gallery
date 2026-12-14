@@ -3,7 +3,7 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { deleteProduct, toggleProductPublished } from "./actions";
 import { DeleteButton } from "./DeleteButton";
-import { calcProductPrice, roundToman } from "@/lib/pricing";
+import { calcProductPrice, roundToman, DEFAULT_PROFIT_PERCENT, DEFAULT_TAX_PERCENT } from "@/lib/pricing";
 import { getGold18kPricePerGram } from "@/lib/market-prices";
 
 export const instant = false;
@@ -53,13 +53,18 @@ export default async function AdminProductsPage({
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   const priceOf = (product: (typeof products)[number]) => {
+    const mode = ((product as { pricingMode?: unknown }).pricingMode === "manual") ? "manual" : "live";
     const making = Number(product.makingPercent ?? 0);
-    if (goldPerGram && making > 0 && Number(product.netWeight) > 0) {
+    const profitPercent = Number((product as { profitPercent?: unknown }).profitPercent ?? DEFAULT_PROFIT_PERCENT);
+    const taxPercent = Number((product as { taxPercent?: unknown }).taxPercent ?? DEFAULT_TAX_PERCENT);
+    if (mode === "live" && goldPerGram && Number(product.netWeight) > 0) {
       return roundToman(
         calcProductPrice({
           goldPerGram,
           weightGram: Number(product.netWeight),
           makingPercent: making,
+          profitPercent,
+          taxPercent,
         }).total
       );
     }
@@ -101,19 +106,15 @@ export default async function AdminProductsPage({
       ) : null}
 
       <form method="get" action="/admin/products" className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-surface p-3">
-        <label htmlFor="admin-product-q" className="sr-only">
-          جستجوی محصول
-        </label>
+        <label htmlFor="admin-product-q" className="sr-only">جستجوی محصول</label>
         <input
           id="admin-product-q"
           name="q"
           defaultValue={q}
-          placeholder="نام یا اسلاگ محصول…"
+          placeholder="نام یا اسلاگ محصول..."
           className={`${fieldClass} min-w-52 flex-1`}
         />
-        <label htmlFor="admin-product-status" className="sr-only">
-          وضعیت محصول
-        </label>
+        <label htmlFor="admin-product-status" className="sr-only">وضعیت محصول</label>
         <select id="admin-product-status" name="status" defaultValue={status} className={fieldClass}>
           <option value="all">همه وضعیت‌ها</option>
           <option value="published">منتشرشده</option>
@@ -125,103 +126,102 @@ export default async function AdminProductsPage({
           فیلتر
         </button>
         {q || status !== "all" ? (
-          <Link href="/admin/products" className="h-10 rounded-lg border border-border px-4 text-sm leading-10 text-text-secondary transition-colors hover:border-accent">
+          <Link href="/admin/products" className="text-xs text-deep-rose-gold hover:text-text-primary">
             پاک کردن
           </Link>
         ) : null}
       </form>
 
-      {products.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border bg-surface p-10 text-center text-sm text-text-secondary">
-          محصولی با این فیلترها پیدا نشد.
-        </div>
-      ) : (
-        <div className="space-y-2">
-          {products.map((product) => (
-            <div
-              key={product.id}
-              className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-surface p-3 text-sm"
-            >
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Link
-                    href={`/admin/products/${product.id}/edit`}
-                    className="truncate font-medium text-text-primary transition-colors hover:text-deep-rose-gold"
-                  >
-                    {product.name}
-                  </Link>
-                  <span
-                    className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-medium ${
-                      product.isPublished
-                        ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                        : "border-amber-200 bg-amber-50 text-amber-800"
-                    }`}
-                  >
-                    {product.isPublished ? "منتشرشده" : "پیش‌نویس"}
+      <div className="overflow-x-auto rounded-xl border border-border bg-surface">
+        <table className="w-full min-w-[860px] text-sm">
+          <thead className="bg-bg-primary text-right text-xs text-text-secondary">
+            <tr>
+              <th className="p-3 font-medium">محصول</th>
+              <th className="p-3 font-medium">دسته‌بندی</th>
+              <th className="p-3 font-medium">قیمت (تومان)</th>
+              <th className="p-3 font-medium">وزن خالص</th>
+              <th className="p-3 font-medium">حالت قیمت</th>
+              <th className="p-3 font-medium">وضعیت</th>
+              <th className="p-3 font-medium">عملیات</th>
+            </tr>
+          </thead>
+          <tbody>
+            {products.map((p) => (
+              <tr key={p.id} className="border-t border-border align-middle">
+                <td className="p-3">
+                  <div className="font-medium text-text-primary">{p.name}</div>
+                  <div className="mt-1 font-mono text-[11px] text-text-secondary" dir="ltr">{p.slug}</div>
+                </td>
+                <td className="p-3 text-text-secondary">{p.category?.name ?? "—"}</td>
+                <td className="p-3 tabular-nums">{fa.format(priceOf(p))}</td>
+                <td className="p-3 text-text-secondary tabular-nums">{fa.format(Number(p.netWeight))} گرم</td>
+                <td className="p-3">
+                  <span className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] ${((p as { pricingMode?: unknown }).pricingMode === "manual") ? "border-amber-200 bg-amber-50 text-amber-800" : "border-emerald-200 bg-emerald-50 text-emerald-800"}`}>
+                    {((p as { pricingMode?: unknown }).pricingMode === "manual") ? "دستی" : "لحظه‌ای"}
                   </span>
-                  <span
-                    className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-medium ${
-                      product.isAvailable
-                        ? "border-sky-200 bg-sky-50 text-sky-800"
-                        : "border-rose-200 bg-rose-50 text-rose-800"
-                    }`}
-                  >
-                    {product.isAvailable ? "موجود" : "ناموجود"}
-                  </span>
-                  {product.images.length === 0 ? (
-                    <span className="inline-flex rounded-full border border-border px-2 py-0.5 text-[11px] text-text-secondary">
-                      بدون تصویر
+                </td>
+                <td className="p-3">
+                  <div className="flex flex-wrap gap-1.5">
+                    <span className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] ${p.isPublished ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-amber-200 bg-amber-50 text-amber-800"}`}>
+                      {p.isPublished ? "منتشرشده" : "پیش‌نویس"}
                     </span>
-                  ) : null}
-                </div>
-                <p className="mt-1 text-xs text-text-secondary">
-                  {product.category?.name ?? "بدون دسته"} · {product.slug} · {Number(product.netWeight)} گرم ·{" "}
-                  <span className="tabular-nums">{fa.format(priceOf(product))}</span> تومان
-                </p>
-              </div>
-
-              <div className="flex shrink-0 flex-wrap items-center gap-3">
-                <Link
-                  href={`/admin/products/${product.id}/edit`}
-                  className="text-xs font-medium text-deep-rose-gold underline-offset-4 hover:underline"
-                >
-                  ویرایش
-                </Link>
-                <form action={toggleProductPublished}>
-                  <input type="hidden" name="id" value={product.id} />
-                  <button type="submit" className="text-xs text-text-secondary transition-colors hover:text-text-primary hover:underline">
-                    {product.isPublished ? "لغو انتشار" : "انتشار"}
-                  </button>
-                </form>
-                <form action={deleteProduct}>
-                  <input type="hidden" name="id" value={product.id} />
-                  <DeleteButton confirmMessage={`محصول «${product.name}» حذف شود؟ این کار قابل بازگشت نیست.`} />
-                </form>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+                    <span className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] ${p.isAvailable ? "border-sky-200 bg-sky-50 text-sky-800" : "border-rose-200 bg-rose-50 text-rose-800"}`}>
+                      {p.isAvailable ? "موجود" : "ناموجود"}
+                    </span>
+                  </div>
+                </td>
+                <td className="p-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Link href={`/admin/products/${p.id}/edit`} className="rounded-md border border-border px-2.5 py-1.5 text-xs text-text-primary transition-colors hover:border-accent hover:text-deep-rose-gold">
+                      ویرایش
+                    </Link>
+                    <form action={toggleProductPublished}>
+                      <input type="hidden" name="id" value={p.id} />
+                      <button type="submit" className="rounded-md border border-border px-2.5 py-1.5 text-xs text-text-primary transition-colors hover:border-accent hover:text-deep-rose-gold">
+                        {p.isPublished ? "پیش‌نویس" : "انتشار"}
+                      </button>
+                    </form>
+                    <form action={deleteProduct}>
+                      <input type="hidden" name="id" value={p.id} />
+                      <DeleteButton
+                        confirmMessage={`محصول «${p.name}» حذف شود؟ این عملیات قابل بازگشت نیست.`}
+                        className="rounded-md border border-rose-200 px-2.5 py-1.5 text-xs text-rose-700 transition-colors hover:bg-rose-50"
+                      >
+                        حذف
+                      </DeleteButton>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            ))}
+            {products.length === 0 ? (
+              <tr>
+                <td className="p-8 text-center text-sm text-text-secondary" colSpan={7}>
+                  محصولی پیدا نشد.
+                </td>
+              </tr>
+            ) : null}
+          </tbody>
+        </table>
+      </div>
 
       {totalPages > 1 ? (
-        <nav aria-label="صفحه‌بندی محصولات" className="flex items-center justify-center gap-1.5">
-          {Array.from({ length: totalPages }, (_, index) => index + 1).map((pageNumber) => {
-            const active = pageNumber === page;
-            return (
-              <Link
-                key={pageNumber}
-                href={buildUrl({ page: String(pageNumber) })}
-                aria-current={active ? "page" : undefined}
-                className={`inline-flex h-9 min-w-9 items-center justify-center rounded-lg px-3 text-sm tabular-nums transition-colors ${
-                  active
-                    ? "bg-deep-teal font-medium text-on-dark"
-                    : "border border-border text-text-primary hover:bg-bg-primary"
-                }`}
-              >
-                {fa.format(pageNumber)}
-              </Link>
-            );
-          })}
+        <nav aria-label="صفحه‌بندی محصولات" className="flex flex-wrap items-center justify-center gap-2">
+          <Link
+            href={buildUrl({ page: String(Math.max(1, page - 1)) })}
+            aria-disabled={page <= 1}
+            className={`rounded-lg border px-3 py-2 text-xs ${page <= 1 ? "pointer-events-none border-border text-text-secondary/50" : "border-border text-text-primary hover:border-accent"}`}
+          >
+            قبلی
+          </Link>
+          <span className="text-xs text-text-secondary tabular-nums">صفحه {fa.format(page)} از {fa.format(totalPages)}</span>
+          <Link
+            href={buildUrl({ page: String(Math.min(totalPages, page + 1)) })}
+            aria-disabled={page >= totalPages}
+            className={`rounded-lg border px-3 py-2 text-xs ${page >= totalPages ? "pointer-events-none border-border text-text-secondary/50" : "border-border text-text-primary hover:border-accent"}`}
+          >
+            بعدی
+          </Link>
         </nav>
       ) : null}
     </div>

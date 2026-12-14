@@ -24,9 +24,17 @@ export function ContactForm() {
 
     setPending(true);
     try {
-      // No backend endpoint exists yet; provide clear feedback and preserve UX.
-      await new Promise((resolve) => setTimeout(resolve, 450));
-      toast.success("پیام شما ثبت شد. به‌زودی با شما تماس می‌گیریم.");
+      const subject = String(data.get("subject") ?? "").trim();
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, phone, subject, message }),
+      });
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(payload?.error || "ارسال پیام ناموفق بود.");
+      }
+      toast.success(payload?.message || "پیام شما ثبت شد. به‌زودی با شما تماس می‌گیریم.");
       form.reset();
     } finally {
       setPending(false);

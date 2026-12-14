@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getGoldMarketSnapshot, formatToman } from "@/lib/market-prices";
 import { GoldTradeForm } from "./GoldTradeForm";

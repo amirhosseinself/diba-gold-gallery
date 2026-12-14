@@ -4,7 +4,13 @@ import { revalidatePath } from "next/cache";
 
 export const instant = false;
 
-async function finalize(paymentId: string, success: boolean) {
+type SP = { returnTo?: string };
+
+function isAccountReturn(returnTo?: string) {
+  return returnTo === "account";
+}
+
+async function finalize(paymentId: string, success: boolean, returnTo?: string) {
   "use server";
   const payment = await prisma.payment.findUnique({
     where: { id: paymentId },
@@ -12,11 +18,20 @@ async function finalize(paymentId: string, success: boolean) {
   });
   if (!payment) return;
 
+  const paidPath = isAccountReturn(returnTo)
+    ? `/account/orders/${payment.orderId}?payment=paid`
+    : `/track-order?orderNumber=${encodeURIComponent(payment.order.orderNumber)}&paid=1`;
+  const failedPath = isAccountReturn(returnTo)
+    ? `/account/orders/${payment.orderId}?payment=failed`
+    : `/track-order?orderNumber=${encodeURIComponent(payment.order.orderNumber)}&payment=failed`;
+
   if (payment.status === "paid") {
-    redirect(`/track-order?orderNumber=${encodeURIComponent(payment.order.orderNumber)}&paid=1`);
+    redirect(paidPath);
   }
   if (payment.status === "failed" || payment.status === "cancelled") {
-    redirect(`/gold-trade?payment=failed`);
+    const snap = payment.order.addressSnapshot as { type?: string } | null;
+    const isGoldTrade = payment.order.items.some((i) => String(i.productSlug ?? "").startsWith("gold-")) || snap?.type === "gold-trade";
+    redirect(isGoldTrade && !isAccountReturn(returnTo) ? `/gold-trade?payment=failed` : failedPath);
   }
 
   if (success) {
@@ -26,29 +41,46 @@ async function finalize(paymentId: string, success: boolean) {
     ]);
     revalidatePath("/admin/orders");
     revalidatePath("/admin/gold-trade");
-    redirect(`/track-order?orderNumber=${encodeURIComponent(payment.order.orderNumber)}&paid=1`);
+    revalidatePath("/account/orders");
+    revalidatePath(`/account/orders/${payment.orderId}`);
+    redirect(paidPath);
   }
 
   await prisma.$transaction(async (tx) => {
     const fresh = await tx.payment.findUnique({ where: { id: paymentId }, include: { order: { include: { items: true } } } });
     if (!fresh || fresh.status !== "pending") return;
+    const isGoldTrade = fresh.order.items.some((item) => item.productId && item.productSlug && String(item.productSlug).startsWith("gold-"))
+      || ((fresh.order.addressSnapshot as { type?: string } | null)?.type === "gold-trade");
     await tx.payment.update({ where: { id: paymentId }, data: { status: "failed" } });
-    await tx.order.update({ where: { id: fresh.orderId }, data: { paymentStatus: "failed", status: "cancelled" } });
-    for (const item of fresh.order.items) {
-      if (item.productId) {
-        await tx.goldTradeInventory.updateMany({
-          where: { productId: item.productId },
-          data: { stock: { increment: item.quantity } },
-        });
+    // For gold-trade, reserved stock must be restored and order is cancelled.
+    // For normal cart orders, keep order pending/unpaid so user can retry payment.
+    await tx.order.update({
+      where: { id: fresh.orderId },
+      data: { paymentStatus: "unpaid", status: isGoldTrade ? "cancelled" : "pending" },
+    });
+    if (isGoldTrade) {
+      for (const item of fresh.order.items) {
+        if (item.productId && item.productSlug && String(item.productSlug).startsWith("gold-")) {
+          await tx.goldTradeInventory.updateMany({
+            where: { productId: item.productId },
+            data: { stock: { increment: item.quantity } },
+          });
+        }
       }
     }
   });
   revalidatePath("/admin/gold-trade");
-  redirect(`/gold-trade?payment=failed`);
+  revalidatePath("/admin/orders");
+  revalidatePath("/account/orders");
+  revalidatePath(`/account/orders/${payment.orderId}`);
+  const snap = payment.order.addressSnapshot as { type?: string } | null;
+  const isGoldTrade = payment.order.items.some((i) => String(i.productSlug ?? "").startsWith("gold-")) || snap?.type === "gold-trade";
+  redirect(isGoldTrade && !isAccountReturn(returnTo) ? `/gold-trade?payment=failed` : failedPath);
 }
 
-export default async function MockPaymentPage({ params }: { params: Promise<{ paymentId: string }> }) {
+export default async function MockPaymentPage({ params, searchParams }: { params: Promise<{ paymentId: string }>; searchParams: Promise<SP> }) {
   const { paymentId } = await params;
+  const sp = await searchParams;
   const payment = await prisma.payment.findUnique({
     where: { id: paymentId },
     include: { order: { include: { items: true } } },
@@ -56,34 +88,44 @@ export default async function MockPaymentPage({ params }: { params: Promise<{ pa
   if (!payment) notFound();
 
   const fa = new Intl.NumberFormat("fa-IR");
-  const item = payment.order.items[0];
+  const firstItem = payment.order.items[0];
+  const returnTo = sp.returnTo;
+  const backHref = isAccountReturn(returnTo)
+    ? `/account/orders/${payment.orderId}`
+    : `/track-order?orderNumber=${encodeURIComponent(payment.order.orderNumber)}`;
 
   return (
     <div className="mx-auto max-w-xl px-4 py-12">
       <div className="rounded-2xl border border-border bg-surface p-6">
-        <p className="text-[11px] tracking-[0.18em] text-text-secondary">MOCK PAYMENT GATEWAY</p>
-        <h1 className="mt-2 font-sans text-2xl text-text-primary">درگاه پرداخت آزمایشی</h1>
-        <p className="mt-2 text-sm text-text-secondary">این یک درگاه پرداخت آزمایشی است (Plan A). برای اتصال درگاه واقعی بعداً جایگزین می‌شود.</p>
+        <p className="text-[11px] tracking-[0.18em] text-text-secondary">ONLINE PAYMENT</p>
+        <h1 className="mt-2 font-sans text-2xl text-text-primary">پرداخت آنلاین (محیط تست)</h1>
+        <p className="mt-2 text-sm leading-7 text-text-secondary">
+          در حال حاضر درگاه بانکی واقعی متصل نیست. این صفحه موقتاً پرداخت آنلاین را شبیه‌سازی می‌کند تا مسیر خرید کامل باشد؛ بعداً به درگاه بانکی جایگزین می‌شود.
+        </p>
 
         <div className="mt-6 space-y-2 rounded-xl bg-bg-primary/60 p-4 text-sm">
           <div className="flex justify-between gap-4"><span className="text-text-secondary">شماره سفارش</span><span className="font-medium tabular-nums text-text-primary">{payment.order.orderNumber}</span></div>
-          <div className="flex justify-between gap-4"><span className="text-text-secondary">کالا</span><span className="font-medium text-text-primary">{item?.productName ?? "-"}</span></div>
+          <div className="flex justify-between gap-4"><span className="text-text-secondary">شرح</span><span className="font-medium text-text-primary">{payment.order.items.length > 1 ? `${payment.order.items.length} قلم کالا` : (firstItem?.productName ?? "سفارش")}</span></div>
           <div className="flex justify-between gap-4"><span className="text-text-secondary">مبلغ</span><span className="font-semibold tabular-nums text-price">{fa.format(Number(payment.amount))} تومان</span></div>
-          <div className="flex justify-between gap-4"><span className="text-text-secondary">وضعیت</span><span className="text-text-primary">{payment.status}</span></div>
+          <div className="flex justify-between gap-4"><span className="text-text-secondary">وضعیت پرداخت</span><span className="text-text-primary">{payment.status === "pending" ? "در انتظار پرداخت" : payment.status === "paid" ? "پرداخت شده" : "ناموفق/لغو شده"}</span></div>
         </div>
 
         {payment.status === "pending" ? (
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
-            <form action={async () => { "use server"; await finalize(paymentId, true); }}>
-              <button type="submit" className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-deep-teal px-5 text-sm font-medium text-white hover:bg-deep-rose-gold">پرداخت موفق</button>
+            <form action={async () => { "use server"; await finalize(paymentId, true, returnTo); }}>
+              <button type="submit" className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-deep-teal px-5 text-sm font-medium text-white hover:bg-deep-rose-gold">پرداخت موفق (تست)</button>
             </form>
-            <form action={async () => { "use server"; await finalize(paymentId, false); }}>
-              <button type="submit" className="inline-flex h-11 w-full items-center justify-center rounded-xl border border-border px-5 text-sm font-medium text-text-primary hover:border-accent">انصراف / ناموفق</button>
+            <form action={async () => { "use server"; await finalize(paymentId, false, returnTo); }}>
+              <button type="submit" className="inline-flex h-11 w-full items-center justify-center rounded-xl border border-border px-5 text-sm font-medium text-text-primary hover:border-accent">انصراف / پرداخت ناموفق</button>
             </form>
           </div>
         ) : (
           <p className="mt-6 text-sm text-text-secondary">این پرداخت قبلاً پردازش شده است.</p>
         )}
+
+        <div className="mt-4">
+          <a href={backHref} className="text-xs text-deep-rose-gold hover:text-text-primary">بازگشت به سفارش</a>
+        </div>
       </div>
     </div>
   );

@@ -131,7 +131,7 @@ export default function LifestylePage() {
           {lifestyleCategories.map((cat) => (
             <Link
               key={cat.slug}
-              href={`/lifestyle/${cat.slug}`}
+              href="/blog"
               className="group relative rounded-2xl border border-border bg-surface p-6 shadow-sm transition-all duration-300 hover:shadow-md hover:-translate-y-1 hover:border-accent/50"
             >
               <div
@@ -247,23 +247,22 @@ export default function LifestylePage() {
         <div className="rounded-2xl border border-border bg-gradient-to-br from-deep-teal/10 to-deep-rose-gold/10 p-6 sm:p-8 lg:p-10 text-center">
           <h2 className="text-2xl font-semibold text-text-primary sm:text-3xl">{newsletterData.title}</h2>
           <p className="mt-3 max-w-2xl mx-auto text-sm leading-8 text-text-secondary">{newsletterData.description}</p>
-          <form className="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-center max-w-md mx-auto" action="/newsletter" method="post">
-            <label htmlFor="email" className="sr-only">آدرس ایمیل</label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              placeholder="آدرس ایمیل خود را وارد کنید"
-              required
-              className="flex-1 rounded-lg border border-border bg-surface px-4 py-3 text-sm text-text-primary placeholder:text-text-secondary/70 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/40"
-            />
-            <button
-              type="submit"
+          <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <Link
+              href="/blog"
               className="inline-flex h-11 items-center justify-center rounded-xl bg-deep-teal px-6 text-sm font-medium text-on-dark transition-colors duration-200 hover:bg-deep-rose-gold"
             >
-              اشتراک
-            </button>
-          </form>
+              مشاهده مقالات بلاگ
+            </Link>
+            <a
+              href="https://instagram.com/diba_gold_gallery"
+              target="_blank"
+              rel="noreferrer noopener"
+              className="inline-flex h-11 items-center justify-center rounded-xl border border-border bg-surface px-6 text-sm font-medium text-text-primary transition-colors duration-200 hover:border-accent hover:bg-bg-primary"
+            >
+              دنبال کردن در اینستاگرام
+            </a>
+          </div>
           <p className="mt-4 text-[11px] text-text-secondary">با ثبت‌نام، شما با <Link href="/privacy" className="underline hover:text-deep-rose-gold">قوانین حفظ حریم خصوصی</Link> موافقت می‌کنید.</p>
         </div>
       </section>

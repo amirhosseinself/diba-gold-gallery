@@ -21,7 +21,7 @@ import { getMainCategories, getSubCategories } from "@/lib/categories";
 
 const navLinks = [
   { href: "/collections", label: "کالکشن‌ها" },
-  { href: "/gold-trade", label: "خرید و فروش طلا" },
+  { href: "/gold-trade", label: "شمش و سکه طلا" },
   { href: "/track-order", label: "پیگیری سفارش" },
   { href: "/blog", label: "بلاگ" },
   { href: "/about", label: "درباره ما" },

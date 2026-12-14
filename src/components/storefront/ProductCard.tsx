@@ -10,7 +10,6 @@ import { CartIcon, HeartIcon } from "@/components/ui/icons";
 import type { Product } from "@/features/products/types";
 
 const faNumber = new Intl.NumberFormat("fa-IR");
-
 function formatPrice(value: number) {
   return faNumber.format(value);
 }
@@ -19,14 +18,13 @@ type ProductCardProps = {
   product: Product;
   /** Toggle the add-to-cart CTA (default: shown). */
   showAddToCart?: boolean;
-  /** Toggle the purity/weight meta line (default: shown). */
+  /** Kept for API compatibility; text meta is intentionally minimal in image-first cards. */
   showMeta?: boolean;
 };
 
 export function ProductCard({
   product,
   showAddToCart = true,
-  showMeta = true,
 }: ProductCardProps) {
   const { addItem, getQuantity } = useCart();
   const { isWishlisted, toggle } = useWishlist();
@@ -36,132 +34,127 @@ export function ProductCard({
   const wishlisted = isWishlisted(product.id);
   const inCartQty = getQuantity(product.id);
   const href = `/products/${product.slug}`;
-  const addLabel = !product.isAvailable
-    ? "ناموجود"
-    : inCartQty > 0
-      ? "افزودن بیشتر"
-      : "افزودن به سبد";
-  const addAriaLabel =
-    inCartQty > 0 ? `${addLabel} (${faNumber.format(inCartQty)} در سبد)` : addLabel;
+  const addLabel = !product.isAvailable ? "ناموجود" : inCartQty > 0 ? "افزوده شد" : "افزودن به سبد";
 
-  function handleAdd() {
+  function handleAdd(e: React.MouseEvent) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!product.isAvailable) return;
+    const current = getQuantity(product.id);
+    if (current >= 10) {
+      show("حداکثر تعداد این محصول در سبد خرید انتخاب شده است.");
+      return;
+    }
     addItem(product);
     show(inCartQty > 0 ? "تعداد در سبد خرید افزایش یافت" : "به سبد خرید اضافه شد");
+  }
+
+  function handleWishlist(e: React.MouseEvent) {
+    e.preventDefault();
+    e.stopPropagation();
+    toggle(product);
+    show(wishlisted ? "از علاقه‌مندی‌ها حذف شد" : "به علاقه‌مندی‌ها اضافه شد");
   }
 
   return (
     <motion.article
       whileHover={reduceMotion ? undefined : { y: -4 }}
       transition={{ duration: 0.2, ease: "easeOut" }}
-      className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-border/80 bg-surface shadow-none transition-shadow duration-300 hover:shadow-[0_20px_45px_-28px_rgba(64,84,84,0.55)] sm:rounded-2xl sm:shadow-sm"
+      className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border/50 bg-surface shadow-sm transition-shadow duration-300 hover:shadow-[0_24px_60px_-30px_rgba(35,35,35,0.45)]"
     >
-      {/* ---------- Media ---------- */}
-      <div className="relative aspect-[4/5] overflow-hidden bg-bg-primary">
+      <div className="relative aspect-[3/4] overflow-hidden bg-[#f3eee8]">
         <SafeImage
           src={product.imageUrl}
-          alt=""
-          width={600}
-          height={750}
-          sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 78vw"
-          className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+          alt={product.name}
+          width={900}
+          height={1200}
+          sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 85vw"
+          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.045]"
           loading="lazy"
         />
 
-        <div className="pointer-events-none absolute start-2 top-2 z-10 flex flex-col items-start gap-1.5 sm:start-3 sm:top-3 sm:gap-2">
-          <span className="rounded-full bg-surface/90 px-2 py-0.5 text-[10px] font-medium text-text-primary shadow-sm backdrop-blur sm:px-2.5 sm:py-1 sm:text-[11px]">
-            {product.purity}
-          </span>
+        {/* Soft visual overlay; keeps photo dominant */}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-black/0 to-black/0 opacity-90" />
+        <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-black/5" />
+
+        {/* Minimal top badges */}
+        <div className="pointer-events-none absolute start-3 top-3 z-10 flex items-center gap-2">
           {product.noMakingCharge ? (
-            <span className="rounded-full bg-deep-rose-gold/90 px-2 py-0.5 text-[10px] font-medium text-on-dark shadow-sm backdrop-blur sm:px-2.5 sm:py-1 sm:text-[11px]">
+            <span className="rounded-full bg-white/88 px-2.5 py-1 text-[10px] font-medium text-text-primary backdrop-blur">
               بدون اجرت
             </span>
           ) : null}
-          {inCartQty > 0 ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-deep-teal/92 px-2 py-0.5 text-[10px] font-medium text-on-dark shadow-sm backdrop-blur sm:px-2.5 sm:py-1 sm:text-[11px]">
-              <span className="h-1.5 w-1.5 rounded-full bg-white/90" aria-hidden="true" />
-              در سبد{inCartQty > 1 ? ` · ${faNumber.format(inCartQty)}` : ""}
+          {!product.isAvailable ? (
+            <span className="rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-medium text-white backdrop-blur">
+              ناموجود
             </span>
           ) : null}
         </div>
 
-        <motion.button
-          type="button"
-          whileTap={reduceMotion ? undefined : { scale: 0.9 }}
-          onClick={() => {
-            toggle(product);
-            show(
-              wishlisted ? "از علاقه‌مندی‌ها حذف شد" : "به علاقه‌مندی‌ها اضافه شد"
-            );
-          }}
-          aria-pressed={wishlisted}
-          aria-label={wishlisted ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"}
-          className={`absolute end-2 top-2 z-20 inline-flex h-8 w-8 items-center justify-center rounded-full border shadow-sm backdrop-blur transition-colors duration-200 sm:end-3 sm:top-3 sm:h-9 sm:w-9 ${
-            wishlisted
-              ? "border-deep-rose-gold bg-deep-rose-gold text-on-dark"
-              : "border-border bg-surface/90 text-text-primary hover:border-accent hover:text-deep-rose-gold"
-          }`}
-        >
-          <HeartIcon filled={wishlisted} className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-        </motion.button>
-
-        {!product.isAvailable ? (
-          <span className="absolute inset-x-2 bottom-2 rounded-lg bg-text-primary/85 py-1.5 text-center text-[11px] font-medium text-on-dark backdrop-blur sm:inset-x-3 sm:bottom-3 sm:py-2 sm:text-xs">
-            ناموجود
-          </span>
-        ) : null}
-      </div>
-
-      {/* ---------- Body ---------- */}
-      <div className="flex flex-1 flex-col gap-2 p-3 sm:gap-2.5 sm:p-4">
-        <h3 className="line-clamp-2 min-h-9 text-xs font-semibold leading-[18px] text-text-primary transition-colors duration-200 group-hover:text-deep-rose-gold sm:min-h-10 sm:text-sm sm:leading-5">
-          {product.name}
-        </h3>
-
-        {showMeta ? (
-          <p className="line-clamp-1 text-[11px] leading-5 text-text-secondary tabular-nums sm:text-xs">
-            {product.purity}
-            <span aria-hidden="true"> · </span>
-            {faNumber.format(product.netWeight)} گرم خالص
-          </p>
-        ) : null}
-
-        <div className="mt-auto flex flex-col gap-2 pt-1">
-          <p className="flex items-baseline gap-1 text-price">
-            <span className="text-sm font-bold tabular-nums sm:text-base">
-              {formatPrice(product.manualPrice)}
-            </span>
-            <span className="text-[10px] font-medium text-text-secondary sm:text-[11px]">
-              تومان
-            </span>
-          </p>
+        {/* Actions over image */}
+        <div className="absolute end-3 top-3 z-20 flex flex-col gap-2">
+          <motion.button
+            type="button"
+            whileTap={reduceMotion ? undefined : { scale: 0.92 }}
+            onClick={handleWishlist}
+            aria-pressed={wishlisted}
+            aria-label={wishlisted ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"}
+            className={`inline-flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur transition-colors duration-200 ${
+              wishlisted
+                ? "border-deep-rose-gold bg-deep-rose-gold text-white"
+                : "border-white/50 bg-white/78 text-text-primary hover:bg-white hover:text-deep-rose-gold"
+            }`}
+          >
+            <HeartIcon filled={wishlisted} className="h-4 w-4" />
+          </motion.button>
 
           {showAddToCart ? (
-            <button
+            <motion.button
               type="button"
-              disabled={!product.isAvailable}
+              whileTap={reduceMotion ? undefined : { scale: 0.92 }}
               onClick={handleAdd}
-              aria-label={addAriaLabel}
-              title={addAriaLabel}
-              className={`relative z-20 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-colors duration-200 disabled:cursor-not-allowed disabled:bg-border disabled:text-text-secondary sm:h-10 sm:rounded-xl ${
+              disabled={!product.isAvailable}
+              aria-label={addLabel}
+              title={addLabel}
+              className={`inline-flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-45 ${
                 inCartQty > 0
-                  ? "border border-deep-teal/25 bg-deep-teal/8 text-deep-teal hover:bg-deep-teal hover:text-on-dark"
-                  : "bg-deep-teal text-on-dark hover:bg-deep-rose-gold"
+                  ? "border-deep-teal bg-deep-teal text-white"
+                  : "border-white/50 bg-white/78 text-text-primary hover:bg-deep-teal hover:text-white"
               }`}
             >
-              <CartIcon className="h-4 w-4 shrink-0" />
-              <span className="truncate">{addLabel}</span>
-            </button>
+              <CartIcon className="h-4 w-4" />
+            </motion.button>
           ) : null}
         </div>
-      </div>
 
-      {/* Full-card link: stretched overlay keeps the whole card clickable while
-          the wishlist and cart buttons stay interactive above it. */}
-      <Link
-        href={href}
-        aria-label={product.name}
-        className="absolute inset-0 z-10 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent sm:rounded-2xl"
-      />
+        {/* Minimal bottom info - photo remains the hero */}
+        <div className="absolute inset-x-0 bottom-0 z-10 p-3 sm:p-4">
+          <div className="flex items-end justify-between gap-3">
+            <div className="min-w-0">
+              <h3 className="line-clamp-1 text-[13px] font-medium tracking-[0.01em] text-white/95 drop-shadow-sm sm:text-sm">
+                {product.name}
+              </h3>
+              <p className="mt-1 text-[11px] text-white/75 tabular-nums">
+                <span className="font-medium text-white/95">{formatPrice(product.manualPrice)}</span>
+                <span className="ms-1">تومان</span>
+              </p>
+            </div>
+            {inCartQty > 0 ? (
+              <span className="shrink-0 rounded-full bg-white/18 px-2 py-1 text-[10px] text-white backdrop-blur tabular-nums">
+                {faNumber.format(inCartQty)}
+              </span>
+            ) : null}
+          </div>
+        </div>
+
+        <Link
+          href={href}
+          aria-label={product.name}
+          className="absolute inset-0 z-10 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
+        >
+          <span className="sr-only">مشاهده {product.name}</span>
+        </Link>
+      </div>
     </motion.article>
   );
 }

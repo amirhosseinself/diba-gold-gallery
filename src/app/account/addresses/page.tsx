@@ -11,9 +11,18 @@ export default function AddressesPage() {
         <span className="text-text-primary">آدرس‌ها</span>
       </nav>
       <h1 className="font-sans text-3xl text-text-primary">آدرس‌ها</h1>
-      <div className="mt-6 rounded-2xl border border-dashed border-border bg-surface p-8 text-center">
-        <p className="text-sm text-text-secondary">مدیریت آدرس‌ها در این مرحله به‌زودی فعال می‌شود.</p>
-        <Link href="/contact" className="mt-4 inline-flex text-sm font-medium text-deep-rose-gold hover:text-text-primary">تماس با پشتیبانی</Link>
+      <div className="mt-6 rounded-2xl border border-border bg-surface p-6 sm:p-8">
+        <p className="text-sm leading-7 text-text-secondary">
+          ذخیره و مدیریت چند آدرس در این بخش به‌زودی فعال می‌شود. فعلاً هنگام ثبت سفارش، آدرس و شهر را در مرحله تسویه‌حساب وارد کنید.
+        </p>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <Link href="/checkout" className="inline-flex h-11 items-center justify-center rounded-xl bg-deep-teal px-5 text-sm font-medium text-white transition-colors hover:bg-deep-rose-gold">
+            رفتن به تسویه‌حساب
+          </Link>
+          <Link href="/contact" className="inline-flex h-11 items-center justify-center rounded-xl border border-border px-5 text-sm font-medium text-text-primary transition-colors hover:border-accent hover:bg-bg-primary">
+            تماس با پشتیبانی
+          </Link>
+        </div>
       </div>
     </div>
   );

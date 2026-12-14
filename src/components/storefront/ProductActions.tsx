@@ -9,8 +9,10 @@ import type { Product } from "@/features/products/types";
 
 const faNumber = new Intl.NumberFormat("fa-IR");
 
+const MAX_CART_QTY = 10;
+
 export function ProductActions({ product }: { product: Product }) {
-  const { addItem } = useCart();
+  const { addItem, getQuantity } = useCart();
   const { isWishlisted, toggle } = useWishlist();
   const { show } = useToast();
   const wishlisted = isWishlisted(product.id);
@@ -59,6 +61,11 @@ export function ProductActions({ product }: { product: Product }) {
   }, []);
 
   function handleAdd() {
+    const current = getQuantity(product.id);
+    if (current >= MAX_CART_QTY) {
+      show("حداکثر تعداد این محصول در سبد خرید انتخاب شده است.");
+      return;
+    }
     addItem(product);
     show("به سبد خرید اضافه شد");
   }

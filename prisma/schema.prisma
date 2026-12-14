@@ -79,26 +79,37 @@ model CollectionProduct {
 }
 
 model Product {
-  id          String           @id @default(cuid())
-  categoryId  String
-  category    Category       @relation(fields: [categoryId], references: [id])
-  name        String
-  slug        String           @unique
-  description String?
-  purity      String           @default("18K")
-  grossWeight Decimal          @db.Decimal(10, 3)
-  stoneWeight Decimal?         @db.Decimal(10, 3)
-  netWeight   Decimal          @db.Decimal(10, 3)
-  manualPrice Decimal          @db.Decimal(18, 2)
-  makingPercent Decimal        @default(0) @db.Decimal(6, 2)
-  currency    String           @default("TOMAN")
-  isPublished Boolean          @default(false)
-  isAvailable Boolean          @default(true)
-  images      ProductImage[]
-  variants    ProductVariant[]
-  collections CollectionProduct[]
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
+  id                String              @id @default(cuid())
+  categoryId        String
+  category          Category            @relation(fields: [categoryId], references: [id])
+  name              String
+  slug              String              @unique
+  description       String?
+  purity            String              @default("18K")
+  grossWeight       Decimal             @db.Decimal(10, 3)
+  stoneWeight       Decimal?            @db.Decimal(10, 3)
+  netWeight         Decimal             @db.Decimal(10, 3)
+  /// manualPrice: fallback/manual TOMAN price. Used when pricingMode=manual or live inputs missing.
+  manualPrice       Decimal             @db.Decimal(18, 2)
+  /// makingPercent: اجرت ساخت (درصدی از ارزش طلای خام)
+  makingPercent     Decimal             @default(0) @db.Decimal(6, 2)
+  /// pricingMode: live = محاسبه لحظه‌ای از قیمت طلا، manual = قیمت دستی
+  pricingMode       String              @default("live")
+  /// سود گالری (درصد از ارزش طلای خام) - پیش‌فرض ۷٪
+  profitPercent     Decimal             @default(7) @db.Decimal(5, 2)
+  /// مالیات (درصد از اجرت ساخت + سود) - پیش‌فرض ۱۰٪
+  taxPercent        Decimal             @default(10) @db.Decimal(5, 2)
+  /// آخرین قیمت محاسبه‌شده لحظه‌ای (تومان) برای مرجع/نمایش ادمین
+  lastComputedPrice Decimal?            @db.Decimal(18, 2)
+  lastPricedAt      DateTime?
+  currency          String              @default("TOMAN")
+  isPublished       Boolean             @default(false)
+  isAvailable       Boolean             @default(true)
+  images            ProductImage[]
+  variants          ProductVariant[]
+  collections       CollectionProduct[]
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
 }
 
 model ProductImage {

@@ -3,7 +3,6 @@
 import { SafeImage } from "@/components/ui/SafeImage";
 import Link from "next/link";
 import { useCart } from "@/components/providers/CartProvider";
-import { useWishlist } from "@/components/providers/WishlistProvider";
 import { useToast } from "@/components/providers/ToastProvider";
 import { CartIcon } from "@/components/ui/icons";
 
@@ -11,7 +10,6 @@ const faNumber = new Intl.NumberFormat("fa-IR");
 
 export default function CartPage() {
   const { items, removeItem, updateQuantity, subtotal, clear } = useCart();
-  const { remove } = useWishlist();
   const { show } = useToast();
 
   if (items.length === 0) {
@@ -53,7 +51,7 @@ export default function CartPage() {
             >
               <SafeImage
                 src={item.product.imageUrl}
-                alt=""
+                alt={item.product.name}
                 width={96}
                 height={120}
                 className="h-[104px] w-[84px] shrink-0 rounded-xl object-cover sm:h-[120px] sm:w-[96px]"
@@ -96,7 +94,6 @@ export default function CartPage() {
                     type="button"
                     onClick={() => {
                       removeItem(item.product.id);
-                      remove(item.product.id);
                       show("محصول از سبد خرید حذف شد");
                     }}
                     className="text-[11px] text-text-secondary transition-colors duration-200 hover:text-error"
@@ -123,24 +120,27 @@ export default function CartPage() {
               </span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-text-secondary">هزینه ارسال</span>
-              <span className="font-medium text-text-primary">رایگان</span>
+              <span className="text-text-secondary">ارسال</span>
+              <span className="text-xs font-medium text-text-secondary">در مرحله بعد مشخص می‌شود</span>
             </div>
             <div className="flex items-center justify-between border-t border-border pt-3">
-              <span className="font-medium text-text-primary">مجموع</span>
+              <span className="font-medium text-text-primary">مبلغ قابل پرداخت (برآورد)</span>
               <span className="font-bold text-price tabular-nums">
                 {faNumber.format(subtotal)}
                 <span className="ms-1 text-[10px] font-normal text-text-secondary">تومان</span>
               </span>
             </div>
           </div>
+          <p className="mt-3 text-[11px] leading-6 text-text-secondary">
+            مبلغ نهایی هنگام ثبت سفارش بر اساس قیمت روز طلا و فرمول قیمت‌گذاری محاسبه می‌شود و پرداخت آنلاین انجام خواهد شد.
+          </p>
 
           <div className="mt-6 space-y-2.5">
             <Link
               href="/checkout"
               className="flex h-11 w-full items-center justify-center rounded-xl bg-deep-teal text-sm font-medium text-on-dark transition-colors duration-200 hover:bg-deep-rose-gold"
             >
-              ادامه سفارش
+              ادامه و ثبت سفارش
             </Link>
             <button
               type="button"
@@ -148,7 +148,7 @@ export default function CartPage() {
                 clear();
                 show("سبد خرید خالی شد");
               }}
-              className="flex h-11 w-full items-center justify-center rounded-xl border border-border text-sm text-text-primary transition-colors duration-200 hover:bg-bg-primary"
+              className="flex h-10 w-full items-center justify-center rounded-xl border border-border text-xs text-text-secondary transition-colors duration-200 hover:border-error/40 hover:text-error"
             >
               خالی کردن سبد
             </button>

@@ -1,10 +1,10 @@
-﻿"use server";
+"use server";
 
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getGold18kPricePerGram } from "@/lib/market-prices";
-import { calcProductPrice, roundToman } from "@/lib/pricing";
+import { calcProductPrice, roundToman, DEFAULT_PROFIT_PERCENT, DEFAULT_TAX_PERCENT } from "@/lib/pricing";
 import { requireAdmin } from "@/lib/auth";
 
 export type ProductActionState = { error?: string };
@@ -18,6 +18,9 @@ type ParsedProduct = {
   netWeight: number;
   stoneWeight: number | null;
   makingPercent: number;
+  profitPercent: number;
+  taxPercent: number;
+  pricingMode: "live" | "manual";
   description: string | null;
   manualPriceInput: number;
   imageUrls: string[];
@@ -53,23 +56,32 @@ function parseProduct(formData: FormData): { data?: ParsedProduct; error?: strin
   const stoneWeightRaw = String(formData.get("stoneWeight") ?? "").trim();
   const stoneWeight = stoneWeightRaw === "" ? null : parseNumber(formData.get("stoneWeight"));
   const makingPercent = parseNumber(formData.get("makingPercent"));
+  const profitPercentRaw = String(formData.get("profitPercent") ?? "").trim();
+  const taxPercentRaw = String(formData.get("taxPercent") ?? "").trim();
+  const profitPercent = profitPercentRaw === "" ? DEFAULT_PROFIT_PERCENT : parseNumber(formData.get("profitPercent"));
+  const taxPercent = taxPercentRaw === "" ? DEFAULT_TAX_PERCENT : parseNumber(formData.get("taxPercent"));
+  const pricingMode = String(formData.get("pricingMode") ?? "live") === "manual" ? "manual" : "live";
   const manualPriceInput = parseNumber(formData.get("manualPrice"));
   const imageUrls = parseImages(formData.get("imageUrls"));
   const isPublished = formData.get("isPublished") === "on";
   const isAvailable = formData.get("isAvailable") === "on";
 
   if (!name) return { error: "نام محصول الزامی است." };
-  if (!slug) return { error: "اسلاگ محصول الزامی است." };
+  if (!slug) return { error: "اسلاگ الزامی است." };
   if (!validateSlug(slug)) {
-    return { error: "اسلاگ فقط می‌تواند شامل حروف انگلیسی کوچک، عدد و خط تیره باشد (مثال: gold-necklace)." };
+    return { error: "اسلاگ فقط باید شامل حروف انگلیسی کوچک، عدد و خط تیره باشد (مثال: gold-necklace)." };
   }
-  if (!categoryId) return { error: "دسته‌بندی محصول را انتخاب کنید." };
-  if (netWeight <= 0) return { error: "وزن خالص طلا باید بزرگ‌تر از صفر باشد." };
+  if (!categoryId) return { error: "دسته‌بندی را انتخاب کنید." };
+  if (netWeight <= 0) return { error: "وزن خالص باید بزرگ‌تر از صفر باشد." };
   if (grossWeight <= 0) return { error: "وزن ناخالص باید بزرگ‌تر از صفر باشد." };
   if (grossWeight < netWeight) return { error: "وزن ناخالص نمی‌تواند کمتر از وزن خالص باشد." };
-  if (makingPercent < 0) return { error: "درصد اجرت ساخت نمی‌تواند منفی باشد." };
-  if (makingPercent === 0 && manualPriceInput <= 0) {
-    return { error: "اگر درصد اجرت ساخت صفر است، قیمت دستی را وارد کنید." };
+  if (makingPercent < 0) return { error: "درصد اجرت نمی‌تواند منفی باشد." };
+  if (profitPercent < 0 || taxPercent < 0) return { error: "درصد سود یا مالیات نمی‌تواند منفی باشد." };
+  if (pricingMode === "manual" && manualPriceInput <= 0) {
+    return { error: "در حالت قیمت دستی، مبلغ قیمت دستی را وارد کنید." };
+  }
+  if (pricingMode === "live" && netWeight <= 0) {
+    return { error: "برای قیمت‌گذاری لحظه‌ای وزن خالص الزامی است." };
   }
 
   return {
@@ -82,6 +94,9 @@ function parseProduct(formData: FormData): { data?: ParsedProduct; error?: strin
       netWeight,
       stoneWeight,
       makingPercent,
+      profitPercent,
+      taxPercent,
+      pricingMode,
       description,
       manualPriceInput,
       imageUrls,
@@ -91,17 +106,29 @@ function parseProduct(formData: FormData): { data?: ParsedProduct; error?: strin
   };
 }
 
-async function resolvePrice(data: ParsedProduct): Promise<number> {
+async function resolvePrice(data: ParsedProduct): Promise<{ manualPrice: number; lastComputedPrice: number | null; lastPricedAt: Date | null }> {
   const goldPerGram = await getGold18kPricePerGram();
-  if (goldPerGram && data.makingPercent > 0) {
+
+  if (data.pricingMode === "live" && goldPerGram && data.netWeight > 0) {
     const computed = calcProductPrice({
       goldPerGram,
       weightGram: data.netWeight,
       makingPercent: data.makingPercent,
+      profitPercent: data.profitPercent,
+      taxPercent: data.taxPercent,
     });
-    return roundToman(computed.total);
+    const total = roundToman(computed.total);
+    return { manualPrice: total, lastComputedPrice: total, lastPricedAt: new Date() };
   }
-  return Math.round(data.manualPriceInput);
+
+  // Fallback: keep manual price (or previous manual input)
+  const manual = Math.round(data.manualPriceInput);
+  if (data.pricingMode === "live" && manual > 0) {
+    // Live mode but gold price unavailable now; keep manual as fallback display price.
+    return { manualPrice: manual, lastComputedPrice: null, lastPricedAt: null };
+  }
+
+  return { manualPrice: manual, lastComputedPrice: null, lastPricedAt: null };
 }
 
 function duplicateSlugError(error: unknown): boolean {
@@ -116,7 +143,7 @@ export async function createProduct(
   const { data, error } = parseProduct(formData);
   if (!data) return { error: error ?? "اطلاعات محصول معتبر نیست." };
 
-  const manualPrice = await resolvePrice(data);
+  const price = await resolvePrice(data);
   let createdId: string | null = null;
 
   try {
@@ -131,7 +158,12 @@ export async function createProduct(
         netWeight: data.netWeight,
         stoneWeight: data.stoneWeight,
         makingPercent: data.makingPercent,
-        manualPrice,
+        profitPercent: data.profitPercent,
+        taxPercent: data.taxPercent,
+        pricingMode: data.pricingMode,
+        manualPrice: price.manualPrice,
+        lastComputedPrice: price.lastComputedPrice,
+        lastPricedAt: price.lastPricedAt,
         isPublished: data.isPublished,
         isAvailable: data.isAvailable,
         images: {
@@ -148,10 +180,10 @@ export async function createProduct(
   } catch (e) {
     if (duplicateSlugError(e)) return { error: "این اسلاگ قبلاً برای محصول دیگری استفاده شده است." };
     console.error("createProduct failed", e);
-    return { error: "ذخیره محصول ناموفق بود. دوباره تلاش کنید." };
+    return { error: "خطا در ایجاد محصول. لطفاً دوباره تلاش کنید." };
   }
 
-  if (!createdId) return { error: "ذخیره محصول ناموفق بود. دوباره تلاش کنید." };
+  if (!createdId) return { error: "خطا در ایجاد محصول. لطفاً دوباره تلاش کنید." };
 
   revalidatePath("/admin/products");
   revalidatePath("/products");
@@ -168,7 +200,7 @@ export async function updateProduct(
   const { data, error } = parseProduct(formData);
   if (!data) return { error: error ?? "اطلاعات محصول معتبر نیست." };
 
-  const manualPrice = await resolvePrice(data);
+  const price = await resolvePrice(data);
 
   try {
     const current = await prisma.product.findUnique({
@@ -190,7 +222,12 @@ export async function updateProduct(
           netWeight: data.netWeight,
           stoneWeight: data.stoneWeight,
           makingPercent: data.makingPercent,
-          manualPrice,
+          profitPercent: data.profitPercent,
+          taxPercent: data.taxPercent,
+          pricingMode: data.pricingMode,
+          manualPrice: price.manualPrice,
+          lastComputedPrice: price.lastComputedPrice,
+          lastPricedAt: price.lastPricedAt,
           isPublished: data.isPublished,
           isAvailable: data.isAvailable,
         },
@@ -224,7 +261,7 @@ export async function updateProduct(
   } catch (e) {
     if (duplicateSlugError(e)) return { error: "این اسلاگ قبلاً برای محصول دیگری استفاده شده است." };
     console.error("updateProduct failed", e);
-    return { error: "ذخیره تغییرات ناموفق بود. دوباره تلاش کنید." };
+    return { error: "خطا در ویرایش محصول. لطفاً دوباره تلاش کنید." };
   }
 
   redirect(`/admin/products/${id}/edit?saved=1`);

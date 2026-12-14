@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -30,7 +30,7 @@ export function GoldTradeForm({ products }: Props) {
     const note = String(fd.get("note") || "").trim();
 
     if (!name || !phone) {
-      toast.error("نام و شماره موبایل را وارد کنید.");
+      toast.error("نام و شماره تماس را وارد کنید.");
       return;
     }
     if (!selected) {
@@ -47,7 +47,7 @@ export function GoldTradeForm({ products }: Props) {
       });
       const quote = await quoteRes.json().catch(() => ({}));
       if (!quoteRes.ok || !quote?.ok) {
-        throw new Error(quote?.error || "موجودی/قیمت قابل تأیید نیست.");
+        throw new Error(quote?.error || "موجودی/قیمت این کالا تغییر کرده است.");
       }
 
       const res = await fetch("/api/gold-trade/checkout", {
@@ -63,11 +63,11 @@ export function GoldTradeForm({ products }: Props) {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data?.redirectUrl) {
-        throw new Error(data?.error || "خطا در انتقال به درگاه پرداخت.");
+        throw new Error(data?.error || "خطا در ایجاد درخواست پرداخت.");
       }
       window.location.href = data.redirectUrl as string;
-    } catch (err: any) {
-      toast.error(err?.message || "ثبت خرید ناموفق بود.");
+    } catch (err: unknown) {
+      toast.error((err instanceof Error ? err.message : "") || "خطا در ثبت درخواست خرید.");
       setPending(false);
     }
   }
@@ -75,7 +75,7 @@ export function GoldTradeForm({ products }: Props) {
   return (
     <form onSubmit={onSubmit} className="space-y-4 rounded-2xl border border-border bg-surface p-5 sm:p-6">
       <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-6 text-amber-800">
-        این فرم فقط برای <span className="font-semibold">خرید از دیبا</span> است. قبل از پرداخت، موجودی و قیمت لحظه‌ای بررسی می‌شود.
+        این بخش فقط برای <span className="font-semibold">خرید شمش و سکه</span> است. قبل از انتقال به پرداخت، موجودی و قیمت لحظه‌ای بررسی می‌شود.
       </div>
 
       <label className="block">
@@ -84,14 +84,14 @@ export function GoldTradeForm({ products }: Props) {
           <optgroup label="سکه">
             {products.filter((p) => p.kind === "coin").map((p) => (
               <option key={p.id} value={p.id} disabled={!p.isActive || p.stock <= 0}>
-                {p.label} — {fa.format(p.weightGram)} گرم {(!p.isActive || p.stock <= 0) ? "(ناموجود)" : `(موجودی ${fa.format(p.stock)})`}
+                {p.label} - {fa.format(p.weightGram)} گرم {(!p.isActive || p.stock <= 0) ? "(ناموجود)" : `(موجودی ${fa.format(p.stock)})`}
               </option>
             ))}
           </optgroup>
           <optgroup label="شمش طلا">
             {products.filter((p) => p.kind === "bullion").map((p) => (
               <option key={p.id} value={p.id} disabled={!p.isActive || p.stock <= 0}>
-                {p.label} — {fa.format(p.weightGram)} گرم {(!p.isActive || p.stock <= 0) ? "(ناموجود)" : `(موجودی ${fa.format(p.stock)})`}
+                {p.label} - {fa.format(p.weightGram)} گرم {(!p.isActive || p.stock <= 0) ? "(ناموجود)" : `(موجودی ${fa.format(p.stock)})`}
               </option>
             ))}
           </optgroup>
@@ -114,7 +114,7 @@ export function GoldTradeForm({ products }: Props) {
         <div className="block">
           <span className="mb-2 block text-sm font-medium text-text-primary">وزن کل</span>
           <div className={`${field} flex items-center bg-bg-primary/60`}>
-            <span className="tabular-nums">{selected ? fa.format(selected.weightGram * Math.max(1, quantity)) : "—"}</span>
+            <span className="tabular-nums">{selected ? fa.format(selected.weightGram * Math.max(1, quantity)) : "-"}</span>
             <span className="mr-1 text-text-secondary">گرم</span>
           </div>
         </div>
@@ -124,18 +124,18 @@ export function GoldTradeForm({ products }: Props) {
         <div className="flex items-center justify-between gap-3 text-sm">
           <span className="text-text-secondary">موجودی</span>
           <span className={`font-medium tabular-nums ${outOfStock ? "text-red-600" : "text-emerald-700"}`}>
-            {selected ? (selected.stock > 0 ? `${fa.format(selected.stock)} عدد` : "ناموجود") : "—"}
+            {selected ? (selected.stock > 0 ? `${fa.format(selected.stock)} عدد` : "ناموجود") : "-"}
           </span>
         </div>
         <div className="mt-2 flex items-center justify-between gap-3 text-sm">
           <span className="text-text-secondary">قیمت واحد (لحظه‌ای)</span>
-          <span className="font-medium tabular-nums text-text-primary">{selected?.unitPrice ? `${fa.format(selected.unitPrice)} تومان` : "ناموجود"}</span>
+          <span className="font-medium tabular-nums text-text-primary">{selected?.unitPrice ? `${fa.format(selected.unitPrice)} تومان` : "نامشخص"}</span>
         </div>
         <div className="mt-2 flex items-center justify-between gap-3 text-sm">
           <span className="text-text-secondary">مبلغ قابل پرداخت</span>
-          <span className="font-semibold tabular-nums text-price">{total ? `${fa.format(total)} تومان` : "—"}</span>
+          <span className="font-semibold tabular-nums text-price">{total ? `${fa.format(total)} تومان` : "-"}</span>
         </div>
-        <p className="mt-2 text-[11px] leading-6 text-text-secondary">قبل از انتقال به درگاه، موجودی و قیمت دوباره بررسی می‌شود.</p>
+        <p className="mt-2 text-[11px] leading-6 text-text-secondary">قبل از انتقال به پرداخت، موجودی و قیمت مجدداً بررسی می‌شود.</p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -144,20 +144,20 @@ export function GoldTradeForm({ products }: Props) {
           <input name="name" required className={field} placeholder="نام شما" autoComplete="name" />
         </label>
         <label className="block">
-          <span className="mb-2 block text-sm font-medium text-text-primary">شماره موبایل <span className="text-error">*</span></span>
+          <span className="mb-2 block text-sm font-medium text-text-primary">شماره تماس <span className="text-error">*</span></span>
           <input name="phone" required inputMode="tel" dir="ltr" className={`${field} text-left`} placeholder="0912..." autoComplete="tel" />
         </label>
       </div>
 
       <label className="block">
         <span className="mb-2 block text-sm font-medium text-text-primary">توضیحات (اختیاری)</span>
-        <textarea name="note" rows={3} className={field} placeholder="زمان مدنظر، شهر تحویل یا توضیح تکمیلی..." />
+        <textarea name="note" rows={3} className={field} placeholder="توضیح یا درخواست شما..." />
       </label>
 
       <button type="submit" disabled={pending || outOfStock || !selected?.unitPrice} className="inline-flex h-12 w-full items-center justify-center rounded-xl bg-deep-teal px-6 text-sm font-medium text-white transition-colors hover:bg-deep-rose-gold disabled:opacity-60">
-        {pending ? "در حال انتقال به درگاه..." : "پرداخت"}
+        {pending ? "در حال انتقال به پرداخت..." : "ادامه و پرداخت آنلاین"}
       </button>
-      <p className="text-[11px] leading-6 text-text-secondary">در صورت ناموجود بودن یا تغییر قیمت لحظه‌ای، پرداخت انجام نمی‌شود و پیام خطا نمایش داده می‌شود.</p>
+      <p className="text-[11px] leading-6 text-text-secondary">در حال حاضر درگاه بانکی واقعی متصل نیست؛ پرداخت به‌صورت آنلاین در محیط تست انجام می‌شود و بعداً به درگاه بانکی متصل خواهد شد.</p>
     </form>
   );
 }

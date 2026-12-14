@@ -1,4 +1,4 @@
-﻿export type OrderStatus = "pending" | "processing" | "shipped" | "delivered" | "cancelled";
+export type OrderStatus = "pending" | "processing" | "shipped" | "delivered" | "cancelled";
 
 export const ORDER_STATUS_FLOW: OrderStatus[] = [
   "pending",
@@ -8,18 +8,18 @@ export const ORDER_STATUS_FLOW: OrderStatus[] = [
 ];
 
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
-  pending: "دریافت شد",
+  pending: "در انتظار بررسی",
   processing: "در حال آماده‌سازی",
-  shipped: "ارسال شد",
-  delivered: "تحویل شد",
-  cancelled: "لغو شد",
+  shipped: "ارسال شده",
+  delivered: "تحویل داده شده",
+  cancelled: "لغو شده",
 };
 
 export const ORDER_STATUS_DESCRIPTIONS: Record<OrderStatus, string> = {
-  pending: "سفارش شما ثبت شده و در انتظار بررسی است.",
+  pending: "سفارش ثبت شده و در انتظار بررسی است.",
   processing: "سفارش در حال آماده‌سازی و بسته‌بندی است.",
   shipped: "سفارش ارسال شده و در مسیر تحویل است.",
-  delivered: "سفارش با موفقیت تحویل داده شد.",
+  delivered: "سفارش با موفقیت تحویل داده شده است.",
   cancelled: "این سفارش لغو شده است.",
 };
 

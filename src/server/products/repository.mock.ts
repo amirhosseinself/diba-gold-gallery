@@ -15,6 +15,10 @@ function mapImages(images: Array<{ id: string; url: string; alt: string | null }
   }));
 }
 
+function asPricingMode(value: unknown): "live" | "manual" {
+  return value === "manual" ? "manual" : "live";
+}
+
 export async function getCatalogProducts(): Promise<Product[]> {
   if (isMockMode()) {
     const { mockProducts } = await import("@/features/products/mock");
@@ -42,6 +46,10 @@ export async function getCatalogProducts(): Promise<Product[]> {
       netWeight: Number(p.netWeight),
       makingChargePercent: p.makingPercent == null ? undefined : Number(p.makingPercent),
       manualPrice: Number(p.manualPrice),
+      pricingMode: asPricingMode((p as { pricingMode?: unknown }).pricingMode),
+      profitPercent: (p as { profitPercent?: unknown }).profitPercent == null ? undefined : Number((p as { profitPercent?: unknown }).profitPercent),
+      taxPercent: (p as { taxPercent?: unknown }).taxPercent == null ? undefined : Number((p as { taxPercent?: unknown }).taxPercent),
+      computedPrice: (p as { lastComputedPrice?: unknown }).lastComputedPrice == null ? undefined : Number((p as { lastComputedPrice?: unknown }).lastComputedPrice),
       currency: "TOMAN",
       imageUrl: p.images[0]?.url ?? "/placeholder-jewelry.svg",
       images: mapImages(p.images),
@@ -99,6 +107,10 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
       netWeight: Number(p.netWeight),
       makingChargePercent: p.makingPercent == null ? undefined : Number(p.makingPercent),
       manualPrice: Number(p.manualPrice),
+      pricingMode: asPricingMode((p as { pricingMode?: unknown }).pricingMode),
+      profitPercent: (p as { profitPercent?: unknown }).profitPercent == null ? undefined : Number((p as { profitPercent?: unknown }).profitPercent),
+      taxPercent: (p as { taxPercent?: unknown }).taxPercent == null ? undefined : Number((p as { taxPercent?: unknown }).taxPercent),
+      computedPrice: (p as { lastComputedPrice?: unknown }).lastComputedPrice == null ? undefined : Number((p as { lastComputedPrice?: unknown }).lastComputedPrice),
       currency: "TOMAN",
       imageUrl: p.images[0]?.url ?? "/placeholder-jewelry.svg",
       images: mapImages(p.images),

@@ -1,4 +1,4 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getGoldMarketSnapshot } from "@/lib/market-prices";
 import { getGoldTradeProducts } from "@/lib/gold-trade";
@@ -14,7 +14,7 @@ export async function POST(req: NextRequest) {
     const note = String(body?.note ?? "").trim().slice(0, 1000) || null;
 
     if (!name || !phone) {
-      return NextResponse.json({ error: "نام و شماره موبایل الزامی است." }, { status: 400 });
+      return NextResponse.json({ error: "نام و شماره تماس الزامی است." }, { status: 400 });
     }
 
     const market = await getGoldMarketSnapshot();
@@ -87,8 +87,8 @@ export async function POST(req: NextRequest) {
       orderNumber: result.order.orderNumber,
       amount: result.total,
     });
-  } catch (e: any) {
-    const msg = String(e?.message ?? "");
+  } catch (e: unknown) {
+    const msg = e instanceof Error ? e.message : String(e ?? "");
     if (msg.startsWith("OUT_OF_STOCK")) {
       const stock = msg.split(":")[1];
       return NextResponse.json({ error: `موجودی کافی نیست.${stock ? ` موجودی فعلی: ${stock} عدد.` : ""}` }, { status: 409 });
@@ -97,6 +97,6 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "این کالا در حال حاضر قابل خرید نیست." }, { status: 400 });
     }
     console.error("gold-trade checkout error", e);
-    return NextResponse.json({ error: "خطا در شروع پرداخت. لطفاً دوباره تلاش کنید." }, { status: 500 });
+    return NextResponse.json({ error: "خطا در ایجاد سفارش. لطفاً دوباره تلاش کنید." }, { status: 500 });
   }
 }

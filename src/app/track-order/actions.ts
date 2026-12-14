@@ -22,7 +22,7 @@ const ARABIC_DIGITS = "٠١٢٣٤٥٦٧٨٩";
 
 function normalizePhone(value: string): string {
   const digits = value
-    .replace(/[^\d۰-۹٠-٩]/g, "")
+    .replace(/[^0-9۰-۹٠-٩]/g, "")
     .replace(/[۰-۹]/g, (d) => String(PERSIAN_DIGITS.indexOf(d)))
     .replace(/[٠-٩]/g, (d) => String(ARABIC_DIGITS.indexOf(d)));
   if (digits.startsWith("0098")) return "0" + digits.slice(4);
@@ -41,9 +41,6 @@ export async function lookupOrder(_: TrackOrderResult | null, formData: FormData
   if (!orderNumber || !phone) {
     return { ok: false, message: "شماره سفارش و شماره موبایل را وارد کنید." };
   }
-  if (phone.length < 10) {
-    return { ok: false, message: "شماره موبایل معتبر نیست." };
-  }
 
   const order = await prisma.order.findUnique({
     where: { orderNumber },
@@ -52,23 +49,24 @@ export async function lookupOrder(_: TrackOrderResult | null, formData: FormData
       createdAt: true,
       status: true,
       paymentStatus: true,
-      guestPhone: true,
       total: true,
+      guestPhone: true,
+      user: { select: { phone: true } },
       _count: { select: { items: true } },
     },
   });
 
-  if (!order || normalizePhone(order.guestPhone ?? "") !== phone) {
-    return { ok: false, message: "سفارشی با این مشخصات پیدا نشد. شماره سفارش و موبایل را بررسی کنید." };
+  const ownerPhone = normalizePhone(order?.guestPhone || order?.user?.phone || "");
+  if (!order || !ownerPhone || ownerPhone !== phone) {
+    return { ok: false, message: "سفارشی با این مشخصات پیدا نشد." };
   }
 
-  const status = normalizeOrderStatus(order.status);
   return {
     ok: true,
     order: {
       orderNumber: order.orderNumber,
       createdAt: order.createdAt.toISOString(),
-      status,
+      status: normalizeOrderStatus(order.status),
       paymentStatus: order.paymentStatus.toLowerCase() === "paid" ? "paid" : "unpaid",
       itemCount: order._count.items,
       total: Math.round(Number(order.total)),

@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { ClearCartOnSuccess } from "@/components/cart/ClearCartOnSuccess";
 import { useSearchParams } from "next/navigation";
 import { lookupOrder, type TrackOrderResult } from "./actions";
 import {
@@ -17,10 +18,24 @@ function formatDate(iso: string) {
 export function TrackOrderForm() {
   const sp = useSearchParams();
   const initialOrder = sp.get("orderNumber") ?? "";
+  const paid = sp.get("paid");
+  const payment = sp.get("payment");
   const [state, action, pending] = useActionState<TrackOrderResult | null, FormData>(lookupOrder, null);
 
   return (
     <div className="space-y-6">
+      {paid === "1" ? <ClearCartOnSuccess /> : null}
+      {paid === "1" ? (
+        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+          پرداخت با موفقیت ثبت شد. جزئیات سفارش در زیر قابل مشاهده است.
+        </div>
+      ) : null}
+      {payment === "failed" ? (
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          پرداخت انجام نشد یا لغو شد. اگر مبلغی کسر شده باشد، با پشتیبانی تماس بگیرید.
+        </div>
+      ) : null}
+
       <form action={action} className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
@@ -52,7 +67,7 @@ export function TrackOrderForm() {
         </div>
 
         <p className="mt-4 text-xs leading-6 text-text-secondary">
-          برای حفظ حریم خصوصی، اطلاعات تماس کامل سفارش نمایش داده نمی‌شود.
+          برای حفظ حریم خصوصی، اطلاعات کامل سفارش نمایش داده نمی‌شود.
         </p>
 
         {state && !state.ok ? (
@@ -96,15 +111,14 @@ export function TrackOrderForm() {
             </div>
             <div className="rounded-xl bg-bg-primary px-4 py-3">
               <p className="text-[11px] text-text-secondary">مبلغ کل</p>
-              <p className="mt-1 text-sm font-medium text-price tabular-nums">{new Intl.NumberFormat("fa-IR").format(state.order.total)} <span className="text-xs font-normal text-text-secondary">تومان</span></p>
+              <p className="mt-1 text-sm font-medium text-price tabular-nums">{new Intl.NumberFormat("fa-IR").format(state.order.total)} تومان</p>
             </div>
           </div>
 
           <div className="mt-6">
-            <h3 className="text-sm font-semibold text-text-primary">روند وضعیت</h3>
-            <p className="mt-2 text-sm leading-7 text-text-secondary">{ORDER_STATUS_DESCRIPTIONS[state.order.status]}</p>
-            <ol className="mt-5 space-y-4">
-              {orderStatusSteps(state.order.status).map((step, index) => {
+            <h3 className="text-sm font-semibold text-text-primary">مراحل سفارش</h3>
+            <ol className="mt-4 space-y-4">
+              {orderStatusSteps(state.order.status).map((step, index, arr) => {
                 const done = step.state === "done";
                 const current = step.state === "current";
                 const cancelled = step.state === "cancelled";
@@ -125,7 +139,7 @@ export function TrackOrderForm() {
                       >
                         {done ? "✓" : cancelled ? "×" : new Intl.NumberFormat("fa-IR").format(index + 1)}
                       </span>
-                      {index < orderStatusSteps(state.order.status).length - 1 ? <span className={`mt-1 h-full min-h-6 w-px ${done ? "bg-emerald-200" : "bg-border"}`} /> : null}
+                      {index < arr.length - 1 ? <span className={`mt-1 h-full min-h-6 w-px ${done ? "bg-emerald-200" : "bg-border"}`} /> : null}
                     </div>
                     <div className="pb-1">
                       <p className={`text-sm font-medium ${current || done || cancelled ? "text-text-primary" : "text-text-secondary"}`}>
@@ -140,8 +154,8 @@ export function TrackOrderForm() {
             </ol>
           </div>
 
-          <p className="mt-6 rounded-xl bg-bg-primary px-4 py-3 text-xs leading-6 text-text-secondary">
-            اگر درباره این سفارش سوال دارید، با پشتیبانی دیبا تماس بگیرید و شماره سفارش را اعلام کنید.
+          <p className="mt-6 rounded-xl border border-border bg-bg-primary px-4 py-3 text-xs leading-6 text-text-secondary">
+            {ORDER_STATUS_DESCRIPTIONS[state.order.status]}
           </p>
         </section>
       ) : null}
