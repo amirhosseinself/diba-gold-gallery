@@ -50,15 +50,7 @@ export default async function OrderDetailPage({
   const hasShipping = Boolean(shippingCity || shippingAddress || postalCode || note);
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-      <nav aria-label="مسیر صفحه" className="mb-6 text-xs text-text-secondary">
-        <Link href="/account" className="hover:text-deep-rose-gold">حساب کاربری</Link>
-        <span aria-hidden="true"> / </span>
-        <Link href="/account/orders" className="hover:text-deep-rose-gold">سفارش‌ها</Link>
-        <span aria-hidden="true"> / </span>
-        <span className="text-text-primary tabular-nums">{order.orderNumber}</span>
-      </nav>
-
+    <div className="mx-auto max-w-4xl">
       {sp.payment === "paid" ? (
         <div className="mb-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
           پرداخت با موفقیت انجام شد. وضعیت سفارش به‌روزرسانی شد.
@@ -70,7 +62,7 @@ export default async function OrderDetailPage({
         </div>
       ) : null}
 
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="mt-2 flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-[11px] tracking-[0.18em] text-text-secondary">جزئیات سفارش</p>
           <h1 className="mt-2 font-sans text-3xl text-text-primary">

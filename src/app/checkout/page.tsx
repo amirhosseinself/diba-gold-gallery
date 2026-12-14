@@ -11,7 +11,14 @@ export default async function CheckoutPage() {
   const session = await getServerSession(authOptions);
   const phone = session?.user?.phone ?? "";
   const user = phone
-    ? await prisma.user.findUnique({ where: { phone }, select: { name: true, phone: true } })
+    ? await prisma.user.findUnique({
+        where: { phone },
+        select: {
+          name: true,
+          phone: true,
+          addresses: { orderBy: [{ isDefault: "desc" }, { createdAt: "desc" }] },
+        },
+      })
     : null;
 
   return (
@@ -29,7 +36,22 @@ export default async function CheckoutPage() {
         </p>
       ) : null}
       <div className="mt-6">
-        <CheckoutForm initialName={user?.name ?? ""} initialPhone={user?.phone ?? ""} isLoggedIn={Boolean(user)} />
+        <CheckoutForm
+          initialName={user?.name ?? ""}
+          initialPhone={user?.phone ?? ""}
+          isLoggedIn={Boolean(user)}
+          addresses={(user?.addresses ?? []).map((a) => ({
+            id: a.id,
+            title: a.title,
+            recipient: a.recipient,
+            phone: a.phone,
+            province: a.province,
+            city: a.city,
+            street: a.street,
+            postalCode: a.postalCode,
+            isDefault: a.isDefault,
+          }))}
+        />
       </div>
     </div>
   );

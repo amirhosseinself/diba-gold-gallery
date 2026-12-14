@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useCart } from "@/components/providers/CartProvider";
 import { placeOrder } from "./actions";
 import Link from "next/link";
@@ -8,22 +8,58 @@ import { useSearchParams } from "next/navigation";
 
 const fa = new Intl.NumberFormat("fa-IR");
 
+type SavedAddress = {
+  id: string;
+  title: string | null;
+  recipient: string;
+  phone: string;
+  province: string;
+  city: string;
+  street: string;
+  postalCode: string | null;
+  isDefault: boolean;
+};
+
 export function CheckoutForm({
   initialName,
   initialPhone,
   isLoggedIn,
+  addresses = [],
 }: {
   initialName?: string;
   initialPhone?: string;
   isLoggedIn?: boolean;
+  addresses?: SavedAddress[];
 }) {
   const { items, subtotal } = useCart();
   const [pending, setPending] = useState(false);
   const sp = useSearchParams();
   const error = sp.get("error");
 
-  const cartItems = items.map((i) => ({ productId: i.product.id, quantity: i.quantity }));
+  const defaultAddress = addresses.find((a) => a.isDefault) ?? addresses[0];
+  const [selectedAddressId, setSelectedAddressId] = useState(defaultAddress?.id ?? "");
+  const [name, setName] = useState(initialName ?? defaultAddress?.recipient ?? "");
+  const [phone, setPhone] = useState(initialPhone ?? defaultAddress?.phone ?? "");
+  const [city, setCity] = useState(defaultAddress?.city ?? "");
+  const [address, setAddress] = useState(
+    defaultAddress ? [defaultAddress.province, defaultAddress.street].filter(Boolean).join("، ") : ""
+  );
+  const [postalCode, setPostalCode] = useState(defaultAddress?.postalCode ?? "");
+  const [note, setNote] = useState("");
+
+  const cartItems = useMemo(() => items.map((i) => ({ productId: i.product.id, quantity: i.quantity })), [items]);
   const disabled = pending || cartItems.length === 0;
+
+  function applyAddress(id: string) {
+    setSelectedAddressId(id);
+    const a = addresses.find((x) => x.id === id);
+    if (!a) return;
+    setName(a.recipient || name);
+    setPhone(a.phone || phone);
+    setCity(a.city || "");
+    setAddress([a.province, a.street].filter(Boolean).join("، "));
+    setPostalCode(a.postalCode ?? "");
+  }
 
   return (
     <form
@@ -59,12 +95,39 @@ export function CheckoutForm({
         پرداخت به‌صورت <span className="font-medium text-text-primary">آنلاین</span> انجام می‌شود. در حال حاضر درگاه بانکی واقعی متصل نیست و پرداخت در محیط تست انجام خواهد شد؛ پس از اتصال درگاه، همین مسیر پرداخت آنلاین بانکی فعال می‌شود.
       </div>
 
+      {addresses.length > 0 ? (
+        <div className="rounded-xl border border-border bg-bg-primary/50 p-4">
+          <label htmlFor="saved-address" className="mb-2 block text-sm font-medium text-text-primary">انتخاب از آدرس‌های ذخیره‌شده</label>
+          <select
+            id="saved-address"
+            value={selectedAddressId}
+            onChange={(e) => applyAddress(e.target.value)}
+            className="h-11 w-full rounded-xl border border-border bg-white px-3 text-sm text-text-primary outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/10"
+          >
+            <option value="">انتخاب آدرس...</option>
+            {addresses.map((a) => (
+              <option key={a.id} value={a.id}>
+                {(a.title ? a.title + " — " : "") + a.city + "، " + a.street}
+              </option>
+            ))}
+          </select>
+          <p className="mt-2 text-[11px] text-text-secondary">
+            می‌توانید آدرس‌ها را در <Link href="/account/addresses" className="text-deep-rose-gold hover:text-text-primary">حساب کاربری</Link> مدیریت کنید.
+          </p>
+        </div>
+      ) : isLoggedIn ? (
+        <div className="rounded-xl border border-border bg-bg-primary/50 px-4 py-3 text-xs text-text-secondary">
+          برای خرید سریع‌تر، می‌توانید از <Link href="/account/addresses" className="font-medium text-deep-rose-gold hover:text-text-primary">بخش آدرس‌ها</Link> یک آدرس ذخیره کنید.
+        </div>
+      ) : null}
+
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2">
           <label className="mb-2 block text-sm font-medium text-text-primary">نام و نام خانوادگی <span className="text-error">*</span></label>
           <input
             name="guestName"
-            defaultValue={initialName ?? ""}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
             required
             className="h-12 w-full rounded-xl border border-border bg-white px-3 text-sm text-text-primary outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/10"
             placeholder="نام خود را وارد کنید"
@@ -75,7 +138,8 @@ export function CheckoutForm({
           <label className="mb-2 block text-sm font-medium text-text-primary">شماره موبایل <span className="text-error">*</span></label>
           <input
             name="guestPhone"
-            defaultValue={initialPhone ?? ""}
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
             required
             dir="ltr"
             inputMode="tel"
@@ -90,6 +154,8 @@ export function CheckoutForm({
           <label className="mb-2 block text-sm font-medium text-text-primary">شهر <span className="text-error">*</span></label>
           <input
             name="shippingCity"
+            value={city}
+            onChange={(e) => setCity(e.target.value)}
             required
             className="h-12 w-full rounded-xl border border-border bg-white px-3 text-sm text-text-primary outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/10"
             placeholder="نام شهر"
@@ -101,6 +167,8 @@ export function CheckoutForm({
         <label className="mb-2 block text-sm font-medium text-text-primary">آدرس کامل <span className="text-error">*</span></label>
         <textarea
           name="shippingAddress"
+          value={address}
+          onChange={(e) => setAddress(e.target.value)}
           rows={4}
           required
           className="w-full rounded-xl border border-border bg-white px-3 py-3 text-sm text-text-primary outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/10"
@@ -113,6 +181,8 @@ export function CheckoutForm({
           <label className="mb-2 block text-sm font-medium text-text-primary">کد پستی (اختیاری)</label>
           <input
             name="postalCode"
+            value={postalCode}
+            onChange={(e) => setPostalCode(e.target.value)}
             dir="ltr"
             inputMode="numeric"
             className="h-12 w-full rounded-xl border border-border bg-white px-3 text-sm text-text-primary outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/10"
@@ -123,6 +193,8 @@ export function CheckoutForm({
           <label className="mb-2 block text-sm font-medium text-text-primary">توضیحات (اختیاری)</label>
           <input
             name="note"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
             className="h-12 w-full rounded-xl border border-border bg-white px-3 text-sm text-text-primary outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/10"
             placeholder="توضیح برای ارسال یا سفارش"
           />

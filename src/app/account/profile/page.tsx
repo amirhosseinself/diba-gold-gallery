@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -18,17 +17,13 @@ export default async function ProfilePage() {
   if (!user) redirect("/login?callbackUrl=/account/profile");
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-      <nav aria-label="مسیر صفحه" className="mb-6 text-xs text-text-secondary">
-        <Link href="/account" className="hover:text-deep-rose-gold">حساب کاربری</Link>
-        <span aria-hidden="true"> / </span>
-        <span className="text-text-primary">پروفایل</span>
-      </nav>
-      <h1 className="font-sans text-3xl text-text-primary">پروفایل</h1>
-      <p className="mt-2 text-sm leading-7 text-text-secondary">اطلاعات حساب شما. شماره موبایل به عنوان شناسه ورود استفاده می‌شود.</p>
-      <div className="mt-6">
-        <ProfileForm initialName={user.name ?? ""} initialEmail={user.email ?? ""} phone={user.phone} />
+    <div className="mx-auto max-w-2xl space-y-4">
+      <div>
+        <p className="text-[11px] tracking-[0.18em] text-text-secondary">حساب کاربری</p>
+        <h2 className="mt-2 font-sans text-3xl text-text-primary">پروفایل</h2>
+        <p className="mt-2 text-sm leading-7 text-text-secondary">اطلاعات حساب شما. شماره موبایل به عنوان شناسه ورود استفاده می‌شود.</p>
       </div>
+      <ProfileForm initialName={user.name ?? ""} initialEmail={user.email ?? ""} phone={user.phone} />
     </div>
   );
 }

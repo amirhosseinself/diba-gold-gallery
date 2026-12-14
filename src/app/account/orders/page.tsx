@@ -24,18 +24,13 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
   const fa = new Intl.NumberFormat("fa-IR");
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-4xl space-y-5">
       {sp.placed === "1" ? <ClearCartOnSuccess /> : null}
-      <nav aria-label="مسیر صفحه" className="mb-6 text-xs text-text-secondary">
-        <Link href="/account" className="hover:text-deep-rose-gold">حساب کاربری</Link>
-        <span aria-hidden="true"> / </span>
-        <span className="text-text-primary">سفارش‌ها</span>
-      </nav>
 
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[11px] tracking-[0.18em] text-text-secondary">حساب کاربری</p>
-          <h1 className="mt-2 font-sans text-3xl text-text-primary">سفارش‌ها</h1>
+          <h2 className="mt-2 font-sans text-3xl text-text-primary">سفارش‌ها</h2>
           <p className="mt-2 text-sm text-text-secondary">وضعیت و جزئیات سفارش‌های خود را اینجا ببینید.</p>
         </div>
         <Link href="/track-order" className="inline-flex h-10 items-center justify-center rounded-xl border border-border px-4 text-sm font-medium text-text-primary transition-colors hover:border-accent hover:text-deep-rose-gold">
@@ -44,23 +39,23 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
       </div>
 
       {sp.placed === "1" ? (
-        <div className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
           سفارش شما ثبت شد. وضعیت آن در همین صفحه قابل پیگیری است.
         </div>
       ) : null}
       {sp.payment === "paid" ? (
-        <div className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
           پرداخت با موفقیت انجام شد.
         </div>
       ) : null}
       {sp.payment === "failed" ? (
-        <div className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
           پرداخت انجام نشد یا لغو شد. در صورت نیاز می‌توانید دوباره اقدام کنید.
         </div>
       ) : null}
 
       {orders.length === 0 ? (
-        <div className="mt-6 rounded-2xl border border-dashed border-border bg-surface p-8 text-center">
+        <div className="rounded-2xl border border-dashed border-border bg-surface p-8 text-center">
           <p className="text-sm text-text-secondary">هنوز سفارشی ثبت نکرده‌اید.</p>
           <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
             <Link href="/products" className="inline-flex h-10 items-center justify-center rounded-xl bg-deep-teal px-4 text-sm font-medium text-white transition-colors hover:bg-deep-rose-gold">مشاهده محصولات</Link>
@@ -68,7 +63,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
           </div>
         </div>
       ) : (
-        <ul className="mt-6 space-y-3">
+        <ul className="space-y-3">
           {orders.map((o) => {
             const status = normalizeOrderStatus(o.status);
             const paid = o.paymentStatus.toLowerCase() === "paid";
