@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Vazirmatn, Inter } from "next/font/google";
+import { Vazirmatn } from "next/font/google";
 import { Suspense } from "react";
 import "./globals.css";
 import { Header } from "@/components/layout/Header";
@@ -17,16 +17,10 @@ const vazirmatn = Vazirmatn({
   preload: true,
 });
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
 export const metadata: Metadata = {
   title: {
-    default: "دیبا گلد گالری | طلای خاص و مدرن",
-    template: "%s | دیبا گلد گالری",
+    default: "گالری طلای دیبا | طلای خاص و مدرن",
+    template: "%s | گالری طلای دیبا",
   },
   description:
     "گالری طلای دیبا؛ مجموعه‌ای منتخب از جواهرات ظریف با طراحی مدرن و اصالت ماندگار. خرید آنلاین، مشاهده کالکشن‌ها و مشاوره تخصصی.",
@@ -49,7 +43,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fa" dir="rtl" className={`${vazirmatn.variable} ${inter.variable}`} data-font="vazirmatn">
+    <html lang="fa" dir="rtl" className={vazirmatn.variable} data-font="vazirmatn">
       <body className="flex min-h-screen flex-col bg-bg-primary font-sans text-text-primary antialiased">
         <a
           href="#main-content"

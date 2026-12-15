@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getGoldMarketSnapshot } from "@/lib/market-prices";
 import { getGoldTradeProducts } from "@/lib/gold-trade";
 import { ensureGoldTradeInventory } from "@/lib/gold-trade-inventory";
+import { notifyNewOrder } from "@/lib/telegram";
 
 export async function POST(req: NextRequest) {
   try {
@@ -79,6 +80,17 @@ export async function POST(req: NextRequest) {
 
       return { order, payment, total };
     });
+
+    // Best-effort notification; never block the checkout response.
+    void notifyNewOrder({
+      orderNumber: result.order.orderNumber,
+      customerName: name,
+      customerPhone: phone,
+      total: result.total,
+      paymentMethod: "آنلاین (درگاه تست/ماک)",
+      source: "gold-trade",
+      items: [{ name: `${product.label} (${product.weightGram} گرم)`, quantity, unitPrice: product.unitPrice ?? undefined }],
+    }).catch((err) => console.error("[telegram] notifyNewOrder failed", err));
 
     const origin = new URL(req.url).origin;
     return NextResponse.json({

@@ -6,6 +6,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { getGold18kPricePerGram } from "@/lib/market-prices";
 import { calcProductPrice, roundToman, DEFAULT_PROFIT_PERCENT, DEFAULT_TAX_PERCENT } from "@/lib/pricing";
+import { notifyNewOrder } from "@/lib/telegram";
 
 type CartItemInput = {
   productId: string;
@@ -148,8 +149,21 @@ export async function placeOrder(formData: FormData) {
       select: { id: true },
     });
 
-    return { paymentId: payment.id };
+    return { paymentId: payment.id, orderNumber: order.orderNumber };
   });
+
+  // Best-effort Telegram notification; never block order flow.
+  void notifyNewOrder({
+    orderNumber: result.orderNumber,
+    customerName: guestName,
+    customerPhone: guestPhone,
+    city: shippingCity,
+    address: shippingAddress,
+    total,
+    paymentMethod: "آنلاین (درگاه تست/ماک)",
+    source: "checkout",
+    items: items.map((i) => ({ name: i.productName, quantity: i.quantity, unitPrice: i.unitPrice })),
+  }).catch((err) => console.error("[telegram] notifyNewOrder failed", err));
 
   redirect(`/payment/mock/${result.paymentId}`);
 }
