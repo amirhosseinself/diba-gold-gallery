@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Vazirmatn } from "next/font/google";
+import localFont from "next/font/local";
 import { Suspense } from "react";
 import "./globals.css";
 import { Header } from "@/components/layout/Header";
@@ -7,14 +7,14 @@ import { Footer } from "@/components/layout/Footer";
 import { RouteProgress } from "@/components/layout/RouteProgress";
 import { Providers } from "@/components/providers/Providers";
 
-// Site brand font: Vazirmatn. Keep this as the only UI font unless product explicitly changes it.
-const vazirmatn = Vazirmatn({
-  subsets: ["arabic", "latin"],
-  variable: "--font-vazirmatn",
+// Site brand font: Vazir (self-hosted local file, no Google Fonts dependency).
+const vazir = localFont({
+  src: "./fonts/Vazir-Variable.woff2",
+  variable: "--font-vazir",
   display: "swap",
-  weight: ["300", "400", "500", "600", "700"],
-  fallback: ["Tahoma", "Arial", "sans-serif"],
+  weight: "100 900",
   preload: true,
+  fallback: ["Tahoma", "Arial", "sans-serif"],
 });
 
 export const metadata: Metadata = {
@@ -43,7 +43,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fa" dir="rtl" className={vazirmatn.variable} data-font="vazirmatn">
+    <html lang="fa" dir="rtl" className={vazir.variable} data-font="vazir">
       <body className="flex min-h-screen flex-col bg-bg-primary font-sans text-text-primary antialiased">
         <a
           href="#main-content"
