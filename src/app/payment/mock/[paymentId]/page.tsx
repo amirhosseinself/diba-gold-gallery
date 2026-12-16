@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { notFound, redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { notifyOrderPaymentStatus } from "@/lib/telegram";
 
 export const instant = false;
 
@@ -18,6 +19,17 @@ async function finalize(paymentId: string, success: boolean, returnTo?: string) 
   });
   if (!payment) return;
 
+  const snap = payment.order.addressSnapshot as { type?: string; fullName?: string; phone?: string } | null;
+  const isGoldTradeOrder = payment.order.items.some((i) => String(i.productSlug ?? "").startsWith("gold-")) || snap?.type === "gold-trade";
+  const customerName = snap?.fullName || undefined;
+  const source = isGoldTradeOrder ? "gold-trade" as const : "checkout" as const;
+  const notifyBase = {
+    orderNumber: payment.order.orderNumber,
+    total: Number(payment.amount),
+    customerName,
+    source,
+  };
+
   const paidPath = isAccountReturn(returnTo)
     ? `/account/orders/${payment.orderId}?payment=paid`
     : `/track-order?orderNumber=${encodeURIComponent(payment.order.orderNumber)}&paid=1`;
@@ -29,9 +41,7 @@ async function finalize(paymentId: string, success: boolean, returnTo?: string) 
     redirect(paidPath);
   }
   if (payment.status === "failed" || payment.status === "cancelled") {
-    const snap = payment.order.addressSnapshot as { type?: string } | null;
-    const isGoldTrade = payment.order.items.some((i) => String(i.productSlug ?? "").startsWith("gold-")) || snap?.type === "gold-trade";
-    redirect(isGoldTrade && !isAccountReturn(returnTo) ? `/gold-trade?payment=failed` : failedPath);
+    redirect(isGoldTradeOrder && !isAccountReturn(returnTo) ? `/gold-trade?payment=failed` : failedPath);
   }
 
   if (success) {
@@ -43,9 +53,13 @@ async function finalize(paymentId: string, success: boolean, returnTo?: string) 
     revalidatePath("/admin/gold-trade");
     revalidatePath("/account/orders");
     revalidatePath(`/account/orders/${payment.orderId}`);
+    await notifyOrderPaymentStatus({ ...notifyBase, status: "paid" }).catch((err) =>
+      console.error("[telegram] notifyOrderPaymentStatus(paid) failed", err)
+    );
     redirect(paidPath);
   }
 
+  let finalStatus: "failed" | "cancelled" = "failed";
   await prisma.$transaction(async (tx) => {
     const fresh = await tx.payment.findUnique({ where: { id: paymentId }, include: { order: { include: { items: true } } } });
     if (!fresh || fresh.status !== "pending") return;
@@ -58,6 +72,7 @@ async function finalize(paymentId: string, success: boolean, returnTo?: string) 
       where: { id: fresh.orderId },
       data: { paymentStatus: "unpaid", status: isGoldTrade ? "cancelled" : "pending" },
     });
+    finalStatus = isGoldTrade ? "cancelled" : "failed";
     if (isGoldTrade) {
       for (const item of fresh.order.items) {
         if (item.productId && item.productSlug && String(item.productSlug).startsWith("gold-")) {
@@ -73,9 +88,10 @@ async function finalize(paymentId: string, success: boolean, returnTo?: string) 
   revalidatePath("/admin/orders");
   revalidatePath("/account/orders");
   revalidatePath(`/account/orders/${payment.orderId}`);
-  const snap = payment.order.addressSnapshot as { type?: string } | null;
-  const isGoldTrade = payment.order.items.some((i) => String(i.productSlug ?? "").startsWith("gold-")) || snap?.type === "gold-trade";
-  redirect(isGoldTrade && !isAccountReturn(returnTo) ? `/gold-trade?payment=failed` : failedPath);
+  await notifyOrderPaymentStatus({ ...notifyBase, status: finalStatus }).catch((err) =>
+    console.error("[telegram] notifyOrderPaymentStatus(failed/cancelled) failed", err)
+  );
+  redirect(isGoldTradeOrder && !isAccountReturn(returnTo) ? `/gold-trade?payment=failed` : failedPath);
 }
 
 export default async function MockPaymentPage({ params, searchParams }: { params: Promise<{ paymentId: string }>; searchParams: Promise<SP> }) {

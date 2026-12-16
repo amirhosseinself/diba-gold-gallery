@@ -1,4 +1,4 @@
-const TELEGRAM_API = "https://api.telegram.org";
+const TELEGRAM_API = (process.env.TELEGRAM_API_BASE_URL?.trim() || "https://api.telegram.org").replace(/\/+$/, "");
 
 type TelegramSendResult =
   | { ok: true }
@@ -7,7 +7,13 @@ type TelegramSendResult =
 function getConfig() {
   const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
   const chatId = process.env.TELEGRAM_ORDER_CHAT_ID?.trim() || process.env.TELEGRAM_CHAT_ID?.trim();
-  return { token, chatId };
+  const apiBase = TELEGRAM_API;
+  return { token, chatId, apiBase };
+}
+
+function maskToken(token: string) {
+  if (token.length <= 10) return "***";
+  return `${token.slice(0, 6)}...${token.slice(-4)}`;
 }
 
 export function isTelegramOrderNotifyEnabled() {
@@ -16,15 +22,15 @@ export function isTelegramOrderNotifyEnabled() {
 }
 
 export async function sendTelegramMessage(text: string): Promise<TelegramSendResult> {
-  const { token, chatId } = getConfig();
+  const { token, chatId, apiBase } = getConfig();
   if (!token || !chatId) {
-    return { ok: false, skipped: true, error: "Telegram config missing" };
+    return { ok: false, skipped: true, error: "Telegram config missing (TELEGRAM_BOT_TOKEN / TELEGRAM_ORDER_CHAT_ID)" };
   }
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 8000);
   try {
-    const res = await fetch(`${TELEGRAM_API}/bot${token}/sendMessage`, {
+    const res = await fetch(`${apiBase}/bot${token}/sendMessage`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -39,14 +45,17 @@ export async function sendTelegramMessage(text: string): Promise<TelegramSendRes
     const data = (await res.json().catch(() => null)) as { ok?: boolean; description?: string } | null;
     if (!res.ok || !data?.ok) {
       const error = data?.description || `HTTP ${res.status}`;
-      console.error("[telegram] sendMessage failed:", error);
+      console.error("[telegram] sendMessage failed:", { error, status: res.status, chatId, apiBase, bot: maskToken(token) });
       return { ok: false, error };
     }
     return { ok: true };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    console.error("[telegram] sendMessage error:", message);
-    return { ok: false, error: message };
+    const cause = error instanceof Error && (error as Error & { cause?: unknown }).cause
+      ? String((error as Error & { cause?: unknown }).cause)
+      : "";
+    console.error("[telegram] sendMessage error:", { message, cause: cause || undefined, apiBase, chatId, bot: maskToken(token) });
+    return { ok: false, error: cause ? `${message}: ${cause}` : message };
   } finally {
     clearTimeout(timeout);
   }
@@ -100,6 +109,42 @@ export function formatOrderTelegramMessage(input: OrderNotifyInput): string {
 export async function notifyNewOrder(input: OrderNotifyInput): Promise<void> {
   if (!isTelegramOrderNotifyEnabled()) return;
   const text = formatOrderTelegramMessage(input);
+  const result = await sendTelegramMessage(text);
+  if (!result.ok && !result.skipped) {
+    // Already logged; do not throw so order flow is not broken.
+  }
+}
+
+export type OrderPaymentStatusNotifyInput = {
+  orderNumber: string;
+  total: number;
+  customerName?: string | null;
+  source?: "checkout" | "gold-trade";
+  status: "paid" | "failed" | "cancelled";
+};
+
+export function formatOrderPaymentStatusTelegramMessage(input: OrderPaymentStatusNotifyInput): string {
+  const statusLabel =
+    input.status === "paid"
+      ? "✅ پرداخت موفق"
+      : input.status === "cancelled"
+        ? "🚫 سفارش لغو شد"
+        : "❌ پرداخت ناموفق / لغو توسط کاربر";
+
+  const lines: string[] = [];
+  lines.push(statusLabel);
+  lines.push("");
+  lines.push(`شماره سفارش: ${input.orderNumber}`);
+  if (input.customerName) lines.push(`نام مشتری: ${input.customerName}`);
+  lines.push(`مبلغ: ${fa.format(Math.round(input.total))} تومان`);
+  if (input.source === "gold-trade") lines.push("نوع: معامله طلا");
+  lines.push(`زمان: ${new Date().toLocaleString("fa-IR")}`);
+  return lines.join("\n");
+}
+
+export async function notifyOrderPaymentStatus(input: OrderPaymentStatusNotifyInput): Promise<void> {
+  if (!isTelegramOrderNotifyEnabled()) return;
+  const text = formatOrderPaymentStatusTelegramMessage(input);
   const result = await sendTelegramMessage(text);
   if (!result.ok && !result.skipped) {
     // Already logged; do not throw so order flow is not broken.

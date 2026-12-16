@@ -25,7 +25,7 @@ const serviceLinks = [
 ];
 
 const categoryLinks = getMainCategories().map((c) => ({
-  href: `/products?category=${encodeURIComponent(c.name)}`,
+  href: c.slug === "coin" ? "/gold-trade" : `/products?category=${encodeURIComponent(c.name)}`,
   label: c.name,
 }));
 

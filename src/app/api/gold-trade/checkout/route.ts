@@ -4,9 +4,18 @@ import { getGoldMarketSnapshot } from "@/lib/market-prices";
 import { getGoldTradeProducts } from "@/lib/gold-trade";
 import { ensureGoldTradeInventory } from "@/lib/gold-trade-inventory";
 import { notifyNewOrder } from "@/lib/telegram";
+import { checkRateLimit, getClientIp, rateLimitHeaders } from "@/lib/rate-limit";
 
 export async function POST(req: NextRequest) {
   try {
+    const ip = getClientIp(req);
+    const rl = checkRateLimit({ key: `gold-trade-checkout:${ip}`, limit: 8, windowMs: 10 * 60 * 1000 });
+    if (!rl.ok) {
+      return NextResponse.json(
+        { error: "تعداد درخواست‌های شما زیاد است. کمی بعد دوباره تلاش کنید.", retryAfterSec: rl.retryAfterSec },
+        { status: 429, headers: rateLimitHeaders(rl, 8) }
+      );
+    }
     const body = await req.json().catch(() => ({}));
     const productId = String(body?.productId ?? "").trim();
     const quantity = Math.min(50, Math.max(1, Math.floor(Number(body?.quantity ?? 1))));

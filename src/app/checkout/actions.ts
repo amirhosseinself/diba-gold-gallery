@@ -7,6 +7,8 @@ import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { getGold18kPricePerGram } from "@/lib/market-prices";
 import { calcProductPrice, roundToman, DEFAULT_PROFIT_PERCENT, DEFAULT_TAX_PERCENT } from "@/lib/pricing";
 import { notifyNewOrder } from "@/lib/telegram";
+import { headers } from "next/headers";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 type CartItemInput = {
   productId: string;
@@ -35,6 +37,13 @@ function cleanText(value: FormDataEntryValue | null, max = 200) {
 }
 
 export async function placeOrder(formData: FormData) {
+  const h = await headers();
+  const ip = (h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "unknown");
+  const rl = checkRateLimit({ key: `checkout:${ip}`, limit: 10, windowMs: 10 * 60 * 1000 });
+  if (!rl.ok) {
+    redirect("/checkout?error=rate");
+  }
+
   const session = await getServerSession(authOptions);
   const sessionPhone = session?.user?.phone ?? "";
 

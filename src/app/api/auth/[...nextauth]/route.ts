@@ -1,9 +1,9 @@
 import NextAuth from "next-auth";
 import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
-import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { verifyOtp } from "@/lib/otp";
+import { checkRateLimit, getClientIp, rateLimitHeaders } from "@/lib/rate-limit";
 
 export const authOptions: NextAuthOptions = {
   providers: [
@@ -14,9 +14,14 @@ export const authOptions: NextAuthOptions = {
         password: { label: "Password", type: "password" },
         otp: { label: "OTP", type: "text" },
       },
-      async authorize(credentials) {
-        const phone = credentials?.phone?.trim();
-        const otp = credentials?.otp?.trim();
+      async authorize(credentials, req) {
+        const ip = getClientIp(req as unknown as Request);
+        const phone = credentials?.phone?.trim() ?? "";
+        const otp = credentials?.otp?.trim() ?? "";
+        const rl = checkRateLimit({ key: `auth-verify-otp:${ip}:${phone || "unknown"}`, limit: 10, windowMs: 15 * 60 * 1000 });
+        if (!rl.ok) {
+          throw new Error("تعداد تلاش‌های شما زیاد است. کمی بعد دوباره تلاش کنید.");
+        }
 
         if (!phone) throw new Error("شماره موبایل الزامی است.");
         if (!otp) throw new Error("کد تایید الزامی است.");
@@ -67,4 +72,17 @@ export const authOptions: NextAuthOptions = {
 
 const handler = NextAuth(authOptions);
 
-export { handler as GET, handler as POST };
+async function withRateLimitedPost(req: Request) {
+  // Extra protection for credentials callback endpoint bursts.
+  const ip = getClientIp(req);
+  const rl = checkRateLimit({ key: `auth-nextauth-post:${ip}`, limit: 30, windowMs: 10 * 60 * 1000 });
+  if (!rl.ok) {
+    return new Response(JSON.stringify({ error: "Too many requests" }), {
+      status: 429,
+      headers: { "Content-Type": "application/json", ...rateLimitHeaders(rl, 30) },
+    });
+  }
+  return handler(req as never);
+}
+
+export { handler as GET, withRateLimitedPost as POST };

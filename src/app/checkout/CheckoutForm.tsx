@@ -85,6 +85,11 @@ export function CheckoutForm({
           برخی محصولات سبد خرید در دسترس نیستند. لطفاً سبد خرید را بررسی و دوباره تلاش کنید.
         </div>
       ) : null}
+      {error === "rate" ? (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          تعداد تلاش‌های شما زیاد بوده است. چند دقیقه بعد دوباره تلاش کنید.
+        </div>
+      ) : null}
       {cartItems.length === 0 ? (
         <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
           سبد خرید شما خالی است. ابتدا محصولی را انتخاب کنید.

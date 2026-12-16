@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ProductCard } from "@/components/storefront/ProductCard";
 import { ProductFiltersForm } from "@/components/storefront/ProductFiltersForm";
 import { getCatalogProducts } from "@/server/products/repository";
@@ -45,6 +46,14 @@ export default async function ProductsPage({
   await getCategories();
 
   const mainCategories = getMainCategories();
+
+  // Coin products are sold via the dedicated gold-trade page.
+  if (sp.category) {
+    const coinMain = mainCategories.find((c) => c.slug === "coin");
+    const coinSubs = coinMain ? getSubCategories(coinMain.slug) : [];
+    const isCoin = sp.category === coinMain?.name || coinSubs.some((s) => s.name === sp.category);
+    if (isCoin) redirect("/gold-trade");
+  }
 
   const filters = {
     query: sp.q,
