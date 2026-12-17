@@ -1,7 +1,17 @@
 import { NextResponse } from "next/server";
 import { getCatalogProducts } from "@/server/products/repository";
+import { checkRateLimit, getClientIp, rateLimitHeaders } from "@/lib/rate-limit";
 
 export async function GET(request: Request) {
+  const ip = getClientIp(request);
+  const rl = checkRateLimit({ key: `products-list:${ip}`, limit: 60, windowMs: 60 * 1000 });
+  if (!rl.ok) {
+    return NextResponse.json(
+      { error: "تعداد درخواست‌ها زیاد است. کمی بعد دوباره تلاش کنید.", retryAfterSec: rl.retryAfterSec },
+      { status: 429, headers: rateLimitHeaders(rl, 60) }
+    );
+  }
+
   const { searchParams } = new URL(request.url);
   const q = (searchParams.get("q") ?? "").trim().toLowerCase();
   const category = searchParams.get("category") ?? "";
@@ -32,5 +42,5 @@ export async function GET(request: Request) {
       imageUrl: p.imageUrl,
       isAvailable: p.isAvailable,
     })),
-  });
+  }, { headers: rateLimitHeaders(rl, 60) });
 }

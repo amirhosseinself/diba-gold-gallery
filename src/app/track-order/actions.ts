@@ -2,6 +2,8 @@
 
 import { prisma } from "@/lib/prisma";
 import { normalizeOrderStatus, type OrderStatus } from "@/lib/order-status";
+import { headers } from "next/headers";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 export type TrackOrderResult =
   | { ok: false; message: string }
@@ -35,6 +37,13 @@ function normalizeOrderNumber(value: string): string {
 }
 
 export async function lookupOrder(_: TrackOrderResult | null, formData: FormData): Promise<TrackOrderResult> {
+  const h = await headers();
+  const ip = (h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "unknown");
+  const rl = checkRateLimit({ key: `track-order:${ip}`, limit: 10, windowMs: 10 * 60 * 1000 });
+  if (!rl.ok) {
+    return { ok: false, message: "تعداد تلاش‌های پیگیری زیاد است. کمی بعد دوباره تلاش کنید." };
+  }
+
   const orderNumber = normalizeOrderNumber(String(formData.get("orderNumber") ?? ""));
   const phone = normalizePhone(String(formData.get("phone") ?? ""));
 

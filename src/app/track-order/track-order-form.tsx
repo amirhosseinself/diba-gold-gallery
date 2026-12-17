@@ -1,8 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
-import { ClearCartOnSuccess } from "@/components/cart/ClearCartOnSuccess";
 import { useSearchParams } from "next/navigation";
+import { ClearCartOnSuccess } from "@/components/cart/ClearCartOnSuccess";
 import { lookupOrder, type TrackOrderResult } from "./actions";
 import {
   ORDER_STATUS_BADGE_CLASS,
@@ -27,7 +27,7 @@ export function TrackOrderForm() {
       {paid === "1" ? <ClearCartOnSuccess /> : null}
       {paid === "1" ? (
         <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-          پرداخت با موفقیت ثبت شد. جزئیات سفارش در زیر قابل مشاهده است.
+          پرداخت با موفقیت ثبت شد. جزئیات سفارش در ادامه قابل مشاهده است.
         </div>
       ) : null}
       {payment === "failed" ? (

@@ -83,7 +83,7 @@ export type OrderNotifyInput = {
 
 export function formatOrderTelegramMessage(input: OrderNotifyInput): string {
   const lines: string[] = [];
-  lines.push("🛒 سفارش جدید ثبت شد");
+  lines.push("🛒 سفارش جدید ثبت شد (در انتظار پرداخت)");
   lines.push("");
   lines.push(`شماره سفارش: ${input.orderNumber}`);
   lines.push(`نام مشتری: ${input.customerName}`);
