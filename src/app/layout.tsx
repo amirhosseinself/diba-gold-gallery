@@ -17,7 +17,10 @@ const vazir = localFont({
   fallback: ["Tahoma", "Arial", "sans-serif"],
 });
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://diba-gold-gallery.example";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
     default: "گالری طلای دیبا | طلای خاص و مدرن",
     template: "%s | گالری طلای دیبا",

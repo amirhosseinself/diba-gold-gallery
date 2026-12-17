@@ -165,10 +165,11 @@ export default async function ProductsPage({
                 </Link>
                 {mainCategories.map((category) => {
                   const active = sp.category === category.name;
+                  const href = category.slug === "coin" ? "/gold-trade" : buildUrl({ category: category.name, page: "" });
                   return (
                     <Link
                       key={category.slug}
-                      href={buildUrl({ category: category.name, page: "" })}
+                      href={href}
                       aria-current={active ? "true" : undefined}
                       className={`${chipClass} ${
                         active
