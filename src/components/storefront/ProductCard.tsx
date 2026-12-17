@@ -1,12 +1,13 @@
-"use client";
+﻿"use client";
 
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import { useCart } from "@/components/providers/CartProvider";
 import { useWishlist } from "@/components/providers/WishlistProvider";
 import { useToast } from "@/components/providers/ToastProvider";
 import { SafeImage } from "@/components/ui/SafeImage";
-import { CartIcon, HeartIcon } from "@/components/ui/icons";
+import { CartIcon, CheckIcon, HeartIcon } from "@/components/ui/icons";
 import type { Product } from "@/features/products/types";
 
 const faNumber = new Intl.NumberFormat("fa-IR");
@@ -30,11 +31,19 @@ export function ProductCard({
   const { isWishlisted, toggle } = useWishlist();
   const { show } = useToast();
   const reduceMotion = useReducedMotion();
+  const [justAdded, setJustAdded] = useState(false);
+  const addTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const wishlisted = isWishlisted(product.id);
   const inCartQty = getQuantity(product.id);
   const href = `/products/${product.slug}`;
-  const addLabel = !product.isAvailable ? "ناموجود" : inCartQty > 0 ? "افزوده شد" : "افزودن به سبد";
+  const addLabel = !product.isAvailable ? "ناموجود" : justAdded ? "به سبد اضافه شد" : inCartQty > 0 ? "افزوده شد" : "افزودن به سبد";
+
+  useEffect(() => {
+    return () => {
+      if (addTimerRef.current) clearTimeout(addTimerRef.current);
+    };
+  }, []);
 
   function handleAdd(e: React.MouseEvent) {
     e.preventDefault();
@@ -46,7 +55,10 @@ export function ProductCard({
       return;
     }
     addItem(product);
-    show(inCartQty > 0 ? "تعداد در سبد خرید افزایش یافت" : "به سبد خرید اضافه شد");
+    show(current > 0 ? "تعداد در سبد خرید افزایش یافت" : "به سبد خرید اضافه شد");
+    setJustAdded(true);
+    if (addTimerRef.current) clearTimeout(addTimerRef.current);
+    addTimerRef.current = setTimeout(() => setJustAdded(false), 1200);
   }
 
   function handleWishlist(e: React.MouseEvent) {
@@ -116,13 +128,18 @@ export function ProductCard({
               disabled={!product.isAvailable}
               aria-label={addLabel}
               title={addLabel}
-              className={`inline-flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-45 ${
-                inCartQty > 0
-                  ? "border-deep-teal bg-deep-teal text-white"
-                  : "border-white/50 bg-white/78 text-text-primary hover:bg-deep-teal hover:text-white"
+              className={`inline-flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-45 ${
+                justAdded
+                  ? "border-emerald-600 bg-emerald-600 text-white"
+                  : inCartQty > 0
+                    ? "border-deep-teal bg-deep-teal text-white"
+                    : "border-white/50 bg-white/78 text-text-primary hover:bg-deep-teal hover:text-white"
               }`}
             >
-              <CartIcon className="h-4 w-4" />
+              <span className="relative inline-flex h-4 w-4 items-center justify-center">
+                <CartIcon className={`h-4 w-4 transition-all duration-200 ${justAdded ? "scale-75 opacity-0" : "scale-100 opacity-100"}`} />
+                <CheckIcon className={`absolute h-4 w-4 transition-all duration-200 ${justAdded ? "scale-100 opacity-100" : "scale-75 opacity-0"}`} />
+              </span>
             </motion.button>
           ) : null}
         </div>
@@ -140,9 +157,14 @@ export function ProductCard({
               </p>
             </div>
             {inCartQty > 0 ? (
-              <span className="shrink-0 rounded-full bg-white/18 px-2 py-1 text-[10px] text-white backdrop-blur tabular-nums">
+              <motion.span
+                key={inCartQty}
+                initial={reduceMotion ? false : { scale: 0.85, opacity: 0.6 }}
+                animate={{ scale: 1, opacity: 1 }}
+                className="shrink-0 rounded-full bg-white/18 px-2 py-1 text-[10px] text-white backdrop-blur tabular-nums"
+              >
                 {faNumber.format(inCartQty)}
-              </span>
+              </motion.span>
             ) : null}
           </div>
         </div>

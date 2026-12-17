@@ -1,29 +1,35 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import { useCart } from "@/components/providers/CartProvider";
 import { useWishlist } from "@/components/providers/WishlistProvider";
 import { useToast } from "@/components/providers/ToastProvider";
-import { CartIcon, HeartIcon } from "@/components/ui/icons";
+import { CartIcon, CheckIcon, HeartIcon } from "@/components/ui/icons";
 import type { Product } from "@/features/products/types";
 
 const faNumber = new Intl.NumberFormat("fa-IR");
-
 const MAX_CART_QTY = 10;
 
 export function ProductActions({ product }: { product: Product }) {
   const { addItem, getQuantity } = useCart();
   const { isWishlisted, toggle } = useWishlist();
   const { show } = useToast();
+  const reduceMotion = useReducedMotion();
   const wishlisted = isWishlisted(product.id);
+  const inCartQty = getQuantity(product.id);
+  const [justAdded, setJustAdded] = useState(false);
+  const addTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const inlineRef = useRef<HTMLDivElement>(null);
   const [showSticky, setShowSticky] = useState(false);
 
-  // Keep a primary action in view on phones: the bottom bar is visible while
-  // the inline CTA is off-screen (including the initial fold) and steps aside
-  // as soon as the inline buttons appear, so the two never overlap. It also
-  // yields once the footer is reached so it never covers footer links.
+  useEffect(() => {
+    return () => {
+      if (addTimerRef.current) clearTimeout(addTimerRef.current);
+    };
+  }, []);
+
   useEffect(() => {
     const inline = inlineRef.current;
     if (!inline || typeof IntersectionObserver === "undefined") return;
@@ -67,7 +73,10 @@ export function ProductActions({ product }: { product: Product }) {
       return;
     }
     addItem(product);
-    show("به سبد خرید اضافه شد");
+    show(current > 0 ? "تعداد این محصول در سبد خرید افزایش یافت" : "به سبد خرید اضافه شد");
+    setJustAdded(true);
+    if (addTimerRef.current) clearTimeout(addTimerRef.current);
+    addTimerRef.current = setTimeout(() => setJustAdded(false), 1400);
   }
 
   function handleWishlist() {
@@ -75,34 +84,74 @@ export function ProductActions({ product }: { product: Product }) {
     show(wishlisted ? "از علاقه‌مندی‌ها حذف شد" : "به علاقه‌مندی‌ها اضافه شد");
   }
 
+  const addLabel = !product.isAvailable
+    ? "ناموجود"
+    : justAdded
+      ? "به سبد اضافه شد"
+      : inCartQty > 0
+        ? `افزودن دوباره (${faNumber.format(inCartQty)} در سبد)`
+        : "افزودن به سبد خرید";
+
+  const stickyLabel = !product.isAvailable
+    ? "ناموجود"
+    : justAdded
+      ? "اضافه شد"
+      : inCartQty > 0
+        ? `افزودن (${faNumber.format(inCartQty)})`
+        : "افزودن به سبد";
+
   return (
     <>
-      <div ref={inlineRef} className="flex gap-2.5 sm:gap-3">
-        <button
-          type="button"
-          disabled={!product.isAvailable}
-          onClick={handleAdd}
-          className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-deep-teal px-4 text-sm font-medium text-on-dark transition-colors duration-200 hover:bg-deep-rose-gold disabled:cursor-not-allowed disabled:bg-border disabled:text-text-secondary sm:px-5"
-        >
-          <CartIcon className="h-4 w-4" />
-          {product.isAvailable ? "افزودن به سبد خرید" : "ناموجود"}
-        </button>
-        <button
-          type="button"
-          onClick={handleWishlist}
-          aria-pressed={wishlisted}
-          aria-label={wishlisted ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"}
-          className={`inline-flex h-12 w-12 shrink-0 items-center justify-center gap-2 rounded-xl border text-sm font-medium transition-colors duration-200 sm:w-auto sm:px-4 ${
-            wishlisted
-              ? "border-deep-rose-gold bg-deep-rose-gold text-on-dark"
-              : "border-border text-text-primary hover:border-accent hover:bg-bg-primary"
-          }`}
-        >
-          <HeartIcon filled={wishlisted} className="h-4 w-4" />
-          <span className="hidden sm:inline">
-            {wishlisted ? "حذف از علاقه‌مندی" : "علاقه‌مندی"}
-          </span>
-        </button>
+      <div ref={inlineRef} className="space-y-3">
+        <div className="flex gap-2.5 sm:gap-3">
+          <motion.button
+            type="button"
+            disabled={!product.isAvailable}
+            onClick={handleAdd}
+            whileTap={reduceMotion || !product.isAvailable ? undefined : { scale: 0.985 }}
+            className={`inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium transition-all duration-300 sm:px-5 ${
+              !product.isAvailable
+                ? "cursor-not-allowed bg-border text-text-secondary"
+                : justAdded
+                  ? "bg-emerald-700 text-white shadow-[0_10px_24px_-16px_rgba(4,120,87,0.9)]"
+                  : "bg-deep-teal text-on-dark hover:bg-deep-rose-gold"
+            }`}
+          >
+            <span className="relative inline-flex h-4 w-4 items-center justify-center">
+              <CartIcon className={`h-4 w-4 transition-all duration-200 ${justAdded ? "scale-75 opacity-0" : "scale-100 opacity-100"}`} />
+              <CheckIcon className={`absolute h-4 w-4 transition-all duration-200 ${justAdded ? "scale-100 opacity-100" : "scale-75 opacity-0"}`} />
+            </span>
+            <span>{addLabel}</span>
+          </motion.button>
+
+          <button
+            type="button"
+            onClick={handleWishlist}
+            aria-pressed={wishlisted}
+            aria-label={wishlisted ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"}
+            className={`inline-flex h-12 w-12 shrink-0 items-center justify-center gap-2 rounded-xl border text-sm font-medium transition-colors duration-200 sm:w-auto sm:px-4 ${
+              wishlisted
+                ? "border-deep-rose-gold bg-deep-rose-gold text-on-dark"
+                : "border-border bg-surface text-text-primary hover:border-accent hover:bg-bg-primary"
+            }`}
+          >
+            <HeartIcon filled={wishlisted} className="h-4 w-4" />
+            <span className="hidden sm:inline">
+              {wishlisted ? "حذف از علاقه‌مندی" : "علاقه‌مندی"}
+            </span>
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-text-secondary" aria-live="polite">
+          {inCartQty > 0 ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-bg-primary px-2.5 py-1 text-text-primary">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" aria-hidden="true" />
+              <span className="tabular-nums">{faNumber.format(inCartQty)} عدد در سبد خرید شما</span>
+            </span>
+          ) : (
+            <span>پس از افزودن، می‌توانید تعداد را در سبد خرید تغییر دهید.</span>
+          )}
+        </div>
       </div>
 
       {showSticky ? (
@@ -140,12 +189,16 @@ export function ProductActions({ product }: { product: Product }) {
               type="button"
               disabled={!product.isAvailable}
               onClick={handleAdd}
-              className="inline-flex h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-deep-teal px-3 text-[13px] font-medium text-on-dark transition-colors duration-200 hover:bg-deep-rose-gold disabled:cursor-not-allowed disabled:bg-border disabled:text-text-secondary min-[400px]:flex-none min-[400px]:px-5 min-[400px]:text-sm"
+              className={`inline-flex h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl px-3 text-[13px] font-medium transition-all duration-300 min-[400px]:flex-none min-[400px]:px-5 min-[400px]:text-sm ${
+                !product.isAvailable
+                  ? "cursor-not-allowed bg-border text-text-secondary"
+                  : justAdded
+                    ? "bg-emerald-700 text-white"
+                    : "bg-deep-teal text-on-dark hover:bg-deep-rose-gold"
+              }`}
             >
-              <CartIcon className="h-4 w-4 shrink-0" />
-              <span className="truncate">
-                {product.isAvailable ? "افزودن به سبد" : "ناموجود"}
-              </span>
+              {justAdded ? <CheckIcon className="h-4 w-4 shrink-0" /> : <CartIcon className="h-4 w-4 shrink-0" />}
+              <span className="truncate">{stickyLabel}</span>
             </button>
           </div>
         </div>
