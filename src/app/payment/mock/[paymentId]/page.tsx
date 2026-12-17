@@ -25,8 +25,11 @@ async function finalize(paymentId: string, success: boolean, returnTo?: string) 
   const source = isGoldTradeOrder ? "gold-trade" as const : "checkout" as const;
   const notifyBase = {
     orderNumber: payment.order.orderNumber,
+    orderId: payment.orderId,
     total: Number(payment.amount),
     customerName,
+    city: (snap as { city?: string } | null)?.city || null,
+    paymentMethod: "آنلاین (درگاه تست/ماک)",
     source,
   };
 

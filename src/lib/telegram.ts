@@ -117,11 +117,21 @@ export async function notifyNewOrder(input: OrderNotifyInput): Promise<void> {
 
 export type OrderPaymentStatusNotifyInput = {
   orderNumber: string;
+  orderId?: string;
   total: number;
   customerName?: string | null;
+  city?: string | null;
+  paymentMethod?: string | null;
   source?: "checkout" | "gold-trade";
   status: "paid" | "failed" | "cancelled";
 };
+
+function getAdminOrderUrl(orderId?: string) {
+  if (!orderId) return undefined;
+  const base = (process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXTAUTH_URL || "").trim().replace(/\/+$/, "");
+  if (!base) return undefined;
+  return `${base}/admin/orders/${orderId}`;
+}
 
 export function formatOrderPaymentStatusTelegramMessage(input: OrderPaymentStatusNotifyInput): string {
   const statusLabel =
@@ -135,9 +145,14 @@ export function formatOrderPaymentStatusTelegramMessage(input: OrderPaymentStatu
   lines.push(statusLabel);
   lines.push("");
   lines.push(`شماره سفارش: ${input.orderNumber}`);
+  if (input.orderId) lines.push(`شناسه داخلی: ${input.orderId}`);
   if (input.customerName) lines.push(`نام مشتری: ${input.customerName}`);
+  if (input.city) lines.push(`شهر: ${input.city}`);
+  if (input.paymentMethod) lines.push(`روش پرداخت: ${input.paymentMethod}`);
   lines.push(`مبلغ: ${fa.format(Math.round(input.total))} تومان`);
-  if (input.source === "gold-trade") lines.push("نوع: معامله طلا");
+  if (input.source === "gold-trade") lines.push("نوع: معامله طلا/سکه");
+  const adminUrl = getAdminOrderUrl(input.orderId);
+  if (adminUrl) lines.push(`پنل ادمین: ${adminUrl}`);
   lines.push(`زمان: ${new Date().toLocaleString("fa-IR")}`);
   return lines.join("\n");
 }
