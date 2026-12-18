@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import { ShieldCheckIcon } from "@/components/ui/icons";
 import { getSession } from "@/lib/auth";
 import { AccountNav } from "./_components/AccountNav";
 import { SignOutButton } from "./SignOutButton";
@@ -18,6 +19,7 @@ export default async function AccountLayout({ children }: { children: React.Reac
   const session = await getSession();
   if (!session?.user) redirect("/login?callbackUrl=/account");
   const user = session.user;
+  const isAdmin = (user as { role?: string | null }).role === "admin";
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
@@ -43,6 +45,15 @@ export default async function AccountLayout({ children }: { children: React.Reac
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
+              {isAdmin ? (
+                <Link
+                  href="/admin"
+                  className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-deep-teal px-4 text-sm font-medium text-white shadow-[0_12px_24px_-16px_rgba(64,84,84,0.9)] transition-colors hover:bg-deep-rose-gold"
+                >
+                  <ShieldCheckIcon className="h-4 w-4" />
+                  داشبورد ادمین
+                </Link>
+              ) : null}
               <Link
                 href="/products"
                 className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-border bg-white/90 px-4 text-sm font-medium text-text-primary transition-colors hover:border-accent hover:text-deep-rose-gold"

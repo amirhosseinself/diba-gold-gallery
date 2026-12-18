@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useSession } from "next-auth/react";
 import { CartCount } from "@/components/layout/CartCount";
 import { AccountNavLink } from "@/components/layout/AccountNavLink";
 import { SearchDialog } from "@/components/layout/SearchDialog";
@@ -16,6 +17,7 @@ import {
   HeartIcon,
   MenuIcon,
   SearchIcon,
+  ShieldCheckIcon,
 } from "@/components/ui/icons";
 import { getMainCategories, getSubCategories } from "@/lib/categories";
 
@@ -265,10 +267,12 @@ function MobileMenu({
   open,
   onClose,
   onSearchOpen,
+  isAdmin,
 }: {
   open: boolean;
   onClose: () => void;
   onSearchOpen: () => void;
+  isAdmin: boolean;
 }) {
   const reduceMotion = useReducedMotion();
   const pathname = usePathname();
@@ -459,6 +463,19 @@ function MobileMenu({
                 علاقه‌مندی‌ها
                 {wishlistActive ? <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent" /> : null}
               </Link>
+              {isAdmin ? (
+                <Link
+                  href="/admin"
+                  onClick={closeMenu}
+                  className="mt-1 flex items-center justify-between rounded-xl border border-deep-teal/20 bg-deep-teal/10 px-3 py-2.5 text-sm font-semibold text-deep-teal transition-colors duration-200 hover:bg-deep-teal hover:text-white"
+                >
+                  <span className="flex items-center gap-2">
+                    <ShieldCheckIcon className="h-4 w-4" />
+                    داشبورد ادمین
+                  </span>
+                  <span className="rounded-full bg-deep-teal/10 px-2 py-0.5 text-[10px] font-medium">مدیر</span>
+                </Link>
+              ) : null}
             </div>
           </motion.nav>
         </>
@@ -474,6 +491,9 @@ export function Header() {
   const wishlistCount = wishlistItems.length;
   const pathname = usePathname();
   const wishlistActive = pathname === "/wishlist";
+  const { data: session, status } = useSession();
+  const isAdmin =
+    status === "authenticated" && (session?.user as { role?: string | null } | undefined)?.role === "admin";
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/80 bg-bg-secondary/90 backdrop-blur-md">
@@ -553,6 +573,16 @@ export function Header() {
               </span>
             ) : null}
           </Link>
+          {isAdmin ? (
+            <Link
+              href="/admin"
+              aria-label="داشبورد ادمین"
+              title="داشبورد ادمین"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-deep-teal/10 text-deep-teal transition-colors duration-200 hover:bg-deep-teal hover:text-white"
+            >
+              <ShieldCheckIcon className="h-5 w-5" />
+            </Link>
+          ) : null}
           <AccountNavLink className={actionClass} />
           <CartCount />
         </div>
@@ -562,6 +592,7 @@ export function Header() {
         open={mobileOpen}
         onClose={() => setMobileOpen(false)}
         onSearchOpen={() => setSearchOpen(true)}
+        isAdmin={isAdmin}
       />
       <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} />
     </header>

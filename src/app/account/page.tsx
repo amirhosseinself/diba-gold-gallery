@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { ShieldCheckIcon } from "@/components/ui/icons";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { ORDER_STATUS_BADGE_CLASS, normalizeOrderStatus, orderStatusLabel } from "@/lib/order-status";
@@ -34,6 +35,7 @@ export default async function AccountPage() {
   if (!session?.user) redirect("/login?callbackUrl=/account");
   const user = session.user;
   const dbUserId = user.id;
+  const isAdmin = (user as { role?: string | null }).role === "admin";
 
   const [orderCount, pendingPaymentCount, addressCount, lastOrder] = dbUserId
     ? await Promise.all([
@@ -100,6 +102,27 @@ export default async function AccountPage() {
           </div>
         </div>
       </div>
+
+      {isAdmin ? (
+        <Link
+          href="/admin"
+          className="group flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-deep-teal px-5 py-4 text-white shadow-[0_18px_40px_-24px_rgba(64,84,84,0.9)] transition-colors hover:bg-deep-rose-gold"
+        >
+          <div className="flex items-center gap-3">
+            <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15">
+              <ShieldCheckIcon className="h-5 w-5" />
+            </span>
+            <div>
+              <p className="text-sm font-semibold">داشبورد ادمین</p>
+              <p className="mt-1 text-xs text-white/75">مدیریت محصولات، سفارشها و محتوای گالری</p>
+            </div>
+          </div>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="h-5 w-5 transition-transform group-hover:-translate-x-1" aria-hidden="true">
+            <path d="M19 12H5" strokeLinecap="round" />
+            <path d="m11 6-6 6 6 6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </Link>
+      ) : null}
 
       {lastOrder ? (
         <section className="rounded-2xl border border-border bg-surface p-5">
