@@ -4,7 +4,10 @@ export function isDatabaseConnectionError(error: unknown): boolean {
     return (
       msg.includes("can't reach database server") ||
       msg.includes("connection refused") ||
+      msg.includes("connection terminated") ||
       msg.includes("econnrefused") ||
+      msg.includes("econnreset") ||
+      msg.includes("epipe") ||
       msg.includes("connect etimedout") ||
       msg.includes("database server") ||
       msg.includes("prismaclientknownrequesterror") ||
