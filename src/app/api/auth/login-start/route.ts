@@ -19,7 +19,7 @@ export async function POST(req: Request) {
       );
     }
 
-    if (!/^09d{9}$/.test(phone) || !password) {
+    if (!/^09\d{9}$/.test(phone) || !password) {
       return NextResponse.json({ error: "شماره موبایل یا رمز عبور نامعتبر است." }, { status: 400, headers: rateLimitHeaders(rl, 10) });
     }
 

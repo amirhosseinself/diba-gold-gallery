@@ -1,5 +1,6 @@
 import NextAuth from "next-auth";
 import type { NextAuthOptions } from "next-auth";
+import type { NextRequest } from "next/server";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { prisma } from "@/lib/prisma";
 import { verifyOtp } from "@/lib/otp";
@@ -15,7 +16,7 @@ export const authOptions: NextAuthOptions = {
         otp: { label: "OTP", type: "text" },
       },
       async authorize(credentials, req) {
-        const ip = getClientIp(req as unknown as Request);
+        const ip = getClientIp(req);
         const phone = credentials?.phone?.trim() ?? "";
         const otp = credentials?.otp?.trim() ?? "";
         const rl = checkRateLimit({ key: `auth-verify-otp:${ip}:${phone || "unknown"}`, limit: 10, windowMs: 15 * 60 * 1000 });
@@ -72,7 +73,10 @@ export const authOptions: NextAuthOptions = {
 
 const handler = NextAuth(authOptions);
 
-async function withRateLimitedPost(req: Request) {
+async function withRateLimitedPost(
+  req: NextRequest,
+  context: { params: Promise<{ nextauth: string[] }> },
+) {
   // Extra protection for credentials callback endpoint bursts.
   const ip = getClientIp(req);
   const rl = checkRateLimit({ key: `auth-nextauth-post:${ip}`, limit: 30, windowMs: 10 * 60 * 1000 });
@@ -82,7 +86,9 @@ async function withRateLimitedPost(req: Request) {
       headers: { "Content-Type": "application/json", ...rateLimitHeaders(rl, 30) },
     });
   }
-  return handler(req as never);
+  // NextAuth decides between the Pages Router and App Router handler based on
+  // the second argument; dropping `context` makes it read `req.query` and crash.
+  return handler(req, context);
 }
 
 export { handler as GET, withRateLimitedPost as POST };

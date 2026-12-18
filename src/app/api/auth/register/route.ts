@@ -23,13 +23,13 @@ export async function POST(req: Request) {
     if (!phone) {
       return NextResponse.json({ error: "شماره موبایل الزامی است." }, { status: 400, headers: rateLimitHeaders(rl, 5) });
     }
-    if (!/^09d{9}$/.test(phone)) {
+    if (!/^09\d{9}$/.test(phone)) {
       return NextResponse.json({ error: "فرمت شماره موبایل معتبر نیست." }, { status: 400, headers: rateLimitHeaders(rl, 5) });
     }
     if (!password || password.length < 8) {
       return NextResponse.json({ error: "رمز عبور باید حداقل ۸ کاراکتر باشد." }, { status: 400, headers: rateLimitHeaders(rl, 5) });
     }
-    if (email && !/^[^s@]+@[^s@]+.[^s@]+$/.test(email)) {
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return NextResponse.json({ error: "فرمت ایمیل معتبر نیست." }, { status: 400, headers: rateLimitHeaders(rl, 5) });
     }
 

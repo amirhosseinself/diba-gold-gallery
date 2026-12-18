@@ -2,14 +2,26 @@ type Bucket = { count: number; resetAt: number };
 
 const buckets = new Map<string, Bucket>();
 
+type HeaderSource = Headers | Record<string, string | string[] | undefined>;
+
+function readHeader(headers: HeaderSource | undefined, name: string): string | undefined {
+  if (!headers) return undefined;
+  if (typeof (headers as Headers).get === "function") {
+    return (headers as Headers).get(name) ?? undefined;
+  }
+  const record = headers as Record<string, string | string[] | undefined>;
+  const value = record[name] ?? record[name.toLowerCase()];
+  return Array.isArray(value) ? value[0] : typeof value === "string" ? value : undefined;
+}
+
 // Best-effort in-memory limiter (per instance). Good baseline for single-node deploys.
-export function getClientIp(request: Request): string {
-  const h = request.headers;
-  const xff = h.get("x-forwarded-for");
+// Accepts both Fetch `Request` (Headers) and NextAuth's internal request (plain object).
+export function getClientIp(request: Request | { headers?: HeaderSource }): string {
+  const xff = readHeader(request.headers, "x-forwarded-for");
   if (xff) return xff.split(",")[0]?.trim() || "unknown";
-  const real = h.get("x-real-ip");
+  const real = readHeader(request.headers, "x-real-ip");
   if (real) return real.trim();
-  const cf = h.get("cf-connecting-ip");
+  const cf = readHeader(request.headers, "cf-connecting-ip");
   if (cf) return cf.trim();
   return "unknown";
 }

@@ -100,10 +100,23 @@ const instagramImages = [
 ];
 
 export default async function HomePage() {
-  const [products, collections] = await Promise.all([
+  // The landing page must stay usable when the catalog database is down:
+  // degrade only the catalog-driven sections and keep the editorial content.
+  const [productsResult, collectionsResult] = await Promise.allSettled([
     getCatalogProducts(),
     getCollections(),
   ]);
+
+  const products = productsResult.status === "fulfilled" ? productsResult.value : [];
+  const collections = collectionsResult.status === "fulfilled" ? collectionsResult.value : [];
+  const catalogUnavailable = productsResult.status === "rejected";
+
+  if (productsResult.status === "rejected" || collectionsResult.status === "rejected") {
+    console.error("[home] catalog load failed", {
+      products: productsResult.status === "rejected" ? String(productsResult.reason) : null,
+      collections: collectionsResult.status === "rejected" ? String(collectionsResult.reason) : null,
+    });
+  }
 
   const published = products.filter((product) => product.isPublished);
   const latest = published.slice(0, 4);
@@ -114,7 +127,8 @@ export default async function HomePage() {
   const railProducts =
     curated.length >= 4 ? curated.slice(0, 8) : published.slice(0, 8);
   const featuredCollections = collections.slice(0, 3);
-  const featured = published.find((product) => product.isAvailable) ?? published[0];
+  const featured =
+    published.find((product) => product.isAvailable) ?? published[0];
   const mainCategories = getMainCategories();
 
   return (
@@ -139,7 +153,10 @@ export default async function HomePage() {
           <div className="grid flex-1 items-center gap-10 py-4 lg:grid-cols-[1.1fr_0.9fr] lg:py-0">
             <div className="max-w-xl">
               <p className="hero-reveal hero-reveal-1 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.3em] text-warm-rose-gold">
-                <span aria-hidden="true" className="h-px w-8 bg-warm-rose-gold/70" />
+                <span
+                  aria-hidden="true"
+                  className="h-px w-8 bg-warm-rose-gold/70"
+                />
                 DIBA · GOLD GALLERY
               </p>
               <h1 className="hero-reveal hero-reveal-2 mt-4 text-[2.15rem] font-semibold leading-[1.25] text-white sm:mt-5 sm:text-5xl lg:text-[3.6rem] lg:leading-[1.15]">
@@ -246,14 +263,18 @@ export default async function HomePage() {
 
       <div className="mx-auto max-w-7xl space-y-10 px-4 pb-12 pt-8 sm:space-y-14 sm:px-6 sm:pt-12 lg:space-y-20 lg:px-8 lg:py-20">
         {/* Product discovery first — immediately after the hero */}
-        <section className="fade-up">
-          <ProductRail
-            eyebrow="Curated"
-            title="پیشنهادهای دیبا"
-            description="انتخابی متعادل از طرح‌های شاخص دیبا برای استفاده روزمره و مناسبت‌ها."
-            products={railProducts}
-          />
-        </section>
+        {catalogUnavailable ? (
+          <CatalogUnavailableNotice />
+        ) : railProducts.length > 0 ? (
+          <section className="fade-up">
+            <ProductRail
+              eyebrow="Curated"
+              title="پیشنهادهای دیبا"
+              description="انتخابی متعادل از طرح‌های شاخص دیبا برای استفاده روزمره و مناسبت‌ها."
+              products={railProducts}
+            />
+          </section>
+        ) : null}
 
         {/* Categories */}
         <section className="space-y-5 sm:space-y-8">
@@ -286,7 +307,9 @@ export default async function HomePage() {
                   key={category.name}
                   href={`/products?category=${encodeURIComponent(category.name)}`}
                   className="group relative w-[39vw] max-w-[170px] shrink-0 snap-start overflow-hidden rounded-2xl border border-border bg-surface shadow-sm transition-all duration-500 hover:-translate-y-1.5 hover:border-accent hover:shadow-[0_32px_64px_-32px_rgba(64,84,84,0.45)] sm:w-auto sm:max-w-none sm:rounded-[2rem]"
-                  style={{ animation: `fade-in-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) both ${0.1 * (index + 1)}s` }}
+                  style={{
+                    animation: `fade-in-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) both ${0.1 * (index + 1)}s`,
+                  }}
                 >
                   <div className="relative aspect-square overflow-hidden bg-bg-primary sm:aspect-[4/5]">
                     <Image
@@ -381,7 +404,9 @@ export default async function HomePage() {
                   key={collection.id}
                   href={`/collections/${collection.slug}`}
                   className="group relative w-[80vw] max-w-[340px] shrink-0 snap-start overflow-hidden rounded-2xl border border-border bg-bg-primary shadow-sm transition-all duration-500 hover:shadow-[0_32px_64px_-32px_rgba(64,84,84,0.45)] sm:w-auto sm:max-w-none sm:rounded-[2rem]"
-                  style={{ animation: `fade-in-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) both ${0.12 * (index + 1)}s` }}
+                  style={{
+                    animation: `fade-in-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) both ${0.12 * (index + 1)}s`,
+                  }}
                 >
                   <div className="relative aspect-[16/11] sm:aspect-[4/5]">
                     <Image
@@ -441,8 +466,8 @@ export default async function HomePage() {
             </h2>
             <p className="mt-4 text-[13px] leading-7 text-text-secondary sm:mt-6 sm:text-base sm:leading-9">
               در دیبا گالری، هر قطعه با نگاه به جزئیات انتخاب می‌شود؛ از فرم و
-              پرداخت سطح تا تناسب وزن و راحتی استفاده. هدف ما این است که جواهر شما
-              سال‌ها همراه روزهای مهم زندگی‌تان بماند.
+              پرداخت سطح تا تناسب وزن و راحتی استفاده. هدف ما این است که جواهر
+              شما سال‌ها همراه روزهای مهم زندگی‌تان بماند.
             </p>
             <ul className="mt-6 space-y-3 sm:mt-8 sm:space-y-4">
               {[
@@ -477,7 +502,9 @@ export default async function HomePage() {
             <article
               key={value.title}
               className="group rounded-2xl border border-border bg-white p-4 shadow-sm transition-all duration-500 hover:-translate-y-1 hover:border-accent hover:shadow-xl sm:rounded-[2rem] sm:p-6"
-              style={{ animation: `fade-in-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) both ${0.1 * index}s` }}
+              style={{
+                animation: `fade-in-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) both ${0.1 * index}s`,
+              }}
             >
               <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-bg-primary text-deep-rose-gold transition-colors duration-300 group-hover:bg-accent group-hover:text-white sm:h-12 sm:w-12 sm:rounded-2xl">
                 <value.icon className="h-5 w-5 sm:h-6 sm:w-6" />
@@ -493,7 +520,7 @@ export default async function HomePage() {
         </section>
 
         {/* FAQ */}
-        <section className="grid gap-6 rounded-[2rem] border border-border bg-bg-primary/30 p-5 sm:gap-10 sm:rounded-[2.5rem] sm:p-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-start lg:gap-20 lg:p-16 fade-up">
+        <section className="grid gap-6 rounded-[2rem] border border-border bg-white/90 p-5 sm:gap-10 sm:rounded-[2.5rem] sm:p-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-start lg:gap-20 lg:p-16 fade-up">
           <div className="lg:sticky lg:top-24">
             <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-deep-rose-gold">
               FAQ
@@ -502,8 +529,8 @@ export default async function HomePage() {
               پرسش‌های پرتکرار
             </h2>
             <p className="mt-3 text-[13px] leading-7 text-text-secondary sm:mt-5 sm:text-base sm:leading-9">
-              پاسخ کوتاه به سؤال‌هایی که پیش از خرید طلا بیشتر پرسیده می‌شود. اگر
-              پاسخ خود را پیدا نکردید، خوشحال می‌شویم کمک کنیم.
+              پاسخ کوتاه به سؤال‌هایی که پیش از خرید طلا بیشتر پرسیده می‌شود.
+              اگر پاسخ خود را پیدا نکردید، خوشحال می‌شویم کمک کنیم.
             </p>
             <div className="mt-5 flex flex-wrap gap-3 sm:mt-8 sm:gap-4">
               <Link
@@ -521,7 +548,7 @@ export default async function HomePage() {
               </Link>
             </div>
           </div>
-          <div className="rounded-3xl bg-white p-2 shadow-sm">
+          <div>
             <FaqAccordion items={faqs.slice(0, 5)} defaultOpen={0} />
           </div>
         </section>
@@ -558,7 +585,9 @@ export default async function HomePage() {
                 rel="noreferrer noopener"
                 aria-label="مشاهده دیبا گالری در اینستاگرام"
                 className="group relative aspect-square overflow-hidden rounded-xl bg-bg-primary shadow-sm sm:rounded-2xl"
-                style={{ animation: `fade-in-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) both ${0.08 * index}s` }}
+                style={{
+                  animation: `fade-in-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) both ${0.08 * index}s`,
+                }}
               >
                 <Image
                   src={src}
@@ -595,8 +624,8 @@ export default async function HomePage() {
                 برای دیدن از نزدیک، منتظر شما هستیم
               </h2>
               <p className="mt-4 text-[13px] leading-7 text-white/80 sm:mt-6 sm:text-lg sm:leading-9">
-                قزوین، مرکز خرید ایرانیان، طبقه سوم، پلاک ۷۹ — پیش از مراجعه برای
-                بررسی موجودی تماس بگیرید.
+                قزوین، مرکز خرید ایرانیان، طبقه سوم، پلاک ۷۹ — پیش از مراجعه
+                برای بررسی موجودی تماس بگیرید.
               </p>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-4">
@@ -618,6 +647,30 @@ export default async function HomePage() {
         </section>
       </div>
     </>
+  );
+}
+
+function CatalogUnavailableNotice() {
+  return (
+    <section className="fade-up" aria-label="پیشنهادهای دیبا">
+      <div className="flex flex-col items-start gap-4 rounded-2xl border border-border/60 bg-surface p-5 shadow-sm sm:flex-row sm:items-center sm:gap-5 sm:p-6">
+        <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-bg-primary text-deep-rose-gold">
+          <GemIcon className="h-6 w-6" />
+        </span>
+        <div className="min-w-0">
+          <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-deep-rose-gold">
+            Curated
+          </p>
+          <h2 className="mt-1 text-lg font-semibold text-text-primary sm:text-2xl">
+            پیشنهادهای دیبا
+          </h2>
+          <p className="mt-2 text-xs leading-6 text-text-secondary sm:text-sm">
+            در حال حاضر نمایش محصولات ممکن نیست. لطفاً کمی بعد دوباره تلاش
+            کنید؛ بقیه بخش‌های سایت در دسترس است.
+          </p>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -645,13 +698,16 @@ function HeroProductCard({ product }: { product: Product }) {
           {product.name}
         </span>
         <span className="mt-0.5 block text-[11px] text-text-secondary">
-          {product.purity} · {new Intl.NumberFormat("fa-IR").format(product.netWeight)} گرم
+          {product.purity} ·{" "}
+          {new Intl.NumberFormat("fa-IR").format(product.netWeight)} گرم
         </span>
         <span className="mt-2 flex items-baseline gap-1 text-price">
           <span className="text-sm font-bold tabular-nums">
             {new Intl.NumberFormat("fa-IR").format(product.manualPrice)}
           </span>
-          <span className="text-[10px] font-medium text-text-secondary">تومان</span>
+          <span className="text-[10px] font-medium text-text-secondary">
+            تومان
+          </span>
         </span>
       </span>
       <ArrowLeftIcon className="h-4 w-4 shrink-0 text-deep-rose-gold transition-transform duration-300 group-hover:-translate-x-1" />

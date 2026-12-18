@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { isDatabaseConnectionError } from "@/lib/db-error";
 
 export default function GlobalError({
   error,
@@ -9,6 +10,11 @@ export default function GlobalError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  // Never surface raw error messages (Prisma/DB details) to visitors.
+  const description = isDatabaseConnectionError(error)
+    ? "ارتباط با پایگاه داده برقرار نیست. لطفاً کمی بعد دوباره تلاش کنید."
+    : "متأسفانه خطایی در سیستم رخ داده است. لطفاً صفحه را رفرش کنید.";
+
   return (
     <html lang="fa" dir="rtl">
       <body className="bg-bg-primary text-text-primary">
@@ -18,14 +24,7 @@ export default function GlobalError({
             <h1 className="mt-4 text-2xl font-semibold text-text-primary sm:text-3xl">
               خطای سیستمی
             </h1>
-            <p className="mt-4 text-sm leading-7 text-text-secondary">
-              متأسفانه خطایی در سیستم رخ داده است. لطفاً صفحه را رفرش کنید.
-            </p>
-            {error.message && (
-              <p className="mt-4 rounded-lg bg-red-50 p-3 text-xs text-red-700">
-                {error.message}
-              </p>
-            )}
+            <p className="mt-4 text-sm leading-7 text-text-secondary">{description}</p>
             <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
               <button
                 onClick={reset}

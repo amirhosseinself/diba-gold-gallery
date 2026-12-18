@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
 
 type Step = "credentials" | "otp";
@@ -38,7 +38,6 @@ function IconEye({ off = false }: { off?: boolean }) {
 }
 
 export function LoginForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get("callbackUrl") || "/account";
   const registered = searchParams.get("registered") === "1";
@@ -118,8 +117,10 @@ export function LoginForm() {
         callbackUrl,
       });
       if (result?.error) throw new Error("کد تایید نامعتبر یا منقضی شده است.");
-      router.push(result?.url || callbackUrl);
-      router.refresh();
+      // Full navigation is intentional: the session cookie is written by the
+      // callback response. A client-side RSC push (followed by refresh()) can
+      // be aborted and leave the user on the login page with no session.
+      window.location.assign(result?.url || callbackUrl);
     } catch (err) {
       setError(err instanceof Error ? err.message : "ورود ناموفق بود.");
     } finally {
