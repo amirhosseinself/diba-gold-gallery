@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { createAddress, deleteAddress, setDefaultAddress, updateAddress } from "./actions";
+import { AccountNotice } from "../_components/AccountNotice";
 
 export const instant = false;
 export const metadata = { title: "آدرس‌ها" };
@@ -40,13 +41,21 @@ export default async function AddressesPage({
         </p>
       </div>
 
-      {sp.saved ? <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">آدرس با موفقیت ذخیره شد.</div> : null}
-      {sp.deleted ? <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">آدرس حذف شد.</div> : null}
-      {sp.error === "missing" ? <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">لطفاً همه فیلدهای ضروری را وارد کنید.</div> : null}
+      {sp.saved ? <AccountNotice tone="success">آدرس با موفقیت ذخیره شد.</AccountNotice> : null}
+      {sp.deleted ? <AccountNotice tone="success">آدرس حذف شد.</AccountNotice> : null}
+      {sp.error === "missing" ? <AccountNotice tone="error">لطفاً همه فیلدهای ضروری را وارد کنید.</AccountNotice> : null}
 
       <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
         <section className="space-y-3">
-          <h2 className="text-sm font-semibold text-text-primary">آدرس‌های ذخیره‌شده</h2>
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-text-primary">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-accent/15 text-deep-rose-gold">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="h-4 w-4" aria-hidden="true">
+                <path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z" strokeLinejoin="round" />
+                <circle cx="12" cy="10" r="2.5" />
+              </svg>
+            </span>
+            آدرس‌های ذخیره‌شده
+          </h2>
           {addresses.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-border bg-surface p-6 text-sm text-text-secondary">
               هنوز آدرسی ذخیره نکرده‌اید. اولین آدرس را از فرم کنار اضافه کنید.
@@ -90,7 +99,18 @@ export default async function AddressesPage({
 
         <section className="rounded-2xl border border-border bg-surface p-5">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-sm font-semibold text-text-primary">{editing ? "ویرایش آدرس" : "افزودن آدرس جدید"}</h2>
+            <h2 className="flex items-center gap-2 text-sm font-semibold text-text-primary">
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-deep-teal/10 text-deep-teal">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="h-4 w-4" aria-hidden="true">
+                  {editing ? (
+                    <path d="m14 5 5 5M4 20l4.5-1 10-10-3.5-3.5-10 10L4 20Z" strokeLinecap="round" strokeLinejoin="round" />
+                  ) : (
+                    <path d="M12 5v14M5 12h14" strokeLinecap="round" />
+                  )}
+                </svg>
+              </span>
+              {editing ? "ویرایش آدرس" : "افزودن آدرس جدید"}
+            </h2>
             {editing ? <Link href="/account/addresses" className="text-xs text-deep-rose-gold hover:text-text-primary">انصراف</Link> : null}
           </div>
 

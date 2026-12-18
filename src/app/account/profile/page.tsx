@@ -19,8 +19,8 @@ export default async function ProfilePage() {
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       <div>
-        <p className="text-[11px] tracking-[0.18em] text-text-secondary">حساب کاربری</p>
-        <h2 className="mt-2 font-sans text-3xl text-text-primary">پروفایل</h2>
+        <p className="text-[11px] font-medium tracking-[0.18em] text-deep-rose-gold">حساب کاربری</p>
+        <h2 className="mt-2 text-2xl font-semibold text-text-primary sm:text-3xl">پروفایل</h2>
         <p className="mt-2 text-sm leading-7 text-text-secondary">اطلاعات حساب شما. شماره موبایل به عنوان شناسه ورود استفاده می‌شود.</p>
       </div>
       <ProfileForm initialName={user.name ?? ""} initialEmail={user.email ?? ""} phone={user.phone} />

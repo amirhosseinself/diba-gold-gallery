@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { ClearCartOnSuccess } from "@/components/cart/ClearCartOnSuccess";
 import { ORDER_STATUS_BADGE_CLASS, normalizeOrderStatus, orderStatusLabel } from "@/lib/order-status";
+import { AccountNotice } from "../_components/AccountNotice";
 import { resumeOrderPayment } from "./payment-actions";
 
 export const instant = false;
@@ -29,30 +30,22 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
 
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] tracking-[0.18em] text-text-secondary">حساب کاربری</p>
-          <h2 className="mt-2 font-sans text-3xl text-text-primary">سفارش‌ها</h2>
+          <p className="text-[11px] font-medium tracking-[0.18em] text-deep-rose-gold">حساب کاربری</p>
+          <h2 className="mt-2 text-2xl font-semibold text-text-primary sm:text-3xl">سفارش‌ها</h2>
           <p className="mt-2 text-sm text-text-secondary">وضعیت و جزئیات سفارش‌های خود را اینجا ببینید.</p>
         </div>
-        <Link href="/track-order" className="inline-flex h-10 items-center justify-center rounded-xl border border-border px-4 text-sm font-medium text-text-primary transition-colors hover:border-accent hover:text-deep-rose-gold">
+        <Link href="/track-order" className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-4 text-sm font-medium text-text-primary transition-colors hover:border-accent hover:text-deep-rose-gold">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="h-4 w-4 text-deep-rose-gold" aria-hidden="true">
+            <circle cx="12" cy="12" r="8" />
+            <path d="M12 7v5l3 2" strokeLinecap="round" />
+          </svg>
           پیگیری سفارش مهمان
         </Link>
       </div>
 
-      {sp.placed === "1" ? (
-        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-          سفارش شما ثبت شد. وضعیت آن در همین صفحه قابل پیگیری است.
-        </div>
-      ) : null}
-      {sp.payment === "paid" ? (
-        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-          پرداخت با موفقیت انجام شد.
-        </div>
-      ) : null}
-      {sp.payment === "failed" ? (
-        <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-          پرداخت انجام نشد یا لغو شد. در صورت نیاز می‌توانید دوباره اقدام کنید.
-        </div>
-      ) : null}
+      {sp.placed === "1" ? <AccountNotice tone="success">سفارش شما ثبت شد. وضعیت آن در همین صفحه قابل پیگیری است.</AccountNotice> : null}
+      {sp.payment === "paid" ? <AccountNotice tone="success">پرداخت با موفقیت انجام شد.</AccountNotice> : null}
+      {sp.payment === "failed" ? <AccountNotice tone="warning">پرداخت انجام نشد یا لغو شد. در صورت نیاز می‌توانید دوباره اقدام کنید.</AccountNotice> : null}
 
       {orders.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-border bg-surface p-8 text-center">

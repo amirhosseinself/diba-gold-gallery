@@ -22,13 +22,13 @@ export default async function AccountLayout({ children }: { children: React.Reac
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
       <div className="overflow-hidden rounded-3xl border border-border bg-surface shadow-[0_10px_40px_-28px_rgba(0,0,0,0.35)]">
-        <div className="border-b border-border bg-[linear-gradient(135deg,rgba(196,167,125,0.14),rgba(255,255,255,0)_45%,rgba(61,90,76,0.08))] px-5 py-6 sm:px-7">
+        <div className="border-b border-border bg-linear-to-br from-accent-secondary/35 via-surface to-accent/10 px-5 py-6 sm:px-7">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0">
-              <p className="text-[11px] tracking-[0.22em] text-text-secondary">DIBA GOLD ACCOUNT</p>
+              <p className="text-[11px] font-medium tracking-[0.22em] text-deep-rose-gold">DIBA GOLD ACCOUNT</p>
               <div className="mt-3 flex items-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-deep-teal text-sm font-semibold text-white">
-                  {(user.name?.trim()?.[0] || "ک").toUpperCase()}
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-deep-teal text-sm font-semibold text-white ring-4 ring-accent/15">
+                  {(user.name?.trim()?.[0] || "ک").toLocaleUpperCase("fa-IR")}
                 </div>
                 <div className="min-w-0">
                   <h1 className="truncate font-sans text-2xl text-text-primary sm:text-3xl">
@@ -45,8 +45,12 @@ export default async function AccountLayout({ children }: { children: React.Reac
             <div className="flex flex-wrap items-center gap-2">
               <Link
                 href="/products"
-                className="inline-flex h-10 items-center justify-center rounded-xl border border-border bg-white/80 px-4 text-sm font-medium text-text-primary transition-colors hover:border-accent hover:text-deep-rose-gold"
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-border bg-white/90 px-4 text-sm font-medium text-text-primary transition-colors hover:border-accent hover:text-deep-rose-gold"
               >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="h-4 w-4" aria-hidden="true">
+                  <path d="m12 3 7 3.8v7.4L12 18l-7-3.8V6.8L12 3Z" strokeLinejoin="round" />
+                  <path d="M12 10.5 19 6.8M12 10.5 5 6.8M12 10.5V18" strokeLinecap="round" />
+                </svg>
                 مشاهده محصولات
               </Link>
               <SignOutButton />
