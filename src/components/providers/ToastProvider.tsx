@@ -3,10 +3,11 @@
 import { createContext, useCallback, useContext } from "react";
 import { Toaster, toast } from "sonner";
 
-type ToastType = "success" | "error";
+type ToastType = "success" | "error" | "loading";
 
 type ToastContextValue = {
-  show: (message: string, type?: ToastType) => void;
+  show: (message: string, type?: ToastType) => string | number;
+  dismiss: (id?: string | number) => void;
 };
 
 const ToastContext = createContext<ToastContextValue | null>(null);
@@ -22,29 +23,36 @@ const baseToastStyle = {
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const show = useCallback((message: string, type: ToastType = "success") => {
     const options = {
-      duration: 2800,
+      duration: type === "loading" ? 12000 : 2800,
       style: {
         ...baseToastStyle,
-        background: type === "error" ? "#d32f2f" : "#405454",
+        background: type === "error" ? "#d32f2f" : type === "loading" ? "#4b5563" : "#405454",
         color: "#ffffff",
         border: "1px solid rgba(255, 255, 255, 0.14)",
       },
     };
 
-    if (type === "error") toast.error(message, options);
-    else toast.success(message, options);
+    if (type === "error") return toast.error(message, options);
+    if (type === "loading") return toast.loading(message, options);
+    return toast.success(message, options);
+  }, []);
+
+  const dismiss = useCallback((id?: string | number) => {
+    toast.dismiss(id);
   }, []);
 
   return (
-    <ToastContext.Provider value={{ show }}>
+    <ToastContext.Provider value={{ show, dismiss }}>
       {children}
       <Toaster
         position="bottom-center"
         dir="rtl"
         closeButton
         gap={8}
-        offset={16}
-        toastOptions={{ className: "font-sans" }}
+        toastOptions={{
+          style: baseToastStyle,
+          className: "font-sans",
+        }}
       />
     </ToastContext.Provider>
   );
@@ -52,6 +60,6 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 
 export function useToast() {
   const ctx = useContext(ToastContext);
-  if (!ctx) throw new Error("useToast must be used within ToastProvider");
+  if (!ctx) throw new Error("useToast must be used inside ToastProvider");
   return ctx;
 }

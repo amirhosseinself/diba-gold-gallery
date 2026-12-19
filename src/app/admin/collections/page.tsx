@@ -8,6 +8,7 @@ import {
   updateCollection,
 } from "./actions";
 import { DeleteButton } from "../products/DeleteButton";
+import { AdminSubmitButton } from "@/components/admin/AdminSubmitButton";
 
 export const instant = false;
 
@@ -108,12 +109,9 @@ export default async function AdminCollectionsPage({
             <input type="checkbox" name="isActive" defaultChecked className="h-4 w-4 accent-deep-rose-gold" />
             فعال
           </label>
-          <button
-            type="submit"
-            className="h-10 rounded-lg bg-deep-teal px-5 text-sm text-on-dark transition-colors hover:bg-deep-rose-gold"
-          >
+          <AdminSubmitButton className="h-10 rounded-lg bg-deep-teal px-5 text-sm text-on-dark transition-colors hover:bg-deep-rose-gold disabled:cursor-not-allowed disabled:opacity-60" pendingLabel="در حال افزودن...">
             افزودن کالکشن
-          </button>
+          </AdminSubmitButton>
         </div>
       </form>
 
@@ -174,12 +172,9 @@ export default async function AdminCollectionsPage({
                     />
                     فعال
                   </label>
-                  <button
-                    type="submit"
-                    className="h-10 rounded-lg bg-deep-teal px-4 text-xs font-medium text-on-dark transition-colors hover:bg-deep-rose-gold"
-                  >
+                  <AdminSubmitButton className="h-10 rounded-lg bg-deep-teal px-4 text-xs font-medium text-on-dark transition-colors hover:bg-deep-rose-gold disabled:cursor-not-allowed disabled:opacity-60" pendingLabel="در حال ذخیره...">
                     ذخیره
-                  </button>
+                  </AdminSubmitButton>
                 </form>
 
                 <form action={deleteCollection}>
@@ -209,12 +204,9 @@ export default async function AdminCollectionsPage({
                         <form action={removeProductFromCollection}>
                           <input type="hidden" name="collectionId" value={collection.id} />
                           <input type="hidden" name="productId" value={entry.productId} />
-                          <button
-                            type="submit"
-                            className="text-rose-700 transition-colors hover:text-rose-900 hover:underline"
-                          >
+                          <AdminSubmitButton className="text-rose-700 transition-colors hover:text-rose-900 hover:underline disabled:cursor-not-allowed disabled:opacity-60" pendingLabel="در حال حذف...">
                             حذف از کالکشن
-                          </button>
+                          </AdminSubmitButton>
                         </form>
                       </li>
                     ))}
@@ -244,12 +236,9 @@ export default async function AdminCollectionsPage({
                           ))}
                       </select>
                     </label>
-                    <button
-                      type="submit"
-                      className="h-10 rounded-lg bg-deep-teal px-4 text-xs font-medium text-on-dark transition-colors hover:bg-deep-rose-gold"
-                    >
+                    <AdminSubmitButton className="h-10 rounded-lg bg-deep-teal px-4 text-xs font-medium text-on-dark transition-colors hover:bg-deep-rose-gold disabled:cursor-not-allowed disabled:opacity-60" pendingLabel="در حال افزودن...">
                       افزودن
-                    </button>
+                    </AdminSubmitButton>
                   </form>
                 ) : (
                   <p className="mt-3 text-xs text-text-secondary">

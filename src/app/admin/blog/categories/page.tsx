@@ -2,6 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { deleteBlogCategory, createBlogCategory, updateBlogCategory } from "./actions";
 import { DeleteButton } from "../../products/DeleteButton";
+import { AdminSubmitButton } from "@/components/admin/AdminSubmitButton";
 
 export const instant = false;
 
@@ -85,12 +86,9 @@ export default async function AdminBlogCategoriesPage({
             <span className="mb-1.5 block text-xs text-text-secondary">اسلاگ</span>
             <input name="slug" placeholder="gold-care" className={fieldClass} dir="ltr" required />
           </label>
-          <button
-            type="submit"
-            className="h-10 self-end rounded-lg bg-deep-teal px-5 text-sm text-on-dark transition-colors hover:bg-deep-rose-gold"
-          >
+          <AdminSubmitButton className="h-10 self-end rounded-lg bg-deep-teal px-5 text-sm text-on-dark transition-colors hover:bg-deep-rose-gold disabled:cursor-not-allowed disabled:opacity-60" pendingLabel="در حال افزودن...">
             افزودن
-          </button>
+          </AdminSubmitButton>
         </div>
       </form>
 
@@ -112,12 +110,9 @@ export default async function AdminBlogCategoriesPage({
                   <span className="mb-1 block text-[11px] text-text-secondary">اسلاگ</span>
                   <input name="slug" defaultValue={category.slug} className={fieldClass} dir="ltr" required />
                 </label>
-                <button
-                  type="submit"
-                  className="h-10 self-end rounded-lg bg-deep-teal px-4 text-xs font-medium text-on-dark transition-colors hover:bg-deep-rose-gold"
-                >
+                <AdminSubmitButton className="h-10 self-end rounded-lg bg-deep-teal px-4 text-xs font-medium text-on-dark transition-colors hover:bg-deep-rose-gold disabled:cursor-not-allowed disabled:opacity-60" pendingLabel="در حال ذخیره...">
                   ذخیره
-                </button>
+                </AdminSubmitButton>
               </form>
 
               <div className="mt-2 flex flex-wrap items-center justify-between gap-2">

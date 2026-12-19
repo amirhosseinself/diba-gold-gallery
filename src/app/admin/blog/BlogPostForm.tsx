@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
+import { useToast } from "@/components/providers/ToastProvider";
 import Link from "next/link";
 import type { BlogActionState } from "./actions";
 import { ImageUploader } from "@/components/admin/ImageUploader";
@@ -48,9 +49,23 @@ export function BlogPostForm({
 }) {
   const initial = { ...emptyValues, ...values };
   const [state, formAction, pending] = useActionState(action, {} as BlogActionState);
+  const { show, dismiss } = useToast();
+  const wasPending = useRef(false);
+
+  useEffect(() => {
+    if (pending) {
+      wasPending.current = true;
+      return;
+    }
+    if (wasPending.current) {
+      wasPending.current = false;
+      dismiss();
+      if (state?.error) show(state.error, "error");
+    }
+  }, [pending, state?.error, show, dismiss]);
 
   return (
-    <form action={formAction} className="space-y-5 rounded-xl border border-border bg-surface p-5">
+    <form action={formAction} data-no-loading-toast="true" onSubmit={() => show("در حال ذخیره مقاله...", "loading")} className="space-y-5 rounded-xl border border-border bg-surface p-5">
       {state?.error ? (
         <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm leading-6 text-red-700" role="alert">
           {state.error}
@@ -126,9 +141,17 @@ export function BlogPostForm({
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex h-11 items-center justify-center rounded-lg bg-deep-teal px-5 text-sm font-medium text-on-dark transition-colors hover:bg-deep-rose-gold disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-deep-teal px-5 text-sm font-medium text-on-dark transition-colors hover:bg-deep-rose-gold disabled:cursor-not-allowed disabled:opacity-70"
+          aria-busy={pending}
         >
-          {pending ? "در حال ذخیره…" : "ذخیره مقاله"}
+          {pending ? (
+            <>
+              <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" aria-hidden="true" />
+              <span>در حال ذخیره...</span>
+            </>
+          ) : (
+            "ذخیره مقاله"
+          )}
         </button>
         <Link
           href="/admin/blog"

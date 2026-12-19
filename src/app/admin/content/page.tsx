@@ -2,6 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { createContentPage, deleteContentPage, updateContentPage } from "./actions";
 import { DeleteButton } from "../products/DeleteButton";
+import { AdminSubmitButton } from "@/components/admin/AdminSubmitButton";
 
 export const instant = false;
 
@@ -143,12 +144,9 @@ export default async function AdminContentPage({
             <input name="seoDescription" className={fieldClass} />
           </label>
         </div>
-        <button
-          type="submit"
-          className="mt-3 h-10 rounded-lg bg-deep-teal px-5 text-sm text-on-dark transition-colors hover:bg-deep-rose-gold"
-        >
+        <AdminSubmitButton className="mt-3 h-10 rounded-lg bg-deep-teal px-5 text-sm text-on-dark transition-colors hover:bg-deep-rose-gold disabled:cursor-not-allowed disabled:opacity-60" pendingLabel="در حال افزودن...">
           افزودن صفحه
-        </button>
+        </AdminSubmitButton>
       </form>
 
       <div className="space-y-2">
@@ -208,12 +206,9 @@ export default async function AdminContentPage({
                   </label>
                 </div>
                 <div className="flex flex-wrap items-center gap-4">
-                  <button
-                    type="submit"
-                    className="h-9 rounded-lg bg-deep-teal px-4 text-xs font-medium text-on-dark transition-colors hover:bg-deep-rose-gold"
-                  >
+                  <AdminSubmitButton className="h-9 rounded-lg bg-deep-teal px-4 text-xs font-medium text-on-dark transition-colors hover:bg-deep-rose-gold disabled:cursor-not-allowed disabled:opacity-60" pendingLabel="در حال ذخیره...">
                     ذخیره
-                  </button>
+                  </AdminSubmitButton>
                 </div>
               </form>
 

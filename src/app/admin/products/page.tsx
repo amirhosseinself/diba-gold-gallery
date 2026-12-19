@@ -3,6 +3,7 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { deleteProduct, toggleProductPublished } from "./actions";
 import { DeleteButton } from "./DeleteButton";
+import { AdminSubmitButton } from "@/components/admin/AdminSubmitButton";
 import { calcProductPrice, roundToman, DEFAULT_PROFIT_PERCENT, DEFAULT_TAX_PERCENT } from "@/lib/pricing";
 import { getGold18kPricePerGram } from "@/lib/market-prices";
 
@@ -177,9 +178,9 @@ export default async function AdminProductsPage({
                     </Link>
                     <form action={toggleProductPublished}>
                       <input type="hidden" name="id" value={p.id} />
-                      <button type="submit" className="rounded-md border border-border px-2.5 py-1.5 text-xs text-text-primary transition-colors hover:border-accent hover:text-deep-rose-gold">
+                      <AdminSubmitButton className="rounded-md border border-border px-2.5 py-1.5 text-xs text-text-primary transition-colors hover:border-accent hover:text-deep-rose-gold disabled:cursor-not-allowed disabled:opacity-60" pendingLabel="...">
                         {p.isPublished ? "پیش‌نویس" : "انتشار"}
-                      </button>
+                      </AdminSubmitButton>
                     </form>
                     <form action={deleteProduct}>
                       <input type="hidden" name="id" value={p.id} />

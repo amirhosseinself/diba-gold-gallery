@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { GOLD_TRADE_BASE_PRODUCTS, ensureGoldTradeInventory } from "@/lib/gold-trade-inventory";
 import { requireAdmin } from "@/lib/auth";
+import { redirect } from "next/navigation";
 
 export async function updateGoldTradeStock(formData: FormData) {
   await requireAdmin();
@@ -20,4 +21,5 @@ export async function updateGoldTradeStock(formData: FormData) {
   });
   revalidatePath("/admin/gold-trade");
   revalidatePath("/gold-trade");
+  redirect("/admin/gold-trade?saved=stock");
 }

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
+import { useToast } from "@/components/providers/ToastProvider";
 
 type Step = "credentials" | "otp";
 
@@ -59,6 +60,7 @@ export function AdminLoginForm() {
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(0);
+  const { show, dismiss } = useToast();
 
   const normalizePhone = (v: string) => v.trim().replace(/\s+/g, "");
   const phoneValid = /^09\d{9}$/.test(normalizePhone(phone));
@@ -81,6 +83,7 @@ export function AdminLoginForm() {
     setLoading(true);
     setError(null);
     setMessage(null);
+    show("در حال بررسی اطلاعات و ارسال کد...", "loading");
     try {
       const normalizedPhone = normalizePhone(phone);
       if (!phoneValid) throw new Error("شماره موبایل معتبر نیست (مثال: 09123456789).");
@@ -91,17 +94,22 @@ export function AdminLoginForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ phone: normalizedPhone, password }),
       });
-      const data = await res.json().catch(() => ({}));
+      const data = (await res.json().catch(() => ({}))) as { retryAfterSec?: number; cooldownSec?: number; error?: string };
       if (!res.ok) {
         if (typeof data?.retryAfterSec === "number") setCooldown(data.retryAfterSec);
         throw new Error(data?.error || "ورود ناموفق بود.");
       }
 
+      dismiss();
+      show("کد تایید ارسال شد.", "success");
       setStep("otp");
       setCooldown(typeof data?.cooldownSec === "number" ? data.cooldownSec : 60);
-      setMessage("کد تایید ارسال شد. در محیط توسعه، کد در لاگ سرور نمایش داده می‌شود.");
+      setMessage("کد تایید ارسال شد. در صورت نیاز کد در لاگ سرور (محیط توسعه) نمایش داده می‌شود.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "خطا در ورود.");
+      const msg = err instanceof Error ? err.message : "خطا در ورود.";
+      dismiss();
+      show(msg, "error");
+      setError(msg);
     } finally {
       setLoading(false);
     }
@@ -111,6 +119,7 @@ export function AdminLoginForm() {
     e.preventDefault();
     setLoading(true);
     setError(null);
+    show("در حال تایید کد...", "loading");
     try {
       const result = await signIn("credentials", {
         phone: normalizePhone(phone),
@@ -119,12 +128,17 @@ export function AdminLoginForm() {
         callbackUrl,
       });
       if (result?.error) throw new Error("کد تایید نامعتبر یا منقضی شده است. دوباره تلاش کنید.");
+      dismiss();
+      show("ورود موفق. در حال انتقال...", "success");
       // Full navigation is intentional: the session cookie is written by the
       // callback response. A client-side RSC push (followed by refresh()) can
       // be aborted and leave the user on the login page with no session.
       window.location.assign(result?.url || callbackUrl);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "خطا در تایید.");
+      const msg = err instanceof Error ? err.message : "خطا در تایید.";
+      dismiss();
+      show(msg, "error");
+      setError(msg);
     } finally {
       setLoading(false);
     }
@@ -135,21 +149,27 @@ export function AdminLoginForm() {
     setLoading(true);
     setError(null);
     setMessage(null);
+    show("در حال ارسال مجدد کد...", "loading");
     try {
       const res = await fetch("/api/auth/login-start", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ phone: normalizePhone(phone), password }),
       });
-      const data = await res.json().catch(() => ({}));
+      const data = (await res.json().catch(() => ({}))) as { retryAfterSec?: number; cooldownSec?: number; error?: string };
       if (!res.ok) {
         if (typeof data?.retryAfterSec === "number") setCooldown(data.retryAfterSec);
         throw new Error(data?.error || "ارسال مجدد کد ناموفق بود.");
       }
+      dismiss();
+      show("کد جدید ارسال شد.", "success");
       setCooldown(typeof data?.cooldownSec === "number" ? data.cooldownSec : 60);
       setMessage("کد جدید ارسال شد.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "خطا در ارسال مجدد کد.");
+      const msg = err instanceof Error ? err.message : "خطا در ارسال مجدد کد.";
+      dismiss();
+      show(msg, "error");
+      setError(msg);
     } finally {
       setLoading(false);
     }
@@ -222,7 +242,7 @@ export function AdminLoginForm() {
                 </div>
               </div>
 
-              <form onSubmit={step === "credentials" ? start : verify} className="mt-7 space-y-5">
+              <form onSubmit={step === "credentials" ? start : verify} data-no-loading-toast="true" className="mt-7 space-y-5">
                 <div>
                   <label htmlFor="admin-phone" className="mb-2 block text-sm font-medium text-text-primary">
                     شماره موبایل

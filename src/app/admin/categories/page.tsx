@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { createCategory, deleteCategory, updateCategory } from "./actions";
 import { DeleteButton } from "../products/DeleteButton";
+import { AdminSubmitButton } from "@/components/admin/AdminSubmitButton";
 
 export const instant = false;
 
@@ -109,12 +110,9 @@ export default async function AdminCategoriesPage({
               ))}
             </select>
           </label>
-          <button
-            type="submit"
-            className="h-10 rounded-lg bg-deep-teal px-5 text-sm text-on-dark transition-colors hover:bg-deep-rose-gold"
-          >
+          <AdminSubmitButton className="h-10 rounded-lg bg-deep-teal px-5 text-sm text-on-dark transition-colors hover:bg-deep-rose-gold disabled:cursor-not-allowed disabled:opacity-60" pendingLabel="در حال افزودن...">
             افزودن دسته‌بندی
-          </button>
+          </AdminSubmitButton>
         </div>
       </form>
 
@@ -183,12 +181,9 @@ export default async function AdminCategoriesPage({
                       />
                       فعال
                     </label>
-                    <button
-                      type="submit"
-                      className="h-10 rounded-lg bg-deep-teal px-4 text-xs font-medium text-on-dark transition-colors hover:bg-deep-rose-gold"
-                    >
+                    <AdminSubmitButton className="h-10 rounded-lg bg-deep-teal px-4 text-xs font-medium text-on-dark transition-colors hover:bg-deep-rose-gold disabled:cursor-not-allowed disabled:opacity-60" pendingLabel="در حال ذخیره...">
                       ذخیره
-                    </button>
+                    </AdminSubmitButton>
                   </form>
 
                   <form action={deleteCategory}>

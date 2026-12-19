@@ -100,8 +100,7 @@ export async function updateBlogPost(
   }
 
   refresh(data.slug);
-  revalidatePath(`/admin/blog/${id}/edit`);
-  return {};
+  redirect(`/admin/blog/${id}/edit?saved=1`);
 }
 
 export async function toggleBlogPostStatus(formData: FormData) {
@@ -121,6 +120,7 @@ export async function toggleBlogPostStatus(formData: FormData) {
   });
 
   refresh(post.slug);
+  redirect("/admin/blog?saved=status");
 }
 
 export async function deleteBlogPost(formData: FormData) {

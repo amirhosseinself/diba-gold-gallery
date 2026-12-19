@@ -1,6 +1,7 @@
 ﻿import { prisma } from "@/lib/prisma";
 import { ensureGoldTradeInventory } from "@/lib/gold-trade-inventory";
 import { updateGoldTradeStock } from "./actions";
+import { AdminSubmitButton } from "@/components/admin/AdminSubmitButton";
 
 export const instant = false;
 

@@ -5,6 +5,9 @@ import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { signOut, useSession } from "next-auth/react";
 import { CloseIcon, MenuIcon } from "@/components/ui/icons";
+import { Suspense } from "react";
+import { AdminActionToast } from "@/components/admin/AdminActionToast";
+import { AdminFormFeedback } from "@/components/admin/AdminFormFeedback";
 
 type NavItem = {
   href: string;
@@ -212,6 +215,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen bg-bg-primary text-text-primary">
+      <Suspense fallback={null}>
+        <AdminActionToast />
+      </Suspense>
+      <AdminFormFeedback />
       <header className="sticky top-0 z-30 border-b border-border/70 bg-surface/95 backdrop-blur lg:hidden">
         <div className="flex items-center justify-between gap-3 px-4 py-3">
           <button

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { deleteBlogPost, toggleBlogPostStatus } from "./actions";
 import { DeleteButton } from "../products/DeleteButton";
+import { AdminSubmitButton } from "@/components/admin/AdminSubmitButton";
 
 export const instant = false;
 
@@ -160,9 +161,9 @@ export default async function AdminBlogPage({
                   </Link>
                   <form action={toggleBlogPostStatus}>
                     <input type="hidden" name="id" value={post.id} />
-                    <button type="submit" className="text-xs text-text-secondary transition-colors hover:text-text-primary hover:underline">
+                    <AdminSubmitButton className="text-xs text-text-secondary transition-colors hover:text-text-primary hover:underline disabled:cursor-not-allowed disabled:opacity-60" pendingLabel="...">
                       {post.status === "published" ? "لغو انتشار" : "انتشار"}
-                    </button>
+                    </AdminSubmitButton>
                   </form>
                   <form action={deleteBlogPost}>
                     <input type="hidden" name="id" value={post.id} />

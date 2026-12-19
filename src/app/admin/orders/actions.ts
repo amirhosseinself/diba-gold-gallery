@@ -92,6 +92,7 @@ export async function updateOrderStatus(formData: FormData) {
   if (insufficientStock) {
     redirect(`/admin/orders/${id}?error=stock`);
   }
+  redirect(`/admin/orders/${id}?saved=status`);
 }
 
 export async function updatePaymentStatus(formData: FormData) {
@@ -102,4 +103,5 @@ export async function updatePaymentStatus(formData: FormData) {
 
   await prisma.order.update({ where: { id }, data: { paymentStatus } });
   revalidateOrderPaths(id);
+  redirect(`/admin/orders/${id}?saved=1`);
 }

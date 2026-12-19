@@ -281,6 +281,7 @@ export async function toggleProductPublished(formData: FormData) {
   revalidatePath("/products");
   revalidatePath(`/products/${product.slug}`);
   revalidatePath("/");
+  redirect("/admin/products?saved=status");
 }
 
 export async function deleteProduct(formData: FormData) {

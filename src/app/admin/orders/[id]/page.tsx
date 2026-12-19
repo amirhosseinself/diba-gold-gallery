@@ -10,6 +10,7 @@ import {
   normalizeOrderStatus,
   orderStatusLabel,
 } from "@/lib/order-status";
+import { AdminSubmitButton } from "@/components/admin/AdminSubmitButton";
 
 export const instant = false;
 
