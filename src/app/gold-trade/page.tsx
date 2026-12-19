@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Image from "next/image";
 import { getGoldMarketSnapshot, formatToman } from "@/lib/market-prices";
 import { GoldTradeForm } from "./GoldTradeForm";
-import { ArrowLeftIcon, PhoneIcon, ShieldCheckIcon, SparklesIcon } from "@/components/ui/icons";
+import { ArrowLeftIcon, PhoneIcon, ShieldCheckIcon, SparklesIcon, TruckIcon } from "@/components/ui/icons";
 import { getGoldTradeProductsWithStock } from "@/lib/gold-trade-inventory";
 
 export const metadata: Metadata = {
@@ -13,19 +13,22 @@ export const metadata: Metadata = {
 export const instant = false;
 
 function PriceRow({ label, price, hint, stock }: { label: string; price?: number; hint?: string; stock?: number }) {
+  const available = typeof stock === "number" ? stock > 0 : true;
   return (
-    <div className="flex items-center justify-between gap-4 border-b border-border/70 py-3 last:border-0">
-      <div>
-        <span className="text-sm text-text-primary">{label}</span>
-        {hint ? <p className="mt-0.5 text-[11px] text-text-secondary">{hint}</p> : null}
-        {typeof stock === "number" ? (
-          <p className={`mt-0.5 text-[11px] ${stock > 0 ? "text-emerald-700" : "text-red-600"}`}>
-            {stock > 0 ? `موجودی: ${new Intl.NumberFormat("fa-IR").format(stock)} عدد` : "ناموجود"}
-          </p>
-        ) : null}
+    <div className="group flex items-center justify-between gap-4 rounded-xl px-3 py-3 transition-colors hover:bg-white/70">
+      <div className="min-w-0">
+        <div className="flex items-center gap-2">
+          <span className="text-sm font-medium text-text-primary">{label}</span>
+          {typeof stock === "number" ? (
+            <span className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-medium ${available ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-600"}`}>
+              {available ? `موجود ${new Intl.NumberFormat("fa-IR").format(stock)}` : "ناموجود"}
+            </span>
+          ) : null}
+        </div>
+        {hint ? <p className="mt-1 text-[11px] text-text-secondary">{hint}</p> : null}
       </div>
-      <div className="text-end">
-        <div className="text-sm font-semibold tabular-nums text-price">
+      <div className="shrink-0 text-end">
+        <div className={`text-sm font-semibold tabular-nums ${price ? "text-price" : "text-text-secondary"}`}>
           {price ? `${formatToman(price)} تومان` : "ناموجود"}
         </div>
       </div>
@@ -39,72 +42,129 @@ export default async function GoldTradePage() {
 
   const coins = products.filter((p) => p.kind === "coin");
   const bars = products.filter((p) => p.kind === "bullion");
+  const live18k = market.gold18k?.price;
+  const live18kChange = market.gold18k?.change;
 
   return (
     <div className="bg-bg-primary">
-      <section className="border-b border-border bg-surface/60">
-        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-          <p className="text-[11px] font-medium tracking-[0.28em] text-deep-rose-gold">DIBA GOLD TRADE</p>
-          <div className="mt-4 grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
-            <div>
-              <h1 className="max-w-2xl text-3xl font-semibold leading-tight text-text-primary sm:text-4xl">
-                خرید شمش و سکه طلا از دیبا
-              </h1>
-              <p className="mt-4 max-w-xl text-sm leading-8 text-text-secondary sm:text-base">
-                قیمت هر کالا بر اساس وزن مشخص و نرخ لحظه‌ای طلا محاسبه می‌شود. موجودی قبل از پرداخت بررسی می‌شود.
+      <section className="relative overflow-hidden border-b border-border bg-[#1a2626]">
+        <div className="absolute inset-0">
+          <Image
+            src="/images/editorial/gold-trade.jpg"
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-[center_35%]"
+          />
+          <div className="absolute inset-0 bg-gradient-to-l from-[#1a2626]/45 via-[#1a2626]/82 to-[#1a2626]/96" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#1a2626]/90 via-[#1a2626]/20 to-[#1a2626]/55" />
+        </div>
+
+        <div className="relative mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
+          <div className="max-w-3xl">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/20 px-3 py-1.5 text-[11px] font-medium tracking-[0.16em] text-white/90 backdrop-blur-sm">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+              </span>
+              خرید شمش و سکه
+            </div>
+
+            <h1 className="mt-4 text-2xl font-semibold leading-tight text-white sm:text-3xl lg:text-4xl">
+              خرید مطمئن شمش و سکه طلا
+              <span className="mt-1.5 block text-[#f1dcc8]">با قیمت شفاف و لحظه‌ای</span>
+            </h1>
+
+            <p className="mt-4 max-w-2xl text-sm leading-7 text-white/85 sm:text-[15px]">
+              قیمت بر اساس وزن و نرخ لحظه‌ای بازار محاسبه می‌شود و موجودی قبل از پرداخت بررسی می‌گردد.
+            </p>
+
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <a href="#trade-form" className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-accent px-6 text-sm font-semibold text-[#1a2626] transition-colors hover:bg-[#d9b48f]">
+                ثبت خرید آنلاین
+                <ArrowLeftIcon className="h-4 w-4" />
+              </a>
+              <a href="tel:+982833352901" className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-5 text-sm font-medium text-white backdrop-blur-sm transition-colors hover:bg-white/15">
+                <PhoneIcon className="h-4 w-4" />
+                مشاوره تلفنی
+              </a>
+              <p className="w-full text-[11px] text-white/65 sm:w-auto sm:mr-2">
+                {market.updatedAt ? `آخرین بروزرسانی نرخ: ${market.updatedAt}` : "بروزرسانی نرخ: نامشخص"}
               </p>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <a href="#trade-form" className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-deep-teal px-6 text-sm font-medium text-white transition-colors hover:bg-deep-rose-gold">
-                  ادامه و پرداخت
-                  <ArrowLeftIcon className="h-4 w-4" />
-                </a>
-                <a href="tel:+982833352901" className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-border px-5 text-sm font-medium text-text-primary transition-colors hover:border-accent hover:bg-bg-primary">
-                  <PhoneIcon className="h-4 w-4" />
-                  تماس مستقیم
-                </a>
+            </div>
+          </div>
+
+          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="rounded-2xl border border-white/12 bg-black/25 px-4 py-4 backdrop-blur-sm">
+              <p className="text-[11px] text-white/65">نرخ مرجع طلای ۱۸ عیار</p>
+              <div className="mt-2 flex items-end justify-between gap-2">
+                <p className="text-lg font-semibold tabular-nums text-white">
+                  {live18k ? `${formatToman(live18k)}` : "—"}
+                  <span className="mr-1 text-xs font-normal text-white/65">تومان</span>
+                </p>
+                {typeof live18kChange === "number" ? (
+                  <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${live18kChange >= 0 ? "bg-emerald-500/20 text-emerald-200" : "bg-red-500/20 text-red-200"}`}>
+                    {live18kChange >= 0 ? "▲" : "▼"} {formatToman(Math.abs(live18kChange))}
+                  </span>
+                ) : null}
               </div>
             </div>
-            <div className="grid grid-cols-3 gap-3 text-center">
-              {[
-                { icon: ShieldCheckIcon, label: "اصالت کالا" },
-                { icon: SparklesIcon, label: "قیمت وزنی شفاف" },
-                { icon: PhoneIcon, label: "هماهنگی سریع" },
-              ].map((i) => (
-                <div key={i.label} className="rounded-2xl border border-border bg-surface px-3 py-4">
-                  <i.icon className="mx-auto h-5 w-5 text-deep-rose-gold" />
-                  <p className="mt-2 text-[11px] font-medium text-text-primary sm:text-xs">{i.label}</p>
+            {[
+              { icon: ShieldCheckIcon, label: "اصالت و شفافیت", text: "قیمت‌گذاری بر اساس وزن و نرخ روز" },
+              { icon: SparklesIcon, label: "محاسبه لحظه‌ای", text: "بررسی قیمت قبل از انتقال به پرداخت" },
+              { icon: TruckIcon, label: "هماهنگی سریع", text: "پشتیبانی و پیگیری بعد از ثبت سفارش" },
+            ].map((i) => (
+              <div key={i.label} className="rounded-2xl border border-white/12 bg-black/20 px-4 py-4 backdrop-blur-sm">
+                <div className="flex items-center gap-2 text-[#f1dcc8]">
+                  <i.icon className="h-[18px] w-[18px]" />
+                  <p className="text-sm font-medium text-white">{i.label}</p>
                 </div>
-              ))}
-            </div>
+                <p className="mt-2 text-[11px] leading-6 text-white/70">{i.text}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:px-8">
+      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:px-8 lg:py-10">
         <section className="space-y-6">
-          <div className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
-            <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+            <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border bg-gradient-to-l from-accent/10 via-transparent to-transparent px-5 py-5 sm:px-6">
               <div>
-                <p className="text-[11px] font-medium tracking-[0.18em] text-deep-rose-gold">LIVE PRICES</p>
-                <h2 className="mt-2 text-xl font-semibold text-text-primary">قیمت لحظه‌ای (مبنای محاسبه)</h2>
+                <div className="flex items-center gap-2">
+                  <span className="relative flex h-2.5 w-2.5">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-50" />
+                    <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
+                  </span>
+                  <p className="text-[11px] font-medium tracking-[0.18em] text-deep-rose-gold">LIVE PRICES</p>
+                </div>
+                <h2 className="mt-2 text-xl font-semibold text-text-primary">قیمت لحظه‌ای شمش و سکه</h2>
+                <p className="mt-1 text-xs text-text-secondary">مبنای محاسبه سفارش، نرخ لحظه‌ای زمان ثبت خرید است.</p>
               </div>
-              <p className="text-[11px] text-text-secondary tabular-nums">
+              <p className="rounded-full border border-border bg-bg-primary px-3 py-1.5 text-[11px] text-text-secondary tabular-nums">
                 {market.updatedAt ? `بروزرسانی: ${market.updatedAt}` : "بروزرسانی: نامشخص"}
               </p>
             </div>
 
-            <div className="mt-4 grid gap-6 md:grid-cols-2">
-              <div>
-                <h3 className="mb-2 text-sm font-semibold text-text-primary">سکه (وزن مشخص)</h3>
-                <div className="rounded-xl bg-bg-primary/60 px-4">
+            <div className="grid gap-6 p-5 sm:p-6 md:grid-cols-2">
+              <div className="rounded-2xl border border-border/70 bg-bg-primary/35 p-3">
+                <div className="mb-2 flex items-center justify-between px-2">
+                  <h3 className="text-sm font-semibold text-text-primary">سکه طلا</h3>
+                  <span className="text-[11px] text-text-secondary">وزن مشخص</span>
+                </div>
+                <div className="space-y-1">
                   {coins.map((c) => (
                     <PriceRow key={c.id} label={c.label} hint={`وزن ${formatToman(c.weightGram)} گرم`} price={c.unitPrice} stock={c.stock} />
                   ))}
                 </div>
               </div>
-              <div>
-                <h3 className="mb-2 text-sm font-semibold text-text-primary">شمش طلا (وزن مشخص)</h3>
-                <div className="rounded-xl bg-bg-primary/60 px-4">
+              <div className="rounded-2xl border border-border/70 bg-bg-primary/35 p-3">
+                <div className="mb-2 flex items-center justify-between px-2">
+                  <h3 className="text-sm font-semibold text-text-primary">شمش طلا</h3>
+                  <span className="text-[11px] text-text-secondary">وزن مشخص</span>
+                </div>
+                <div className="space-y-1">
                   {bars.map((b) => (
                     <PriceRow key={b.id} label={b.label} hint={`وزن ${formatToman(b.weightGram)} گرم`} price={b.unitPrice} stock={b.stock} />
                   ))}
@@ -112,36 +172,46 @@ export default async function GoldTradePage() {
               </div>
             </div>
 
-            <p className="mt-4 text-[11px] leading-6 text-text-secondary">
-              قیمت شمش بر اساس وزن × نرخ لحظه‌ای هر گرم طلای ۱۸ عیار محاسبه می‌شود. قیمت سکه‌ها بر اساس نرخ لحظه‌ای بازار است. مبلغ نهایی در زمان پرداخت قطعی می‌شود.
-            </p>
+            <div className="border-t border-border bg-amber-50/60 px-5 py-4 sm:px-6">
+              <p className="text-[11px] leading-6 text-amber-900/80">
+                قیمت شمش بر اساس وزن × نرخ لحظه‌ای هر گرم طلای ۱۸ عیار محاسبه می‌شود. قیمت سکه‌ها بر اساس نرخ لحظه‌ای بازار است و مبلغ نهایی در زمان پرداخت قطعی می‌شود.
+              </p>
+            </div>
           </div>
 
-          <div className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
-            <h2 className="text-base font-semibold text-text-primary">روند خرید</h2>
-            <ol className="mt-4 grid gap-3 sm:grid-cols-3">
-              {[
-                ["۱", "انتخاب کالا", "شمش یا سکه با وزن مشخص را انتخاب کنید."],
-                ["۲", "بررسی موجودی", "سیستم موجودی و قیمت لحظه‌ای را بررسی می‌کند."],
-                ["۳", "پرداخت", "پس از تأیید موجودی به درگاه پرداخت منتقل می‌شوید."],
-              ].map(([n, t, d]) => (
-                <li key={n} className="rounded-xl border border-border bg-bg-primary/50 p-4">
-                  <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-deep-teal text-xs font-semibold text-white">{n}</span>
-                  <p className="mt-3 text-sm font-medium text-text-primary">{t}</p>
-                  <p className="mt-1 text-xs leading-6 text-text-secondary">{d}</p>
-                </li>
-              ))}
-            </ol>
+          <div className="relative overflow-hidden rounded-2xl border border-border bg-surface p-5 sm:p-6">
+            <div className="absolute -left-10 -top-10 h-32 w-32 rounded-full bg-accent/10 blur-2xl" aria-hidden="true" />
+            <div className="relative">
+              <p className="text-[11px] font-medium tracking-[0.18em] text-deep-rose-gold">HOW IT WORKS</p>
+              <h2 className="mt-2 text-base font-semibold text-text-primary">روند خرید ساده و شفاف</h2>
+              <ol className="mt-5 grid gap-3 sm:grid-cols-3">
+                {[
+                  ["۱", "انتخاب کالا", "شمش یا سکه موردنظر را با وزن مشخص انتخاب کنید."],
+                  ["۲", "بررسی لحظه‌ای", "موجودی و قیمت نهایی در لحظه ثبت بررسی می‌شود."],
+                  ["۳", "پرداخت امن", "پس از تایید، به مرحله پرداخت منتقل می‌شوید."],
+                ].map(([n, t, d]) => (
+                  <li key={n} className="rounded-xl border border-border bg-bg-primary/50 p-4">
+                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-deep-teal text-xs font-semibold text-white shadow-sm">{n}</span>
+                    <p className="mt-3 text-sm font-medium text-text-primary">{t}</p>
+                    <p className="mt-1.5 text-xs leading-6 text-text-secondary">{d}</p>
+                  </li>
+                ))}
+              </ol>
+            </div>
           </div>
         </section>
 
         <section id="trade-form" className="scroll-mt-24">
           <div className="mb-4">
             <p className="text-[11px] font-medium tracking-[0.18em] text-deep-rose-gold">CHECKOUT</p>
-            <h2 className="mt-2 text-xl font-semibold text-text-primary">خرید شمش / سکه</h2>
-            <p className="mt-2 text-sm leading-7 text-text-secondary">این صفحه فقط برای خرید از دیبا است. قبل از انتقال به درگاه، موجودی و قیمت لحظه‌ای بررسی می‌شود.</p>
+            <h2 className="mt-2 text-xl font-semibold text-text-primary">ثبت خرید شمش / سکه</h2>
+            <p className="mt-2 text-sm leading-7 text-text-secondary">فرم را تکمیل کنید؛ قبل از انتقال به پرداخت، موجودی و قیمت لحظه‌ای دوباره بررسی می‌شود.</p>
           </div>
           <GoldTradeForm products={products} />
+          <div className="mt-4 flex items-start gap-3 rounded-2xl border border-border bg-surface/70 px-4 py-4 text-xs leading-6 text-text-secondary">
+            <PhoneIcon className="mt-0.5 h-4 w-4 shrink-0 text-deep-rose-gold" />
+            <p>برای خرید تلفنی یا سوال درباره موجودی، با <a href="tel:+982833352901" className="font-medium text-text-primary hover:text-deep-rose-gold">۰۲۸-۳۳۳۵۲۹۰۱</a> تماس بگیرید.</p>
+          </div>
         </section>
       </div>
     </div>

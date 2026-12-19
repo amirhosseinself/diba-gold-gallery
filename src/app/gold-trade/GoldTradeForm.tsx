@@ -39,6 +39,7 @@ export function GoldTradeForm({ products }: Props) {
     }
 
     setPending(true);
+    const loadingId = toast.loading("در حال بررسی موجودی و قیمت لحظه‌ای...");
     try {
       const quoteRes = await fetch("/api/gold-trade/quote", {
         method: "POST",
@@ -65,18 +66,38 @@ export function GoldTradeForm({ products }: Props) {
       if (!res.ok || !data?.redirectUrl) {
         throw new Error(data?.error || "خطا در ایجاد درخواست پرداخت.");
       }
+      toast.success("در حال انتقال به پرداخت...", { id: loadingId });
       window.location.href = data.redirectUrl as string;
+      return;
     } catch (err: unknown) {
-      toast.error((err instanceof Error ? err.message : "") || "خطا در ثبت درخواست خرید.");
+      toast.error((err instanceof Error ? err.message : "") || "خطا در ثبت درخواست خرید.", { id: loadingId });
       setPending(false);
     }
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4 rounded-2xl border border-border bg-surface p-5 sm:p-6">
-      <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-6 text-amber-800">
-        این بخش فقط برای <span className="font-semibold">خرید شمش و سکه</span> است. قبل از انتقال به پرداخت، موجودی و قیمت لحظه‌ای بررسی می‌شود.
+    <form onSubmit={onSubmit} className="space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-6">
+      <div className="flex items-start gap-3 rounded-xl border border-amber-200/80 bg-amber-50 px-4 py-3 text-xs leading-6 text-amber-900">
+        <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-700">
+          <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M12 8v5l3 2"/><circle cx="12" cy="12" r="8"/></svg>
+        </span>
+        <p>قبل از انتقال به پرداخت، <span className="font-semibold">موجودی و قیمت لحظه‌ای</span> دوباره بررسی می‌شود تا مبلغ نهایی دقیق باشد.</p>
       </div>
+
+      {selected ? (
+        <div className="rounded-2xl border border-border bg-gradient-to-l from-accent/10 to-bg-primary/40 p-4">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-[11px] font-medium tracking-[0.14em] text-text-secondary">کالای انتخاب‌شده</p>
+              <p className="mt-1 text-base font-semibold text-text-primary">{selected.label}</p>
+              <p className="mt-1 text-xs text-text-secondary">{fa.format(selected.weightGram)} گرم · {selected.kind === "coin" ? "سکه طلا" : "شمش طلا"}</p>
+            </div>
+            <span className={`inline-flex shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium ${outOfStock ? "bg-red-50 text-red-700" : "bg-emerald-50 text-emerald-700"}`}>
+              {outOfStock ? "ناموجود" : "آماده خرید"}
+            </span>
+          </div>
+        </div>
+      ) : null}
 
       <label className="block">
         <span className="mb-2 block text-sm font-medium text-text-primary">انتخاب کالا <span className="text-error">*</span></span>
@@ -154,9 +175,18 @@ export function GoldTradeForm({ products }: Props) {
         <textarea name="note" rows={3} className={field} placeholder="توضیح یا درخواست شما..." />
       </label>
 
-      <button type="submit" disabled={pending || outOfStock || !selected?.unitPrice} className="inline-flex h-12 w-full items-center justify-center rounded-xl bg-deep-teal px-6 text-sm font-medium text-white transition-colors hover:bg-deep-rose-gold disabled:opacity-60">
-        {pending ? "در حال انتقال به پرداخت..." : "ادامه و پرداخت آنلاین"}
+      <button type="submit" disabled={pending || outOfStock || !selected?.unitPrice} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-deep-teal px-6 text-sm font-medium text-white transition-all hover:bg-deep-rose-gold disabled:cursor-not-allowed disabled:opacity-60" aria-busy={pending}>
+        {pending ? (
+          <>
+            <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" aria-hidden="true" />
+            <span>در حال انتقال به پرداخت...</span>
+          </>
+        ) : outOfStock ? "این کالا ناموجود است" : "ادامه و پرداخت آنلاین"}
       </button>
+      <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] text-text-secondary">
+        <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />بررسی موجودی قبل از پرداخت</span>
+        <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-accent" />قیمت لحظه‌ای</span>
+      </div>
       <p className="text-[11px] leading-6 text-text-secondary">در حال حاضر درگاه بانکی واقعی متصل نیست؛ پرداخت به‌صورت آنلاین در محیط تست انجام می‌شود و بعداً به درگاه بانکی متصل خواهد شد.</p>
     </form>
   );

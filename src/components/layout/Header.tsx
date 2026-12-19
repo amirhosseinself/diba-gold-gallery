@@ -463,7 +463,14 @@ function MobileMenu({
                 علاقه‌مندی‌ها
                 {wishlistActive ? <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent" /> : null}
               </Link>
-              {isAdmin ? (
+              <Link
+                href="/account"
+                onClick={closeMenu}
+                className="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-text-primary transition-colors duration-200 hover:bg-bg-primary"
+              >
+                حساب کاربری / ورود
+              </Link>
+                            {isAdmin ? (
                 <Link
                   href="/admin"
                   onClick={closeMenu}
@@ -546,7 +553,7 @@ export function Header() {
           })}
         </nav>
 
-        <div className="ms-auto flex shrink-0 items-center gap-0.5 md:ms-0">
+        <div className="ms-auto flex min-w-0 shrink-0 items-center gap-0 sm:gap-1 md:ms-0">
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
@@ -561,7 +568,7 @@ export function Header() {
             aria-label="علاقه‌مندی‌ها"
             title="علاقه‌مندی‌ها"
             aria-current={wishlistActive ? "page" : undefined}
-            className={`${actionClass} ${wishlistActive ? "bg-bg-primary text-deep-rose-gold" : ""}`}
+            className={`hidden sm:inline-flex ${actionClass} ${wishlistActive ? "bg-bg-primary text-deep-rose-gold" : ""}`}
           >
             <HeartIcon className="h-5 w-5" />
             {wishlistCount > 0 ? (
@@ -576,17 +583,16 @@ export function Header() {
           {isAdmin ? (
             <Link
               href="/admin"
-              aria-label="داشبورد ادمین"
-              title="داشبورد ادمین"
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-deep-teal/10 text-deep-teal transition-colors duration-200 hover:bg-deep-teal hover:text-white"
+              aria-label="پنل مدیریت"
+              title="پنل مدیریت"
+              className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full bg-deep-teal/10 text-deep-teal transition-colors duration-200 hover:bg-deep-teal hover:text-white sm:inline-flex"
             >
               <ShieldCheckIcon className="h-5 w-5" />
             </Link>
           ) : null}
-          <AccountNavLink className={actionClass} />
+          <AccountNavLink className={`hidden sm:inline-flex ${actionClass}`} />
           <CartCount />
-        </div>
-      </div>
+        </div>      </div>
 
       <MobileMenu
         open={mobileOpen}

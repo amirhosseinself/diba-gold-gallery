@@ -8,3 +8,5 @@ Source: https://www.metmuseum.org/art/collection
 - `public/icon.jpg` — Diba Gold Gallery brand mark.
 
 If any image is replaced with a licensed photograph, update this file with the photographer/source and license.
+
+- `editorial/gold-trade.jpg` — Unsplash (Jingming Pan, https://unsplash.com/photos/iYsrkq5qq0Q), used under the Unsplash License (https://unsplash.com/license). Downloaded for the gold trade landing hero.
