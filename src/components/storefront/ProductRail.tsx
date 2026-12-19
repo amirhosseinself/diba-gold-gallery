@@ -36,6 +36,7 @@ export function ProductRail({
   href = "/products",
   hrefLabel = "مشاهده همه",
   products,
+  badges,
 }: {
   eyebrow?: string;
   title: string;
@@ -43,6 +44,8 @@ export function ProductRail({
   href?: string;
   hrefLabel?: string;
   products: Product[];
+  /** Optional per-product editorial label, keyed by product id. */
+  badges?: Record<string, string>;
 }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
@@ -178,7 +181,7 @@ export function ProductRail({
             data-rail-card
             className="w-[78vw] max-w-[300px] shrink-0 snap-center sm:w-[44%] sm:max-w-none sm:snap-start md:w-[31.5%] lg:w-[calc(25%-12px)]"
           >
-            <ProductCard product={product} />
+            <ProductCard product={product} badge={badges?.[product.id]} />
           </div>
         ))}
       </div>
@@ -189,7 +192,7 @@ export function ProductRail({
           onClick={() => stepDot(-1)}
           disabled={dotCount <= 1 || activeDot === 0}
           aria-label="محصولات قبلی"
-          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border bg-surface text-text-primary transition-colors duration-200 hover:border-accent hover:text-deep-rose-gold disabled:cursor-default disabled:opacity-35 disabled:hover:border-border disabled:hover:text-text-primary sm:h-9 sm:w-9"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border bg-surface text-text-primary transition-colors duration-200 hover:border-accent hover:text-deep-rose-gold disabled:cursor-default disabled:opacity-35 disabled:hover:border-border disabled:hover:text-text-primary sm:h-10 sm:w-10"
         >
           <ChevronRightIcon className="h-4 w-4" />
         </button>
@@ -210,7 +213,7 @@ export function ProductRail({
                     onClick={() => scrollToDot(index)}
                     aria-label={`رفتن به موقعیت ${faNumber.format(index + 1)}`}
                     aria-current={active ? "true" : undefined}
-                    className="inline-flex h-6 w-6 items-center justify-center"
+                    className="inline-flex h-10 w-10 items-center justify-center sm:h-9 sm:w-9"
                   >
                     <span
                       className={`h-1.5 rounded-full transition-all duration-300 sm:h-2 ${
@@ -230,7 +233,7 @@ export function ProductRail({
           onClick={() => stepDot(1)}
           disabled={dotCount <= 1 || activeDot >= dotCount - 1}
           aria-label="محصولات بعدی"
-          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border bg-surface text-text-primary transition-colors duration-200 hover:border-accent hover:text-deep-rose-gold disabled:cursor-default disabled:opacity-35 disabled:hover:border-border disabled:hover:text-text-primary sm:h-9 sm:w-9"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border bg-surface text-text-primary transition-colors duration-200 hover:border-accent hover:text-deep-rose-gold disabled:cursor-default disabled:opacity-35 disabled:hover:border-border disabled:hover:text-text-primary sm:h-10 sm:w-10"
         >
           <ChevronLeftIcon className="h-4 w-4" />
         </button>

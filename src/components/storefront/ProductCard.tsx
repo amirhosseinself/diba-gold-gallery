@@ -19,6 +19,8 @@ type ProductCardProps = {
   product: Product;
   /** Toggle the add-to-cart CTA (default: shown). */
   showAddToCart?: boolean;
+  /** Optional editorial label shown on the image (e.g. "جدید" or "انتخاب گالری"). */
+  badge?: string;
   /** Kept for API compatibility; text meta is intentionally minimal in image-first cards. */
   showMeta?: boolean;
 };
@@ -26,6 +28,7 @@ type ProductCardProps = {
 export function ProductCard({
   product,
   showAddToCart = true,
+  badge,
 }: ProductCardProps) {
   const { addItem, getQuantity } = useCart();
   const { isWishlisted, toggle } = useWishlist();
@@ -90,7 +93,12 @@ export function ProductCard({
         <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-black/5" />
 
         {/* Minimal top badges */}
-        <div className="pointer-events-none absolute start-3 top-3 z-10 flex items-center gap-2">
+        <div className="pointer-events-none absolute start-3 top-3 z-10 flex flex-wrap items-center gap-1.5">
+          {badge ? (
+            <span className="rounded-full bg-deep-teal/90 px-2.5 py-1 text-[10px] font-medium text-white backdrop-blur">
+              {badge}
+            </span>
+          ) : null}
           {product.noMakingCharge ? (
             <span className="rounded-full bg-white/88 px-2.5 py-1 text-[10px] font-medium text-text-primary backdrop-blur">
               بدون اجرت

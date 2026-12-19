@@ -1,11 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ProductCard } from "@/components/storefront/ProductCard";
 import { ProductRail } from "@/components/storefront/ProductRail";
 import { FaqAccordion } from "@/components/ui/FaqAccordion";
 import { getCatalogProducts } from "@/server/products/repository";
 import { getCollections } from "@/server/collections/repository";
-import { getMainCategories } from "@/lib/categories";
+import { getCategoryFamilyNames, getMainCategories } from "@/lib/categories";
 import { faqs } from "@/features/content/faq";
 import type { Product } from "@/features/products/types";
 import {
@@ -24,48 +23,16 @@ export const instant = false;
 
 const faNumber = new Intl.NumberFormat("fa-IR");
 
-const categories = [
-  {
-    name: "سرویس",
-    hint: "نیم‌ست و ست کامل",
-    image: "/images/editorial/collection-bridal.jpg",
-  },
-  {
-    name: "گردنبند",
-    hint: "گردنبند و آویز",
-    image: "/images/products/necklace-moon.jpg",
-  },
-  {
-    name: "آویز",
-    hint: "آویز، چارم و گوشواره",
-    image: "/images/editorial/collection-heritage.jpg",
-  },
-  {
-    name: "دستبند",
-    hint: "دستبند، بنگل و بندی",
-    image: "/images/products/bracelet-chain.jpg",
-  },
-  {
-    name: "انگشتر",
-    hint: "حلقه و انگشتر",
-    image: "/images/products/ring-minimal.jpg",
-  },
-  {
-    name: "پیرسینگ",
-    hint: "جواهر بدنه و گوش",
-    image: "/images/products/earring-stud.jpg",
-  },
-  {
-    name: "مردونه",
-    hint: "مجموعه آقایان",
-    image: "/images/editorial/stores.jpg",
-  },
-  {
-    name: "سکه",
-    hint: "سکه و گرمی",
-    image: "/images/editorial/collection-modern.jpg",
-  },
-];
+const categoryImages: Record<string, string> = {
+  set: "/images/editorial/collection-bridal.jpg",
+  necklace: "/images/products/necklace-moon.jpg",
+  pendant: "/images/editorial/collection-heritage.jpg",
+  bracelet: "/images/products/bracelet-chain.jpg",
+  ring: "/images/products/ring-minimal.jpg",
+  piercing: "/images/products/earring-stud.jpg",
+  men: "/images/editorial/stores.jpg",
+  coin: "/images/editorial/collection-modern.jpg",
+};
 
 const values = [
   {
@@ -119,17 +86,41 @@ export default async function HomePage() {
   }
 
   const published = products.filter((product) => product.isPublished);
-  const latest = published.slice(0, 4);
-  const latestIds = new Set(latest.map((product) => product.id));
-  const curated = published.filter(
-    (product) => !latestIds.has(product.id) && product.isAvailable,
-  );
-  const railProducts =
-    curated.length >= 4 ? curated.slice(0, 8) : published.slice(0, 8);
+
+  // One editorial showcase: the hero already features one product, so it and
+  // every product shown below are excluded from any other home-page section.
+  const usedIds = new Set<string>();
+  const featured = published.find((product) => product.isAvailable) ?? published[0];
+  if (featured) usedIds.add(featured.id);
+
+  const showcase = published
+    .filter((product) => !usedIds.has(product.id) && product.isAvailable)
+    .slice(0, 6);
+  showcase.forEach((product) => usedIds.add(product.id));
+
+  const showcaseBadges: Record<string, string> = {};
+  showcase.forEach((product, index) => {
+    showcaseBadges[product.id] = index < 3 ? "جدید" : "انتخاب گالری";
+  });
+
   const featuredCollections = collections.slice(0, 3);
-  const featured =
-    published.find((product) => product.isAvailable) ?? published[0];
   const mainCategories = getMainCategories();
+  const categoryCounts = new Map(
+    mainCategories.map((category) => [
+      category.slug,
+      published.filter((product) =>
+        getCategoryFamilyNames(category.name).includes(product.category),
+      ).length,
+    ]),
+  );
+  // Empty categories would lead to a "0 محصول" dead end. Coin still links to
+  // the dedicated gold-trade page, and all links stay visible if the DB is down.
+  const visibleCategories = mainCategories.filter(
+    (category) =>
+      catalogUnavailable ||
+      category.slug === "coin" ||
+      (categoryCounts.get(category.slug) ?? 0) > 0,
+  );
 
   return (
     <>
@@ -262,120 +253,33 @@ export default async function HomePage() {
       </section>
 
       <div className="mx-auto max-w-7xl space-y-10 px-4 pb-12 pt-8 sm:space-y-14 sm:px-6 sm:pt-12 lg:space-y-20 lg:px-8 lg:py-20">
-        {/* Product discovery first — immediately after the hero */}
+        {/* One product showcase: no second product grid and no repeated hero item */}
         {catalogUnavailable ? (
           <CatalogUnavailableNotice />
-        ) : railProducts.length > 0 ? (
-          <section className="fade-up">
-            <ProductRail
-              eyebrow="Curated"
-              title="پیشنهادهای دیبا"
-              description="انتخابی متعادل از طرح‌های شاخص دیبا برای استفاده روزمره و مناسبت‌ها."
-              products={railProducts}
-            />
-          </section>
-        ) : null}
-
-        {/* Categories */}
-        <section className="space-y-5 sm:space-y-8">
-          <div className="flex flex-wrap items-end justify-between gap-4 fade-up">
-            <div>
-              <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-deep-rose-gold sm:text-[11px]">
-                Categories
-              </p>
-              <h2 className="mt-1.5 text-xl font-semibold text-text-primary sm:text-3xl fade-up-delay-1">
-                دسته‌بندی‌ها
-              </h2>
-            </div>
+        ) : showcase.length >= 3 ? (
+          <ProductRail
+            eyebrow="انتخاب گالری"
+            title="ویترین دیبا"
+            description="تازه رسیدهها و انتخاب گالری، در یک ویترین واحد."
+            href="/products"
+            hrefLabel="همه محصولات"
+            products={showcase}
+            badges={showcaseBadges}
+          />
+        ) : (
+          <section className="fade-up rounded-2xl border border-dashed border-border bg-surface p-6 text-center">
+            <p className="text-sm font-medium text-text-primary">به زودی ویترین دیبا</p>
+            <p className="mt-2 text-xs leading-6 text-text-secondary">
+              در حال حاضر محصولی برای نمایش وجود ندارد. میتوانید همه محصولات را ببینید.
+            </p>
             <Link
               href="/products"
-              className="inline-flex h-9 items-center gap-1.5 text-xs font-medium text-deep-rose-gold transition-colors duration-200 hover:text-text-primary sm:text-sm fade-up-delay-2"
+              className="mt-4 inline-flex h-10 items-center justify-center rounded-xl bg-deep-teal px-5 text-sm font-medium text-white transition-colors hover:bg-deep-rose-gold"
             >
-              همه محصولات
-              <ArrowLeftIcon className="h-4 w-4" />
+              مشاهده محصولات
             </Link>
-          </div>
-
-          <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4 lg:gap-6">
-            {categories.map((category, index) => {
-              const count = published.filter(
-                (product) => product.category === category.name,
-              ).length;
-
-              return (
-                <Link
-                  key={category.name}
-                  href={`/products?category=${encodeURIComponent(category.name)}`}
-                  className="group relative w-[39vw] max-w-[170px] shrink-0 snap-start overflow-hidden rounded-2xl border border-border bg-surface shadow-sm transition-all duration-500 hover:-translate-y-1.5 hover:border-accent hover:shadow-[0_32px_64px_-32px_rgba(64,84,84,0.45)] sm:w-auto sm:max-w-none sm:rounded-[2rem]"
-                  style={{
-                    animation: `fade-in-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) both ${0.1 * (index + 1)}s`,
-                  }}
-                >
-                  <div className="relative aspect-square overflow-hidden bg-bg-primary sm:aspect-[4/5]">
-                    <Image
-                      src={category.image}
-                      alt=""
-                      fill
-                      sizes="(min-width: 1024px) 25vw, (min-width: 640px) 30vw, 40vw"
-                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.08]"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-text-primary/95 via-text-primary/25 to-transparent transition-opacity duration-300 group-hover:from-text-primary" />
-                    <span className="absolute end-3 top-3 hidden text-[10px] font-medium tracking-[0.24em] text-white/50 sm:block sm:text-[11px]">
-                      {faNumber.format(index + 1).padStart(2, "۰")}
-                    </span>
-                    <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3 sm:gap-3 sm:p-5">
-                      <div className="min-w-0">
-                        <span className="inline-flex rounded-full border border-white/20 bg-white/10 px-2 py-0.5 text-[9px] text-white/90 backdrop-blur-md sm:px-2.5 sm:text-[10px]">
-                          {count > 0
-                            ? `${faNumber.format(count)} محصول`
-                            : category.hint}
-                        </span>
-                        <h3 className="mt-1.5 text-sm font-semibold text-white sm:mt-2 sm:text-lg lg:text-xl">
-                          {category.name}
-                        </h3>
-                        <p className="mt-1 hidden text-xs text-white/70 sm:block">
-                          {category.hint}
-                        </p>
-                      </div>
-                      <span className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/10 text-white backdrop-blur-md transition-all duration-300 group-hover:border-accent group-hover:bg-accent group-hover:text-text-primary sm:inline-flex lg:h-10 lg:w-10">
-                        <ArrowLeftIcon className="h-4 w-4 transition-transform duration-300 group-hover:-translate-x-1 lg:h-5 lg:w-5" />
-                      </span>
-                    </div>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* New arrivals */}
-        {latest.length > 0 ? (
-          <section className="space-y-5 fade-up sm:space-y-8">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-deep-rose-gold sm:text-[11px]">
-                  New Arrivals
-                </p>
-                <h2 className="mt-1.5 text-xl font-semibold text-text-primary sm:text-3xl">
-                  تازه رسیده‌ها
-                </h2>
-              </div>
-              <Link
-                href="/products"
-                className="inline-flex h-9 items-center gap-1.5 text-xs font-medium text-deep-rose-gold transition-colors duration-200 hover:text-text-primary sm:text-sm"
-              >
-                مشاهده همه
-                <ArrowLeftIcon className="h-4 w-4" />
-              </Link>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-4 lg:gap-8">
-              {latest.map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
-            </div>
           </section>
-        ) : null}
+        )}
 
         {/* Collections */}
         {featuredCollections.length > 0 ? (
@@ -496,7 +400,95 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* Trust — moved lower on mobile so product discovery comes first */}
+        {/* Categories — editorial mosaic, separated from showcase by Story */}
+        <section aria-labelledby="home-categories-heading" className="space-y-5 sm:space-y-8 fade-up">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-[10px] font-medium tracking-[0.18em] text-text-secondary sm:text-[11px]">
+                دسته‌بندی‌ها
+              </p>
+              <h2
+                id="home-categories-heading"
+                className="mt-1.5 text-xl font-semibold text-text-primary sm:text-3xl"
+              >
+                هر سبک، یک انتخاب
+              </h2>
+              <p className="mt-2 max-w-xl text-[13px] leading-7 text-text-secondary sm:text-sm">
+                از گردنبند و انگشتر تا آویز و دستبند؛ مسیر سریع به دسته‌ای که دنبال آن هستید.
+              </p>
+            </div>
+            <Link
+              href="/products"
+              className="inline-flex h-9 items-center gap-1.5 text-xs font-medium text-deep-rose-gold transition-colors duration-200 hover:text-text-primary sm:text-sm"
+            >
+              همه محصولات
+              <ArrowLeftIcon className="h-4 w-4" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-12 lg:auto-rows-[132px]">
+            {visibleCategories.map((category, index) => {
+              const count = categoryCounts.get(category.slug) ?? 0;
+              const href =
+                category.slug === "coin"
+                  ? "/gold-trade"
+                  : `/products?category=${encodeURIComponent(category.name)}`;
+              const layout =
+                index === 0
+                  ? "col-span-2 aspect-[16/10] sm:aspect-[2/1] lg:col-span-7 lg:row-span-3 lg:aspect-auto"
+                  : index === 1
+                    ? "aspect-[4/5] sm:aspect-[5/6] lg:col-span-5 lg:row-span-3 lg:aspect-auto"
+                    : "aspect-[4/5] sm:aspect-[5/6] lg:col-span-4 lg:row-span-2 lg:aspect-auto";
+
+              return (
+                <Link
+                  key={category.slug}
+                  href={href}
+                  className={`group relative overflow-hidden rounded-2xl bg-bg-primary sm:rounded-[1.75rem] ${layout}`}
+                >
+                  <Image
+                    src={categoryImages[category.slug] ?? "/images/editorial/collection-modern.jpg"}
+                    alt={`دسته‌بندی ${category.name}`}
+                    fill
+                    sizes={
+                      index < 2
+                        ? "(min-width: 1024px) 50vw, 100vw"
+                        : "(min-width: 1024px) 33vw, 50vw"
+                    }
+                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/68 via-black/18 to-black/0" />
+                  <div className="absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/10 transition-colors duration-300 group-hover:ring-white/25 sm:rounded-[1.75rem]" />
+
+                  <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
+                    <div className="flex items-end justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-[10px] font-medium tracking-[0.12em] text-white/75 sm:text-[11px]">
+                          {category.hint}
+                        </p>
+                        <h3 className={`mt-1 font-semibold text-white ${index === 0 ? "text-2xl sm:text-3xl" : "text-lg sm:text-xl"}`}>
+                          {category.name}
+                        </h3>
+                        <p className="mt-1.5 text-[11px] text-white/80 sm:text-xs">
+                          {category.slug === "coin"
+                            ? "مشاهده قیمت و خرید"
+                            : count > 0
+                              ? `${faNumber.format(count)} محصول`
+                              : "مشاهده محصولات"}
+                        </p>
+                      </div>
+                      <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/10 text-white backdrop-blur-sm transition-all duration-300 group-hover:bg-white group-hover:text-deep-teal">
+                        <ArrowLeftIcon className="h-4 w-4" />
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Trust */}
         <section className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
           {values.map((value, index) => (
             <article
