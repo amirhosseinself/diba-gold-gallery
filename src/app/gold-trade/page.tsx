@@ -63,7 +63,7 @@ export default async function GoldTradePage() {
 
         <div className="relative mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/20 px-3 py-1.5 text-[11px] font-medium tracking-[0.16em] text-white/90 backdrop-blur-sm">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/35 px-3 py-1.5 text-[11px] font-medium tracking-[0.16em] text-white backdrop-blur-sm">
               <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
@@ -76,32 +76,32 @@ export default async function GoldTradePage() {
               <span className="mt-1.5 block text-[#f1dcc8]">با قیمت شفاف و لحظه‌ای</span>
             </h1>
 
-            <p className="mt-4 max-w-2xl text-sm leading-7 text-white/85 sm:text-[15px]">
+            <p className="mt-4 max-w-2xl text-sm leading-7 text-white/90 sm:text-[15px]">
               قیمت بر اساس وزن و نرخ لحظه‌ای بازار محاسبه می‌شود و موجودی قبل از پرداخت بررسی می‌گردد.
             </p>
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              <a href="#trade-form" className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-accent px-6 text-sm font-semibold text-[#1a2626] transition-colors hover:bg-[#d9b48f]">
+              <a href="#trade-form" className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-accent px-6 text-sm font-semibold text-[#1a2626] shadow-sm transition-all duration-200 hover:bg-[#d8b089] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-[#1a2626]">
                 ثبت خرید آنلاین
                 <ArrowLeftIcon className="h-4 w-4" />
               </a>
-              <a href="tel:+982833352901" className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-5 text-sm font-medium text-white backdrop-blur-sm transition-colors hover:bg-white/15">
+              <a href="tel:+982833352901" className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-white/30 bg-[#1a2626]/35 px-5 text-sm font-medium text-white backdrop-blur-sm transition-all duration-200 hover:border-white/50 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#1a2626]">
                 <PhoneIcon className="h-4 w-4" />
                 مشاوره تلفنی
               </a>
-              <p className="w-full text-[11px] text-white/65 sm:w-auto sm:mr-2">
+              <p className="w-full text-[11px] text-white/80 sm:w-auto sm:mr-2">
                 {market.updatedAt ? `آخرین بروزرسانی نرخ: ${market.updatedAt}` : "بروزرسانی نرخ: نامشخص"}
               </p>
             </div>
           </div>
 
           <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-2xl border border-white/12 bg-black/25 px-4 py-4 backdrop-blur-sm">
-              <p className="text-[11px] text-white/65">نرخ مرجع طلای ۱۸ عیار</p>
+            <div className="rounded-2xl border border-white/15 bg-black/35 px-4 py-4 shadow-sm backdrop-blur-sm">
+              <p className="text-[11px] font-medium text-white/80">نرخ مرجع طلای ۱۸ عیار</p>
               <div className="mt-2 flex items-end justify-between gap-2">
                 <p className="text-lg font-semibold tabular-nums text-white">
                   {live18k ? `${formatToman(live18k)}` : "—"}
-                  <span className="mr-1 text-xs font-normal text-white/65">تومان</span>
+                  <span className="mr-1 text-xs font-normal text-white/75">تومان</span>
                 </p>
                 {typeof live18kChange === "number" ? (
                   <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${live18kChange >= 0 ? "bg-emerald-500/20 text-emerald-200" : "bg-red-500/20 text-red-200"}`}>
@@ -115,12 +115,12 @@ export default async function GoldTradePage() {
               { icon: SparklesIcon, label: "محاسبه لحظه‌ای", text: "بررسی قیمت قبل از انتقال به پرداخت" },
               { icon: TruckIcon, label: "هماهنگی سریع", text: "پشتیبانی و پیگیری بعد از ثبت سفارش" },
             ].map((i) => (
-              <div key={i.label} className="rounded-2xl border border-white/12 bg-black/20 px-4 py-4 backdrop-blur-sm">
+              <div key={i.label} className="rounded-2xl border border-white/15 bg-black/30 px-4 py-4 backdrop-blur-sm">
                 <div className="flex items-center gap-2 text-[#f1dcc8]">
                   <i.icon className="h-[18px] w-[18px]" />
                   <p className="text-sm font-medium text-white">{i.label}</p>
                 </div>
-                <p className="mt-2 text-[11px] leading-6 text-white/70">{i.text}</p>
+                <p className="mt-2 text-[11px] leading-6 text-white/82">{i.text}</p>
               </div>
             ))}
           </div>

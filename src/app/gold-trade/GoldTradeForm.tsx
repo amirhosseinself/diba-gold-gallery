@@ -175,7 +175,7 @@ export function GoldTradeForm({ products }: Props) {
         <textarea name="note" rows={3} className={field} placeholder="توضیح یا درخواست شما..." />
       </label>
 
-      <button type="submit" disabled={pending || outOfStock || !selected?.unitPrice} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-deep-teal px-6 text-sm font-medium text-white transition-all hover:bg-deep-rose-gold disabled:cursor-not-allowed disabled:opacity-60" aria-busy={pending}>
+      <button type="submit" disabled={pending || outOfStock || !selected?.unitPrice} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-deep-teal px-6 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-deep-rose-gold hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:translate-y-0 disabled:cursor-not-allowed disabled:bg-disabled disabled:text-white/90 disabled:shadow-none" aria-busy={pending}>
         {pending ? (
           <>
             <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" aria-hidden="true" />
@@ -187,7 +187,7 @@ export function GoldTradeForm({ products }: Props) {
         <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />بررسی موجودی قبل از پرداخت</span>
         <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-accent" />قیمت لحظه‌ای</span>
       </div>
-      <p className="text-[11px] leading-6 text-text-secondary">در حال حاضر درگاه بانکی واقعی متصل نیست؛ پرداخت به‌صورت آنلاین در محیط تست انجام می‌شود و بعداً به درگاه بانکی متصل خواهد شد.</p>
+      <p className="text-[11px] leading-6 text-text-secondary/90">در حال حاضر درگاه بانکی واقعی متصل نیست؛ پرداخت به‌صورت آنلاین در محیط تست انجام می‌شود و بعداً به درگاه بانکی متصل خواهد شد.</p>
     </form>
   );
 }
