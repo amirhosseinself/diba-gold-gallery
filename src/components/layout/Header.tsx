@@ -20,15 +20,25 @@ import {
   ShieldCheckIcon,
 } from "@/components/ui/icons";
 import { getMainCategories, getSubCategories } from "@/lib/categories";
+import { GOLD_TRADE_BULLION_ENABLED } from "@/lib/gold-trade";
 
-const navLinks = [
-  { href: "/collections", label: "کالکشن‌ها" },
-  { href: "/gold-trade", label: "شمش و سکه طلا" },
-  { href: "/track-order", label: "پیگیری سفارش" },
+const primaryNavLinks = [
+  { href: "/collections", label: "کالکشن‌ها", shortLabel: "کالکشن" },
+  {
+    href: "/gold-trade",
+    label: GOLD_TRADE_BULLION_ENABLED ? "شمش و سکه طلا" : "سکه طلا",
+    shortLabel: GOLD_TRADE_BULLION_ENABLED ? "شمش و سکه" : "سکه طلا",
+  },
+  { href: "/track-order", label: "پیگیری سفارش", shortLabel: "پیگیری" },
+] as const;
+
+const secondaryNavLinks = [
   { href: "/blog", label: "بلاگ" },
   { href: "/about", label: "درباره ما" },
   { href: "/contact", label: "تماس" },
 ] as const;
+
+const navLinks = [...primaryNavLinks, ...secondaryNavLinks];
 
 const actionClass =
   "relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-text-primary transition-colors duration-200 hover:bg-bg-primary hover:text-deep-rose-gold";
@@ -57,6 +67,7 @@ function CategoriesMenu() {
   const [expandedCategory, setExpandedCategory] = useState<string | null>(null);
   const pathname = usePathname();
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const subTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const openedByHoverRef = useRef(false);
   const reduceMotion = useReducedMotion();
@@ -64,6 +75,25 @@ function CategoriesMenu() {
   const mainCategories = getMainCategories();
   const productsActive =
     pathname.startsWith("/products") || pathname.startsWith("/categories") || pathname.startsWith("/gold-trade");
+
+  const clearSubTimeout = () => {
+    if (subTimeoutRef.current) {
+      clearTimeout(subTimeoutRef.current);
+      subTimeoutRef.current = null;
+    }
+  };
+
+  const openSub = (slug: string) => {
+    clearSubTimeout();
+    setExpandedCategory(slug);
+  };
+
+  const scheduleCloseSub = (slug: string) => {
+    clearSubTimeout();
+    subTimeoutRef.current = setTimeout(() => {
+      setExpandedCategory((prev) => (prev === slug ? null : prev));
+    }, 180);
+  };
 
   const handleEnter = () => {
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
@@ -82,6 +112,7 @@ function CategoriesMenu() {
   useEffect(() => {
     return () => {
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
+      if (subTimeoutRef.current) clearTimeout(subTimeoutRef.current);
     };
   }, []);
 
@@ -112,6 +143,7 @@ function CategoriesMenu() {
   }, [open]);
 
   const toggleSubCategory = (slug: string) => {
+    clearSubTimeout();
     setExpandedCategory((prev) => (prev === slug ? null : slug));
   };
 
@@ -136,15 +168,16 @@ function CategoriesMenu() {
         aria-expanded={open}
         aria-haspopup="true"
         aria-controls="categories-menu"
-        className={`relative z-50 inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-200 hover:bg-bg-primary ${
+        className={`relative z-50 inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-2 text-[13px] font-medium transition-colors duration-200 hover:bg-bg-primary xl:px-3 xl:text-sm ${
           open || productsActive
             ? "bg-bg-primary text-deep-rose-gold"
             : "text-text-primary"
         }`}
       >
-        دسته‌بندی محصولات
+        <span className="hidden xl:inline">دسته‌بندی محصولات</span>
+        <span className="xl:hidden">دسته‌بندی</span>
         <ChevronDownIcon
-          className={`h-4 w-4 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+          className={`h-4 w-4 shrink-0 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
         />
         {productsActive ? (
           <span
@@ -177,9 +210,19 @@ function CategoriesMenu() {
                   const isExpanded = expandedCategory === category.slug;
 
                   return (
-                    <li key={category.slug}>
+                    <li
+                      key={category.slug}
+                      onMouseEnter={() => { if (hasSubs) openSub(category.slug); }}
+                      onMouseLeave={() => { if (hasSubs) scheduleCloseSub(category.slug); }}
+                      onFocusCapture={() => { if (hasSubs) openSub(category.slug); }}
+                      onBlurCapture={(e) => {
+                        if (!hasSubs) return;
+                        const next = e.relatedTarget as Node | null;
+                        if (!next || !e.currentTarget.contains(next)) scheduleCloseSub(category.slug);
+                      }}
+                    >
                       {hasSubs ? (
-                        <div className="flex items-center gap-1 rounded-xl px-1 py-1 transition-colors hover:bg-bg-primary/60">
+                        <div className={`flex items-center gap-1 rounded-xl px-1 py-1 transition-colors ${isExpanded ? "bg-bg-primary/70" : "hover:bg-bg-primary/60"}`}>
                           <Link
                             href={getCategoryHref(category)}
                             onClick={() => {
@@ -194,9 +237,10 @@ function CategoriesMenu() {
                           <button
                             type="button"
                             onClick={() => toggleSubCategory(category.slug)}
-                            aria-label={isExpanded ? `بستن زیرمجموعه ${category.name}` : `نمایش زیرمجموعه ${category.name}`}
+                            aria-label={isExpanded ? `بستن زیرمجموعه‌های ${category.name}` : `نمایش زیرمجموعه‌های ${category.name}`}
                             aria-expanded={isExpanded}
-                            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-text-secondary transition-colors hover:bg-bg-primary hover:text-deep-rose-gold"
+                            aria-controls={`desktop-subcats-${category.slug}`}
+                            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-text-secondary transition-colors hover:bg-bg-primary hover:text-deep-rose-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
                           >
                             <ChevronRightIcon
                               className={`h-4 w-4 transition-transform duration-200 ${isExpanded ? "rotate-90" : ""}`}
@@ -217,12 +261,25 @@ function CategoriesMenu() {
                       <AnimatePresence initial={false}>
                         {hasSubs && isExpanded && (
                           <motion.ul
+                            id={`desktop-subcats-${category.slug}`}
                             initial={reduceMotion ? false : { opacity: 0, height: 0 }}
                             animate={{ opacity: 1, height: "auto" }}
                             exit={reduceMotion ? { opacity: 1 } : { opacity: 0, height: 0 }}
                             transition={{ duration: 0.15, ease: "easeOut" }}
-                            className="mt-1 ml-8 space-y-1 border-r border-border/50 pr-2"
+                            className="mt-1 ml-8 space-y-1 overflow-hidden border-r border-border/50 pr-2"
                           >
+                            <li>
+                              <Link
+                                href={getCategoryHref(category)}
+                                onClick={() => {
+                                  setOpen(false);
+                                  setExpandedCategory(null);
+                                }}
+                                className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-[13px] font-medium text-deep-rose-gold transition-colors duration-200 hover:bg-bg-primary"
+                              >
+                                مشاهده همه {category.name}
+                              </Link>
+                            </li>
                             {subCategories.map((sub) => (
                               <li key={sub.slug}>
                                 <Link
@@ -255,6 +312,143 @@ function CategoriesMenu() {
                   <span aria-hidden="true">←</span>
                 </Link>
               </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function MoreMenu({ links }: { links: readonly { href: string; label: string }[] }) {
+  const [open, setOpen] = useState(false);
+  const openedByHoverRef = useRef(false);
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
+  const pathname = usePathname();
+  const hasActive = links.some((link) => isActivePath(pathname, link.href));
+
+  const clearCloseTimeout = () => {
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
+  };
+
+  const handleEnter = () => {
+    clearCloseTimeout();
+    openedByHoverRef.current = true;
+    setOpen(true);
+  };
+
+  const handleLeave = () => {
+    clearCloseTimeout();
+    timeoutRef.current = setTimeout(() => {
+      openedByHoverRef.current = false;
+      setOpen(false);
+    }, 150);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        openedByHoverRef.current = false;
+        setOpen(false);
+      }
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      if (wrapperRef.current && !wrapperRef.current.contains(event.target as Node)) {
+        openedByHoverRef.current = false;
+        setOpen(false);
+      }
+    };
+
+    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [open]);
+
+  return (
+    <div
+      ref={wrapperRef}
+      className="relative z-50 hidden lg:block xl:hidden"
+      onMouseEnter={handleEnter}
+      onMouseLeave={handleLeave}
+    >
+      <button
+        type="button"
+        onClick={(event) => {
+          event.preventDefault();
+          clearCloseTimeout();
+          if (open && openedByHoverRef.current) {
+            openedByHoverRef.current = false;
+            return;
+          }
+          setOpen((prev) => !prev);
+        }}
+        aria-label="لینک‌های بیشتر"
+        aria-expanded={open}
+        aria-haspopup="true"
+        aria-controls="more-links-menu"
+        className={`relative inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-2 py-2 text-[13px] font-medium transition-colors duration-200 hover:bg-bg-primary ${
+          open || hasActive ? "bg-bg-primary text-deep-rose-gold" : "text-text-primary"
+        }`}
+      >
+        بیشتر
+        <ChevronDownIcon
+          className={`h-4 w-4 shrink-0 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+        />
+      </button>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            id="more-links-menu"
+            className="absolute start-0 top-full z-50 pt-2"
+            initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduceMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
+            onMouseEnter={handleEnter}
+            onMouseLeave={handleLeave}
+          >
+            <div className="w-44 rounded-xl border border-border bg-surface p-1.5 shadow-lg shadow-text-primary/10">
+              <ul className="space-y-0.5">
+                {links.map((link) => {
+                  const active = isActivePath(pathname, link.href);
+                  return (
+                    <li key={link.href}>
+                      <Link
+                        href={link.href}
+                        onClick={() => {
+                          clearCloseTimeout();
+                          setOpen(false);
+                        }}
+                        aria-current={active ? "page" : undefined}
+                        className={`block whitespace-nowrap rounded-lg px-3 py-2 text-[13px] font-medium transition-colors duration-200 ${
+                          active
+                            ? "bg-bg-primary text-deep-rose-gold"
+                            : "text-text-primary hover:bg-bg-primary hover:text-deep-rose-gold"
+                        }`}
+                      >
+                        {link.label}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
           </motion.div>
         )}
@@ -305,7 +499,7 @@ function MobileMenu({
       {open && (
         <>
           <motion.div
-            className="fixed inset-0 top-16 z-30 bg-text-primary/25 backdrop-blur-[2px] md:hidden"
+            className="fixed inset-0 top-16 z-30 bg-text-primary/25 backdrop-blur-[2px] lg:hidden"
             initial={reduceMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={reduceMotion ? { opacity: 1 } : { opacity: 0 }}
@@ -316,7 +510,7 @@ function MobileMenu({
           <motion.nav
             id="mobile-menu"
             aria-label="منوی موبایل"
-            className="absolute inset-x-0 top-full z-40 max-h-[calc(100vh-4rem)] overflow-y-auto border-b border-border bg-surface px-4 pb-6 pt-4 shadow-xl md:hidden"
+            className="absolute inset-x-0 top-full z-40 max-h-[calc(100vh-4rem)] overflow-y-auto border-b border-border bg-surface px-4 pb-6 pt-4 shadow-xl lg:hidden"
             initial={reduceMotion ? false : { opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={reduceMotion ? { opacity: 1 } : { opacity: 0, y: -12 }}
@@ -349,7 +543,8 @@ function MobileMenu({
                             onClick={() => setExpandedCategory((prev) => (prev === category.slug ? null : category.slug))}
                             aria-label={isExpanded ? `بستن زیرمجموعه‌های ${category.name}` : `نمایش زیرمجموعه‌های ${category.name}`}
                             aria-expanded={isExpanded}
-                            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-text-secondary transition-colors hover:bg-bg-primary hover:text-deep-rose-gold"
+                            aria-controls={`mobile-subcats-${category.slug}`}
+                            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-text-secondary transition-colors hover:bg-bg-primary hover:text-deep-rose-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
                           >
                             <ChevronDownIcon className={`h-4 w-4 transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`} />
                           </button>
@@ -357,12 +552,22 @@ function MobileMenu({
                         <AnimatePresence initial={false}>
                           {isExpanded ? (
                             <motion.ul
+                              id={`mobile-subcats-${category.slug}`}
                               initial={reduceMotion ? false : { opacity: 0, height: 0 }}
                               animate={{ opacity: 1, height: "auto" }}
                               exit={reduceMotion ? { opacity: 1 } : { opacity: 0, height: 0 }}
                               transition={{ duration: 0.16, ease: "easeOut" }}
                               className="overflow-hidden border-t border-border/70 px-2 pb-2 pt-1"
                             >
+                              <li>
+                                <Link
+                                  href={getCategoryHref(category)}
+                                  onClick={closeMenu}
+                                  className="flex items-center gap-2 rounded-lg px-2 py-2 text-[13px] font-medium text-deep-rose-gold transition-colors duration-200 hover:bg-bg-primary"
+                                >
+                                  مشاهده همه {category.name}
+                                </Link>
+                              </li>
                               {subCategories.map((sub) => (
                                 <li key={sub.slug}>
                                   <Link
@@ -511,7 +716,7 @@ export function Header() {
           aria-expanded={mobileOpen}
           aria-controls="mobile-menu"
           aria-label={mobileOpen ? "بستن منو" : "باز کردن منو"}
-          className={`${actionClass} md:hidden`}
+          className={`${actionClass} lg:hidden`}
         >
           {mobileOpen ? <CloseIcon className="h-5 w-5" /> : <MenuIcon className="h-5 w-5" />}
         </button>
@@ -527,20 +732,40 @@ export function Header() {
           />
           <span className="hidden min-[370px]:flex flex-col leading-none">
             <span className="text-base font-semibold tracking-[0.22em] text-text-primary">DIBA</span>
-            <span className="mt-1 text-[9px] tracking-[0.3em] text-text-secondary">GOLD GALLERY</span>
+            <span className="mt-1 hidden text-[9px] tracking-[0.3em] text-text-secondary xl:block">GOLD GALLERY</span>
           </span>
         </Link>
 
-        <nav aria-label="منوی اصلی" className="mx-auto hidden items-center gap-1 text-sm md:flex">
+        <nav aria-label="منوی اصلی" className="mx-auto hidden items-center gap-1 whitespace-nowrap text-[13px] lg:flex xl:text-sm">
           <CategoriesMenu />
-          {navLinks.map((link) => {
+          {primaryNavLinks.map((link) => {
             const active = isActivePath(pathname, link.href);
             return (
               <Link
                 key={link.href}
                 href={link.href}
                 aria-current={active ? "page" : undefined}
-                className={`relative rounded-lg px-3 py-2 font-medium transition-colors duration-200 ${
+                className={`relative rounded-lg px-2 py-2 font-medium transition-colors duration-200 xl:px-3 ${
+                  active
+                    ? "bg-bg-primary text-deep-rose-gold"
+                    : "text-text-primary hover:bg-bg-primary hover:text-deep-rose-gold"
+                }`}
+              >
+                <span className="xl:hidden">{link.shortLabel}</span>
+                <span className="hidden xl:inline">{link.label}</span>
+                {active ? <span aria-hidden="true" className="absolute inset-x-2 bottom-1 h-0.5 rounded-full bg-accent/80 xl:inset-x-3" /> : null}
+              </Link>
+            );
+          })}
+          <MoreMenu links={secondaryNavLinks} />
+          {secondaryNavLinks.map((link) => {
+            const active = isActivePath(pathname, link.href);
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={active ? "page" : undefined}
+                className={`relative hidden rounded-lg px-3 py-2 font-medium transition-colors duration-200 xl:block ${
                   active
                     ? "bg-bg-primary text-deep-rose-gold"
                     : "text-text-primary hover:bg-bg-primary hover:text-deep-rose-gold"
@@ -553,7 +778,7 @@ export function Header() {
           })}
         </nav>
 
-        <div className="ms-auto flex min-w-0 shrink-0 items-center gap-0 sm:gap-1 md:ms-0">
+        <div className="ms-auto flex min-w-0 shrink-0 items-center gap-0 sm:gap-1 lg:ms-0">
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
@@ -568,7 +793,7 @@ export function Header() {
             aria-label="علاقه‌مندی‌ها"
             title="علاقه‌مندی‌ها"
             aria-current={wishlistActive ? "page" : undefined}
-            className={`hidden sm:inline-flex ${actionClass} ${wishlistActive ? "bg-bg-primary text-deep-rose-gold" : ""}`}
+            className={`hidden lg:inline-flex ${actionClass} ${wishlistActive ? "bg-bg-primary text-deep-rose-gold" : ""}`}
           >
             <HeartIcon className="h-5 w-5" />
             {wishlistCount > 0 ? (
@@ -585,14 +810,15 @@ export function Header() {
               href="/admin"
               aria-label="پنل مدیریت"
               title="پنل مدیریت"
-              className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full bg-deep-teal/10 text-deep-teal transition-colors duration-200 hover:bg-deep-teal hover:text-white sm:inline-flex"
+              className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full bg-deep-teal/10 text-deep-teal transition-colors duration-200 hover:bg-deep-teal hover:text-white lg:inline-flex"
             >
               <ShieldCheckIcon className="h-5 w-5" />
             </Link>
           ) : null}
-          <AccountNavLink className={`hidden sm:inline-flex ${actionClass}`} />
+          <AccountNavLink className={`hidden lg:inline-flex ${actionClass}`} />
           <CartCount />
-        </div>      </div>
+        </div>
+      </div>
 
       <MobileMenu
         open={mobileOpen}
