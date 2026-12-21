@@ -1,21 +1,21 @@
 ﻿import { prisma } from "@/lib/prisma";
-import { ensureGoldTradeInventory } from "@/lib/gold-trade-inventory";
+import { ensureGoldTradeInventory, GOLD_TRADE_ACTIVE_PRODUCT_IDS } from "@/lib/gold-trade-inventory";
 import { updateGoldTradeStock } from "./actions";
-import { AdminSubmitButton } from "@/components/admin/AdminSubmitButton";
 
 export const instant = false;
 
 export default async function AdminGoldTradePage() {
   await ensureGoldTradeInventory();
-  const rows = await prisma.goldTradeInventory.findMany({ orderBy: [{ kind: "asc" }, { weightGram: "asc" }] });
+  const allRows = await prisma.goldTradeInventory.findMany({ orderBy: [{ kind: "asc" }, { weightGram: "asc" }] });
+  const rows = allRows.filter((r) => GOLD_TRADE_ACTIVE_PRODUCT_IDS.has(r.productId));
   const fa = new Intl.NumberFormat("fa-IR");
 
   return (
     <div className="space-y-4">
       <div>
         <p className="text-[11px] tracking-[0.18em] text-text-secondary">مدیریت</p>
-        <h1 className="mt-2 font-sans text-3xl text-text-primary">موجودی شمش و سکه</h1>
-        <p className="mt-2 text-sm text-text-secondary">موجودی هر کالا را دستی وارد کنید. فقط کالاهای فعال و دارای موجودی برای خرید نمایش داده می‌شوند.</p>
+        <h1 className="mt-2 font-sans text-3xl text-text-primary">موجودی سکه</h1>
+        <p className="mt-2 text-sm text-text-secondary">موجودی سکه‌ها را دستی وارد کنید. فقط کالاهای فعال و دارای موجودی برای خرید نمایش داده می‌شوند.</p>
       </div>
 
       <div className="overflow-x-auto rounded-xl border border-border bg-surface">

@@ -17,6 +17,8 @@ export function GoldTradeForm({ products }: Props) {
   const [pending, setPending] = useState(false);
   const [productId, setProductId] = useState(products.find((p) => p.isActive && p.stock > 0)?.id ?? products[0]?.id ?? "");
   const [quantity, setQuantity] = useState(1);
+  const coinProducts = products.filter((p) => p.kind === "coin");
+  const bullionProducts = products.filter((p) => p.kind === "bullion");
 
   const selected = useMemo(() => products.find((p) => p.id === productId) ?? products[0], [products, productId]);
   const total = selected?.unitPrice ? selected.unitPrice * Math.max(1, quantity) : undefined;
@@ -85,14 +87,17 @@ export function GoldTradeForm({ products }: Props) {
       </div>
 
       {selected ? (
-        <div className="rounded-2xl border border-border bg-gradient-to-l from-accent/10 to-bg-primary/40 p-4">
+        <div className={`rounded-2xl border p-4 ${outOfStock ? "border-border bg-bg-primary/60" : "border-border bg-gradient-to-l from-accent/10 to-bg-primary/40"}`}>
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="text-[11px] font-medium tracking-[0.14em] text-text-secondary">کالای انتخاب‌شده</p>
-              <p className="mt-1 text-base font-semibold text-text-primary">{selected.label}</p>
+              <p className={`mt-1 text-base font-semibold ${outOfStock ? "text-text-secondary" : "text-text-primary"}`}>{selected.label}</p>
               <p className="mt-1 text-xs text-text-secondary">{fa.format(selected.weightGram)} گرم · {selected.kind === "coin" ? "سکه طلا" : "شمش طلا"}</p>
+              {selected.priceSource === "coin-weight-plus-fee" ? (
+                <p className="mt-1 text-[11px] text-text-secondary">قیمت: وزن × نرخ ۱۸ عیار + ۲۰۰ هزار تومان</p>
+              ) : null}
             </div>
-            <span className={`inline-flex shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium ${outOfStock ? "bg-red-50 text-red-700" : "bg-emerald-50 text-emerald-700"}`}>
+            <span className={`inline-flex shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium ${outOfStock ? "bg-bg-primary text-text-secondary ring-1 ring-border/70" : "bg-emerald-50 text-emerald-700"}`}>
               {outOfStock ? "ناموجود" : "آماده خرید"}
             </span>
           </div>
@@ -103,19 +108,21 @@ export function GoldTradeForm({ products }: Props) {
         <span className="mb-2 block text-sm font-medium text-text-primary">انتخاب کالا <span className="text-error">*</span></span>
         <select value={productId} onChange={(e) => setProductId(e.target.value)} className={field} required>
           <optgroup label="سکه">
-            {products.filter((p) => p.kind === "coin").map((p) => (
+            {coinProducts.map((p) => (
               <option key={p.id} value={p.id} disabled={!p.isActive || p.stock <= 0}>
                 {p.label} - {fa.format(p.weightGram)} گرم {(!p.isActive || p.stock <= 0) ? "(ناموجود)" : `(موجودی ${fa.format(p.stock)})`}
               </option>
             ))}
           </optgroup>
-          <optgroup label="شمش طلا">
-            {products.filter((p) => p.kind === "bullion").map((p) => (
-              <option key={p.id} value={p.id} disabled={!p.isActive || p.stock <= 0}>
-                {p.label} - {fa.format(p.weightGram)} گرم {(!p.isActive || p.stock <= 0) ? "(ناموجود)" : `(موجودی ${fa.format(p.stock)})`}
-              </option>
-            ))}
-          </optgroup>
+          {bullionProducts.length > 0 ? (
+            <optgroup label="شمش طلا">
+              {bullionProducts.map((p) => (
+                <option key={p.id} value={p.id} disabled={!p.isActive || p.stock <= 0}>
+                  {p.label} - {fa.format(p.weightGram)} گرم {(!p.isActive || p.stock <= 0) ? "(ناموجود)" : `(موجودی ${fa.format(p.stock)})`}
+                </option>
+              ))}
+            </optgroup>
+          ) : null}
         </select>
       </label>
 
@@ -144,17 +151,17 @@ export function GoldTradeForm({ products }: Props) {
       <div className="rounded-xl border border-border bg-bg-primary/60 p-4">
         <div className="flex items-center justify-between gap-3 text-sm">
           <span className="text-text-secondary">موجودی</span>
-          <span className={`font-medium tabular-nums ${outOfStock ? "text-red-600" : "text-emerald-700"}`}>
+          <span className={`font-medium tabular-nums ${outOfStock ? "text-text-secondary" : "text-emerald-700"}`}>
             {selected ? (selected.stock > 0 ? `${fa.format(selected.stock)} عدد` : "ناموجود") : "-"}
           </span>
         </div>
         <div className="mt-2 flex items-center justify-between gap-3 text-sm">
           <span className="text-text-secondary">قیمت واحد (لحظه‌ای)</span>
-          <span className="font-medium tabular-nums text-text-primary">{selected?.unitPrice ? `${fa.format(selected.unitPrice)} تومان` : "نامشخص"}</span>
+          <span className={`font-medium tabular-nums ${outOfStock ? "text-text-secondary" : "text-text-primary"}`}>{selected?.unitPrice ? `${fa.format(selected.unitPrice)} تومان` : "نامشخص"}</span>
         </div>
         <div className="mt-2 flex items-center justify-between gap-3 text-sm">
           <span className="text-text-secondary">مبلغ قابل پرداخت</span>
-          <span className="font-semibold tabular-nums text-price">{total ? `${fa.format(total)} تومان` : "-"}</span>
+          <span className={`font-semibold tabular-nums ${outOfStock ? "text-text-secondary" : "text-price"}`}>{total ? `${fa.format(total)} تومان` : "-"}</span>
         </div>
         <p className="mt-2 text-[11px] leading-6 text-text-secondary">قبل از انتقال به پرداخت، موجودی و قیمت مجدداً بررسی می‌شود.</p>
       </div>

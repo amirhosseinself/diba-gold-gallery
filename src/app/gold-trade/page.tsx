@@ -4,11 +4,14 @@ import { getGoldMarketSnapshot, formatToman } from "@/lib/market-prices";
 import { GoldTradeForm } from "./GoldTradeForm";
 import { GoldTradePrices } from "./GoldTradePrices";
 import { ArrowLeftIcon, PhoneIcon, ShieldCheckIcon, SparklesIcon, TruckIcon } from "@/components/ui/icons";
+import { GOLD_TRADE_BULLION_ENABLED } from "@/lib/gold-trade";
 import { getGoldTradeProductsWithStock } from "@/lib/gold-trade-inventory";
 
 export const metadata: Metadata = {
-  title: "خرید شمش و سکه طلا",
-  description: "خرید شمش و سکه طلا با قیمت مبتنی بر وزن و نرخ لحظه‌ای طلا در گالری دیبا.",
+  title: GOLD_TRADE_BULLION_ENABLED ? "خرید شمش و سکه طلا" : "خرید سکه طلا",
+  description: GOLD_TRADE_BULLION_ENABLED
+    ? "خرید شمش و سکه طلا با قیمت مبتنی بر وزن و نرخ لحظه‌ای طلا در گالری دیبا."
+    : "خرید انواع سکه طلا با قیمت مبتنی بر وزن و نرخ لحظه‌ای طلا در گالری دیبا.",
 };
 
 export const instant = false;
@@ -30,7 +33,7 @@ export default async function GoldTradePage() {
       <section className="relative overflow-hidden rounded-3xl border border-deep-teal/20 bg-[#1f2f2f] text-white shadow-sm">
         <Image
           src="/images/editorial/gold-trade.jpg"
-          alt="شمش و سکه طلا"
+          alt={GOLD_TRADE_BULLION_ENABLED ? "شمش و سکه طلا" : "سکه طلا"}
           fill
           priority
           sizes="(max-width: 1280px) 100vw, 1200px"
@@ -46,7 +49,7 @@ export default async function GoldTradePage() {
               DIBA GOLD TRADE
             </div>
             <h1 className="mt-5 max-w-xl text-3xl font-semibold leading-[1.25] tracking-tight text-white sm:text-4xl lg:text-[2.75rem]">
-              خرید امن شمش و سکه طلا
+              {GOLD_TRADE_BULLION_ENABLED ? "خرید امن شمش و سکه طلا" : "خرید امن سکه طلا"}
               <span className="mt-2 block text-accent">با قیمت‌گذاری شفاف</span>
             </h1>
             <p className="mt-4 max-w-2xl text-sm leading-7 text-white/90 sm:text-[15px]">
@@ -105,7 +108,7 @@ export default async function GoldTradePage() {
       {/* How it works */}
       <section className="grid gap-4 sm:grid-cols-3">
         {[
-          { n: "۱", icon: SparklesIcon, title: "انتخاب محصول", text: "سکه یا شمش موردنظر را با وزن مشخص انتخاب کنید." },
+          { n: "۱", icon: SparklesIcon, title: "انتخاب محصول", text: GOLD_TRADE_BULLION_ENABLED ? "سکه یا شمش موردنظر را با وزن مشخص انتخاب کنید." : "سکه موردنظر را با وزن مشخص انتخاب کنید." },
           { n: "۲", icon: ShieldCheckIcon, title: "ثبت مشخصات", text: "اطلاعات تماس و آدرس را برای هماهنگی ارسال وارد کنید." },
           { n: "۳", icon: TruckIcon, title: "پرداخت و پیگیری", text: "پرداخت تست انجام می‌شود و سفارش برای پیگیری ثبت می‌گردد." },
         ].map((s) => (

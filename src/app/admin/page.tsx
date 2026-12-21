@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { GOLD_TRADE_ACTIVE_PRODUCT_IDS } from "@/lib/gold-trade-inventory";
 import {
   ORDER_STATUS_BADGE_CLASS,
   normalizeOrderStatus,
@@ -60,7 +61,9 @@ export default async function AdminDashboard() {
     prisma.order.count({ where: { status: "pending" } }),
     prisma.order.count({ where: { paymentStatus: "unpaid" } }),
     prisma.user.count(),
-    prisma.goldTradeInventory.count({ where: { stock: { lte: 0 } } }),
+    prisma.goldTradeInventory.count({
+      where: { productId: { in: [...GOLD_TRADE_ACTIVE_PRODUCT_IDS] }, stock: { lte: 0 } },
+    }),
     prisma.order.aggregate({ _sum: { total: true }, where: { paymentStatus: "paid" } }),
     prisma.order.findMany({
       orderBy: { createdAt: "desc" },
@@ -91,7 +94,7 @@ export default async function AdminDashboard() {
     { label: "درآمد پرداخت‌شده", value: fa.format(Number(paidRevenue._sum.total ?? 0)), hint: "تومان", href: "/admin/orders?payment=paid", icon: "revenue", tone: "teal" },
     { label: "محصولات", value: products, hint: `${fa.format(publishedProducts)} منتشرشده`, href: "/admin/products", icon: "products", tone: "neutral" },
     { label: "مشتریان", value: customers, hint: "کاربران ثبت‌نام‌شده", href: "/admin/orders", icon: "users", tone: "neutral" },
-    { label: "موجودی صفر", value: lowStock, hint: "شمش و سکه", href: "/admin/gold-trade", icon: "stock", tone: lowStock > 0 ? "rose" : "neutral" },
+    { label: "موجودی صفر", value: lowStock, hint: "سکه", href: "/admin/gold-trade", icon: "stock", tone: lowStock > 0 ? "rose" : "neutral" },
   ];
 
   return (
@@ -198,7 +201,7 @@ export default async function AdminDashboard() {
             {[
               { href: "/admin/products/new", label: "افزودن محصول", icon: "products" as const, primary: true },
               { href: "/admin/orders?status=pending", label: "بررسی سفارش‌های جدید", icon: "pending" as const },
-              { href: "/admin/gold-trade", label: "بهروزرسانی موجودی شمش و سکه", icon: "stock" as const },
+              { href: "/admin/gold-trade", label: "بهروزرسانی موجودی سکه", icon: "stock" as const },
               { href: "/admin/categories", label: "مدیریت دسته بندیها", icon: "orders" as const },
             ].map((item) => (
               <Link

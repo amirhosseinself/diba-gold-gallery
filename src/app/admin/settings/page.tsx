@@ -93,7 +93,7 @@ export default async function AdminSettingsPage() {
           <Link href="/admin/products" className="rounded-lg border border-border px-3 py-2 text-center text-xs text-text-primary transition-colors hover:border-accent hover:text-deep-rose-gold">محصولات</Link>
           <Link href="/admin/categories" className="rounded-lg border border-border px-3 py-2 text-center text-xs text-text-primary transition-colors hover:border-accent hover:text-deep-rose-gold">دسته‌بندی‌ها</Link>
           <Link href="/admin/content" className="rounded-lg border border-border px-3 py-2 text-center text-xs text-text-primary transition-colors hover:border-accent hover:text-deep-rose-gold">محتوا</Link>
-          <Link href="/admin/gold-trade" className="rounded-lg border border-border px-3 py-2 text-center text-xs text-text-primary transition-colors hover:border-accent hover:text-deep-rose-gold">موجودی شمش و سکه</Link>
+          <Link href="/admin/gold-trade" className="rounded-lg border border-border px-3 py-2 text-center text-xs text-text-primary transition-colors hover:border-accent hover:text-deep-rose-gold">موجودی سکه</Link>
         </div>
       </section>
     </div>

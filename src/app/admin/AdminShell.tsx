@@ -8,6 +8,7 @@ import { CloseIcon, MenuIcon } from "@/components/ui/icons";
 import { Suspense } from "react";
 import { AdminActionToast } from "@/components/admin/AdminActionToast";
 import { AdminFormFeedback } from "@/components/admin/AdminFormFeedback";
+import { GOLD_TRADE_BULLION_ENABLED } from "@/lib/gold-trade";
 
 type NavItem = {
   href: string;
@@ -117,7 +118,7 @@ const links: NavItem[] = [
   { href: "/admin/categories", label: "دسته‌بندی‌ها", icon: CategoryIcon },
   { href: "/admin/collections", label: "کالکشن‌ها", icon: CollectionIcon },
   { href: "/admin/orders", label: "سفارش‌ها", icon: OrdersIcon },
-  { href: "/admin/gold-trade", label: "موجودی شمش و سکه", icon: GoldIcon },
+  { href: "/admin/gold-trade", label: GOLD_TRADE_BULLION_ENABLED ? "موجودی شمش و سکه" : "موجودی سکه", icon: GoldIcon },
   { href: "/admin/blog", label: "بلاگ", icon: BlogIcon },
   { href: "/admin/content", label: "محتوا", icon: ContentIcon },
   { href: "/admin/settings", label: "تنظیمات", icon: SettingsIcon },
