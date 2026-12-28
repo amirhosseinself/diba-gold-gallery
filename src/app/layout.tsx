@@ -29,6 +29,9 @@ export const metadata: Metadata = {
   description:
     "گالری طلای دیبا؛ مجموعه‌ای منتخب از جواهرات ظریف با طراحی مدرن و اصالت ماندگار. خرید آنلاین، مشاهده کالکشن‌ها و مشاوره تخصصی.",
   applicationName: "Diba Gold Gallery",
+  other: {
+    enamad: "35589002",
+  },
   icons: {
     icon: [{ url: "/ico.jpg", type: "image/jpeg", sizes: "150x150" }],
     shortcut: ["/ico.jpg"],
