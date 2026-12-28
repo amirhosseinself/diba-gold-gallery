@@ -17,12 +17,13 @@ const vazir = localFont({
   fallback: ["Tahoma", "Arial", "sans-serif"],
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://diba-gold-gallery.example";
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL || "https://diba-gold-gallery.example";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "گالری طلای دیبا | طلای خاص و مدرن",
+    default: "35589002",
     template: "%s | گالری طلای دیبا",
   },
   description:
@@ -59,7 +60,11 @@ export default function RootLayout({
             <RouteProgress />
           </Suspense>
           <Header />
-          <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
+          <main
+            id="main-content"
+            tabIndex={-1}
+            className="flex-1 focus:outline-none"
+          >
             {children}
           </main>
           <Footer />
