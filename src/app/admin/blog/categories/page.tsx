@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { deleteBlogCategory, createBlogCategory, updateBlogCategory } from "./actions";
@@ -27,6 +28,7 @@ export default async function AdminBlogCategoriesPage({
 }: {
   searchParams: Promise<{ error?: string; saved?: string; deleted?: string }>;
 }) {
+  await requireAdmin();
   const sp = await searchParams;
 
   const categories = await prisma.blogCategory.findMany({

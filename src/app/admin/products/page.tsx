@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -18,6 +19,7 @@ export default async function AdminProductsPage({
 }: {
   searchParams: Promise<{ q?: string; status?: string; page?: string; deleted?: string }>;
 }) {
+  await requireAdmin();
   const sp = await searchParams;
   const q = (sp.q ?? "").trim();
   const status = sp.status ?? "all";

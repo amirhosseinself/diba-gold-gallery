@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { createBlogPost } from "../actions";
@@ -6,6 +7,7 @@ import { BlogPostForm } from "../BlogPostForm";
 export const instant = false;
 
 export default async function NewBlogPostPage() {
+  await requireAdmin();
   const categories = await prisma.blogCategory.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } });
 
   return (

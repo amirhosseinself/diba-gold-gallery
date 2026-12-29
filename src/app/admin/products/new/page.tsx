@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { createProduct } from "../actions";
@@ -8,6 +9,7 @@ import { DEFAULT_PROFIT_PERCENT, DEFAULT_TAX_PERCENT } from "@/lib/pricing";
 export const instant = false;
 
 export default async function NewProductPage() {
+  await requireAdmin();
   const [categories, market] = await Promise.all([
     prisma.category.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
     getGoldMarketSnapshot(),

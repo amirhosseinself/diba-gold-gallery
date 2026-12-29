@@ -1,11 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
-
-type Step = "credentials" | "otp";
 
 function IconPhone() {
   return (
@@ -37,40 +35,34 @@ function IconEye({ off = false }: { off?: boolean }) {
   );
 }
 
+function safeCallbackUrl(raw: string | null): string {
+  if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return "/account";
+  return raw;
+}
+
 export function LoginForm() {
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get("callbackUrl") || "/account";
+  const callbackUrl = safeCallbackUrl(searchParams.get("callbackUrl"));
   const registered = searchParams.get("registered") === "1";
+  const resetDone = searchParams.get("reset") === "1";
 
-  const [step, setStep] = useState<Step>("credentials");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [otp, setOtp] = useState("");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(
-    registered ? "ثبت‌نام انجام شد. برای ورود، رمز عبور را وارد کنید و کد تایید را دریافت کنید." : null
+    registered
+      ? "ثبت‌نام انجام شد. با شماره موبایل و رمز عبور وارد شوید."
+      : resetDone
+        ? "رمز عبور شما تغییر کرد. با رمز جدید وارد شوید."
+        : null
   );
   const [error, setError] = useState<string | null>(null);
-  const [cooldown, setCooldown] = useState(0);
 
   const normalizePhone = (v: string) => v.trim().replace(/\s+/g, "");
   const phoneValid = /^09\d{9}$/.test(normalizePhone(phone));
-  const otpValid = /^\d{6}$/.test(otp.trim());
 
-  useEffect(() => {
-    if (cooldown <= 0) return;
-    const t = setInterval(() => setCooldown((c) => (c <= 1 ? 0 : c - 1)), 1000);
-    return () => clearInterval(t);
-  }, [cooldown]);
-
-  const maskedPhone = useMemo(() => {
-    const p = normalizePhone(phone);
-    if (p.length < 11) return p;
-    return `${p.slice(0, 4)} *** ${p.slice(-4)}`;
-  }, [phone]);
-
-  async function handleStartLogin(e: React.FormEvent) {
+  async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
     setError(null);
@@ -80,74 +72,21 @@ export function LoginForm() {
       if (!phoneValid) throw new Error("شماره موبایل معتبر نیست (مثال: 09123456789).");
       if (!password) throw new Error("رمز عبور را وارد کنید.");
 
-      const res = await fetch("/api/auth/login-start", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone: normalizedPhone, password }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        if (typeof data?.retryAfterSec === "number") setCooldown(data.retryAfterSec);
-        throw new Error(data?.error || "خطا در ورود.");
-      }
-
-      setStep("otp");
-      setCooldown(typeof data?.cooldownSec === "number" ? data.cooldownSec : 60);
-      setMessage("کد تایید برای شما ارسال شد. (در محیط توسعه، کد در لاگ سرور نمایش داده می‌شود.)");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "خطا در ورود.");
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function handleVerifyOtp(e: React.FormEvent) {
-    e.preventDefault();
-    setLoading(true);
-    setError(null);
-    setMessage(null);
-    try {
-      const normalizedPhone = normalizePhone(phone);
-      if (!otpValid) throw new Error("کد تایید باید ۶ رقم باشد.");
-
       const result = await signIn("credentials", {
         phone: normalizedPhone,
-        otp: otp.trim(),
+        password,
         redirect: false,
         callbackUrl,
       });
-      if (result?.error) throw new Error("کد تایید نامعتبر یا منقضی شده است.");
+      if (result?.error) {
+        throw new Error("شماره موبایل یا رمز عبور نادرست است.");
+      }
       // Full navigation is intentional: the session cookie is written by the
       // callback response. A client-side RSC push (followed by refresh()) can
       // be aborted and leave the user on the login page with no session.
       window.location.assign(result?.url || callbackUrl);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "ورود ناموفق بود.");
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function resendOtp() {
-    if (cooldown > 0 || loading) return;
-    setLoading(true);
-    setError(null);
-    setMessage(null);
-    try {
-      const res = await fetch("/api/auth/login-start", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone: normalizePhone(phone), password }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        if (typeof data?.retryAfterSec === "number") setCooldown(data.retryAfterSec);
-        throw new Error(data?.error || "ارسال مجدد کد ناموفق بود.");
-      }
-      setCooldown(typeof data?.cooldownSec === "number" ? data.cooldownSec : 60);
-      setMessage("کد جدید ارسال شد.");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "خطا در ارسال مجدد کد.");
+      setError(err instanceof Error ? err.message : "خطا در ورود.");
     } finally {
       setLoading(false);
     }
@@ -166,97 +105,59 @@ export function LoginForm() {
             <p className="text-[11px] font-medium tracking-[0.28em] text-deep-rose-gold">DIBA GOLD GALLERY</p>
             <h1 className="mt-3 font-sans text-3xl leading-tight text-text-primary sm:text-4xl">ورود به حساب کاربری</h1>
             <p className="mt-3 text-sm leading-7 text-text-secondary">
-              برای امنیت بیشتر، ورود در دو مرحله انجام می‌شود: رمز عبور + کد یکبارمصرف.
+              با شماره موبایل و رمز عبور وارد حساب خود شوید.
             </p>
 
-            <div className="mt-6 flex items-center gap-2 text-xs">
-              <span className={`inline-flex h-7 items-center rounded-full px-3 ${step === "credentials" ? "bg-deep-teal text-white" : "bg-bg-primary text-text-secondary"}`}>۱. اطلاعات ورود</span>
-              <span className="h-px flex-1 bg-border" />
-              <span className={`inline-flex h-7 items-center rounded-full px-3 ${step === "otp" ? "bg-deep-teal text-white" : "bg-bg-primary text-text-secondary"}`}>۲. کد تایید</span>
-            </div>
-
-            <form onSubmit={step === "credentials" ? handleStartLogin : handleVerifyOtp} className="mt-7 space-y-4">
+            <form onSubmit={handleLogin} className="mt-7 space-y-4">
               <div>
-                <label className="mb-2 block text-sm font-medium text-text-primary">شماره موبایل</label>
+                <label htmlFor="login-phone" className="mb-2 block text-sm font-medium text-text-primary">شماره موبایل</label>
                 <div className="relative">
                   <span className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary/70"><IconPhone /></span>
                   <input
+                    id="login-phone"
                     dir="ltr"
                     inputMode="tel"
                     autoComplete="tel"
                     placeholder="09xxxxxxxxx"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    disabled={step === "otp"}
-                    className="h-12 w-full rounded-xl border border-border bg-white ps-11 pe-3 text-sm text-text-primary outline-none transition-all placeholder:text-text-secondary/50 focus:border-accent focus:ring-4 focus:ring-accent/10 disabled:bg-bg-primary"
+                    className="h-12 w-full rounded-xl border border-border bg-white ps-11 pe-3 text-sm text-text-primary outline-none transition-all placeholder:text-text-secondary/50 focus:border-accent focus:ring-4 focus:ring-accent/10"
                   />
                 </div>
                 {phone && !phoneValid && <p className="mt-2 text-xs text-error">فرمت شماره موبایل صحیح نیست.</p>}
               </div>
 
-              {step === "credentials" ? (
-                <div>
-                  <label className="mb-2 block text-sm font-medium text-text-primary">رمز عبور</label>
-                  <div className="relative">
-                    <span className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary/70"><IconLock /></span>
-                    <input
-                      type={showPassword ? "text" : "password"}
-                      autoComplete="current-password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      className="h-12 w-full rounded-xl border border-border bg-white ps-11 pe-11 text-sm text-text-primary outline-none transition-all placeholder:text-text-secondary/50 focus:border-accent focus:ring-4 focus:ring-accent/10"
-                      placeholder="رمز عبور خود را وارد کنید"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword((v) => !v)}
-                      className="absolute end-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-text-secondary transition-colors hover:bg-bg-primary hover:text-text-primary"
-                      aria-label={showPassword ? "پنهان کردن رمز عبور" : "نمایش رمز عبور"}
-                    >
-                      <IconEye off={showPassword} />
-                    </button>
-                  </div>
+              <div>
+                <div className="mb-2 flex items-center justify-between gap-3">
+                  <label htmlFor="login-password" className="block text-sm font-medium text-text-primary">رمز عبور</label>
+                  <Link
+                    href="/forgot-password"
+                    className="text-xs font-medium text-deep-rose-gold underline-offset-4 hover:underline"
+                  >
+                    رمز عبور را فراموش کرده‌اید؟
+                  </Link>
                 </div>
-              ) : (
-                <div className="rounded-2xl border border-border bg-bg-primary/40 p-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="text-sm font-medium text-text-primary">کد تایید ارسال شد</p>
-                      <p className="mt-1 text-xs text-text-secondary" dir="ltr">{maskedPhone}</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => { setStep("credentials"); setOtp(""); setError(null); }}
-                      className="text-xs text-deep-rose-gold underline-offset-4 hover:underline"
-                    >
-                      ویرایش
-                    </button>
-                  </div>
-                  <div className="mt-4">
-                    <label className="mb-2 block text-sm font-medium text-text-primary">کد ۶ رقمی</label>
-                    <input
-                      dir="ltr"
-                      inputMode="numeric"
-                      autoComplete="one-time-code"
-                      placeholder="------"
-                      value={otp}
-                      onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                      className="h-12 w-full rounded-xl border border-border bg-white px-3 text-center text-lg tracking-[0.45em] text-text-primary outline-none transition-all placeholder:tracking-[0.45em] placeholder:text-text-secondary/30 focus:border-accent focus:ring-4 focus:ring-accent/10"
-                    />
-                  </div>
-                  <div className="mt-3 flex items-center justify-between gap-3 text-xs">
-                    <span className="text-text-secondary">کد تا ۵ دقیقه معتبر است</span>
-                    <button
-                      type="button"
-                      onClick={resendOtp}
-                      disabled={loading || cooldown > 0}
-                      className="text-deep-rose-gold underline-offset-4 hover:underline disabled:cursor-not-allowed disabled:text-text-secondary/50 disabled:no-underline"
-                    >
-                      {cooldown > 0 ? `ارسال مجدد (${cooldown})` : "ارسال مجدد کد"}
-                    </button>
-                  </div>
+                <div className="relative">
+                  <span className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary/70"><IconLock /></span>
+                  <input
+                    id="login-password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="h-12 w-full rounded-xl border border-border bg-white ps-11 pe-11 text-sm text-text-primary outline-none transition-all placeholder:text-text-secondary/50 focus:border-accent focus:ring-4 focus:ring-accent/10"
+                    placeholder="رمز عبور خود را وارد کنید"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    className="absolute end-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-text-secondary transition-colors hover:bg-bg-primary hover:text-text-primary"
+                    aria-label={showPassword ? "پنهان کردن رمز عبور" : "نمایش رمز عبور"}
+                  >
+                    <IconEye off={showPassword} />
+                  </button>
                 </div>
-              )}
+              </div>
 
               {error && (
                 <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
@@ -271,10 +172,10 @@ export function LoginForm() {
 
               <button
                 type="submit"
-                disabled={loading || (step === "credentials" ? !phoneValid || !password : !otpValid)}
+                disabled={loading || !phoneValid || !password}
                 className="inline-flex h-12 w-full items-center justify-center rounded-xl bg-deep-teal px-4 text-sm font-medium text-white transition-all duration-200 hover:bg-deep-rose-gold disabled:cursor-not-allowed disabled:opacity-55"
               >
-                {loading ? "لطفا صبر کنید..." : step === "credentials" ? "ادامه و دریافت کد تایید" : "تایید و ورود"}
+                {loading ? "لطفا صبر کنید..." : "ورود به حساب"}
               </button>
             </form>
 
@@ -300,9 +201,9 @@ export function LoginForm() {
               </p>
             </div>
             <ul className="mt-10 space-y-3 text-sm text-white/85">
-              <li className="flex items-center gap-3"><span className="h-1.5 w-1.5 rounded-full bg-accent" />ورود دو مرحله‌ای با رمز عبور و کد یکبارمصرف</li>
+              <li className="flex items-center gap-3"><span className="h-1.5 w-1.5 rounded-full bg-accent" />ورود سریع با شماره موبایل و رمز عبور</li>
+              <li className="flex items-center gap-3"><span className="h-1.5 w-1.5 rounded-full bg-accent" />بازیابی امن رمز عبور با کد پیامکی</li>
               <li className="flex items-center gap-3"><span className="h-1.5 w-1.5 rounded-full bg-accent" />پیگیری سفارش‌ها و وضعیت پرداخت</li>
-              <li className="flex items-center gap-3"><span className="h-1.5 w-1.5 rounded-full bg-accent" />ذخیره اطلاعات برای خرید راحت‌تر</li>
             </ul>
           </div>
         </aside>

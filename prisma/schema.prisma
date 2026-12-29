@@ -14,11 +14,16 @@ model User {
   name      String?
   role      String    @default("customer")
   
-  // OTP fields
-  otp           String?   // OTP code
-  otpExpires    DateTime? // when OTP expires
-  lastOtpSentAt DateTime? // for rate limiting OTP sending
-  
+  // OTP fields (single active challenge per user, scoped by purpose)
+  otp            String?   // HMAC hash of the OTP code
+  otpPurpose     String?   // admin-login | password-reset
+  otpExpires     DateTime? // when OTP expires
+  otpAttempts    Int       @default(0) // failed verification attempts for the active OTP
+  otpLockedUntil DateTime? // temporary lock after too many failed attempts
+  lastOtpSentAt  DateTime? // for rate limiting OTP sending
+
+  // Session invalidation: increment after password reset to revoke existing JWTs.
+  tokenVersion  Int       @default(0)
   lastLoginAt   DateTime? // optional, to track last login time
   
   addresses Address[]

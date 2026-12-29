@@ -1,10 +1,12 @@
-﻿import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 import { ensureGoldTradeInventory, GOLD_TRADE_ACTIVE_PRODUCT_IDS } from "@/lib/gold-trade-inventory";
 import { updateGoldTradeStock } from "./actions";
 
 export const instant = false;
 
 export default async function AdminGoldTradePage() {
+  await requireAdmin();
   await ensureGoldTradeInventory();
   const allRows = await prisma.goldTradeInventory.findMany({ orderBy: [{ kind: "asc" }, { weightGram: "asc" }] });
   const rows = allRows.filter((r) => GOLD_TRADE_ACTIVE_PRODUCT_IDS.has(r.productId));

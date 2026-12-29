@@ -6,6 +6,7 @@ declare module "next-auth" {
     id: string;
     phone?: string | null;
     role?: string | null;
+    tokenVersion?: number;
   }
 
   interface Session {
@@ -25,5 +26,6 @@ declare module "next-auth/jwt" {
     id?: string;
     phone?: string | null;
     role?: string | null;
+    tokenVersion?: number;
   }
 }

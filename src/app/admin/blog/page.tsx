@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { deleteBlogPost, toggleBlogPostStatus } from "./actions";
@@ -16,6 +17,7 @@ export default async function AdminBlogPage({
 }: {
   searchParams: Promise<{ q?: string; status?: string; page?: string; deleted?: string }>;
 }) {
+  await requireAdmin();
   const sp = await searchParams;
   const q = (sp.q ?? "").trim();
   const status = sp.status ?? "all";

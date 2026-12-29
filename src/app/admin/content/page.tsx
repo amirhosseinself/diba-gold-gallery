@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { createContentPage, deleteContentPage, updateContentPage } from "./actions";
@@ -31,6 +32,7 @@ export default async function AdminContentPage({
 }: {
   searchParams: Promise<{ q?: string; page?: string; error?: string; saved?: string; deleted?: string }>;
 }) {
+  await requireAdmin();
   const sp = await searchParams;
   const q = (sp.q ?? "").trim();
   const page = Math.max(1, Number(sp.page) || 1);

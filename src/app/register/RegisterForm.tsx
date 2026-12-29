@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { signIn } from "next-auth/react";
 
 function Icon({ children }: { children: React.ReactNode }) {
   return <span className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary/70">{children}</span>;
@@ -73,7 +72,7 @@ export function RegisterForm() {
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error || "ثبت‌نام ناموفق بود.");
 
-      // After registration, move user to login flow (OTP required by policy).
+      // After registration, move user to password login.
       router.push(`/login?registered=1&callbackUrl=${encodeURIComponent(callbackUrl)}`);
       router.refresh();
     } catch (err) {
@@ -104,7 +103,7 @@ export function RegisterForm() {
             </div>
             <ul className="mt-10 space-y-3 text-sm text-white/85">
               <li className="flex items-center gap-3"><span className="h-1.5 w-1.5 rounded-full bg-accent" />ثبت‌نام با شماره موبایل</li>
-              <li className="flex items-center gap-3"><span className="h-1.5 w-1.5 rounded-full bg-accent" />ورود امن با رمز عبور و کد تایید</li>
+              <li className="flex items-center gap-3"><span className="h-1.5 w-1.5 rounded-full bg-accent" />ورود سریع با رمز عبور</li>
               <li className="flex items-center gap-3"><span className="h-1.5 w-1.5 rounded-full bg-accent" />مدیریت سفارش‌ها در حساب کاربری</li>
             </ul>
           </div>
@@ -214,7 +213,7 @@ export function RegisterForm() {
               </button>
 
               <p className="text-[11px] leading-6 text-text-secondary">
-                با ثبت‌نام، ورود شما از طریق رمز عبور و کد تایید یکبارمصرف انجام می‌شود.
+                پس از ثبت‌نام، با شماره موبایل و رمز عبور وارد حساب خود می‌شوید.
               </p>
             </form>
 

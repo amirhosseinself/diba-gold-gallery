@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import {
@@ -34,6 +35,7 @@ export default async function AdminCollectionsPage({
 }: {
   searchParams: Promise<{ error?: string; saved?: string; deleted?: string }>;
 }) {
+  await requireAdmin();
   const sp = await searchParams;
   const [collections, products] = await Promise.all([
     prisma.collection.findMany({

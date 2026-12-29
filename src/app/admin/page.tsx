@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { GOLD_TRADE_ACTIVE_PRODUCT_IDS } from "@/lib/gold-trade-inventory";
@@ -44,6 +45,7 @@ function toneClasses(tone: StatTone) {
 }
 
 export default async function AdminDashboard() {
+  await requireAdmin();
   const [
     products,
     publishedProducts,

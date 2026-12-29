@@ -4,7 +4,10 @@ import type { NextRequest } from "next/server";
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const token = await getToken({ req: request, secret: process.env.NEXTAUTH_SECRET });
+  const token = await getToken({
+    req: request,
+    secret: process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET,
+  });
 
   // Protect customer account area
   if (pathname.startsWith("/account")) {
@@ -19,10 +22,9 @@ export async function proxy(request: NextRequest) {
   // Protect admin area (except admin login page)
   if (pathname.startsWith("/admin")) {
     if (pathname === "/admin/login") {
-      // If already authenticated as admin, go to dashboard
-      if (token?.role === "admin") {
-        return NextResponse.redirect(new URL("/admin", request.url));
-      }
+      // Do not redirect based on the JWT alone: the token may have been
+      // revoked by a password reset. The login page validates the session
+      // against the database before redirecting authenticated admins.
       return NextResponse.next();
     }
 

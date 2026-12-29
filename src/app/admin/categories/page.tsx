@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { createCategory, deleteCategory, updateCategory } from "./actions";
 import { DeleteButton } from "../products/DeleteButton";
@@ -28,6 +29,7 @@ export default async function AdminCategoriesPage({
 }: {
   searchParams: Promise<{ error?: string; saved?: string; deleted?: string }>;
 }) {
+  await requireAdmin();
   const sp = await searchParams;
   const categories = await prisma.category.findMany({
     orderBy: [{ sortOrder: "asc" }, { name: "asc" }],

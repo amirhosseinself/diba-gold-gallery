@@ -50,6 +50,7 @@ function ShieldIcon() {
 export function AdminLoginForm() {
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get("callbackUrl") || "/admin";
+  const resetDone = searchParams.get("reset") === "1";
 
   const [step, setStep] = useState<Step>("credentials");
   const [phone, setPhone] = useState("");
@@ -58,7 +59,9 @@ export function AdminLoginForm() {
   const [otp, setOtp] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(
+    resetDone ? "رمز عبور شما تغییر کرد. با رمز جدید وارد شوید و کد تایید را دریافت کنید." : null
+  );
   const [cooldown, setCooldown] = useState(0);
   const { show, dismiss } = useToast();
 
@@ -295,6 +298,11 @@ export function AdminLoginForm() {
                         <EyeIcon off={showPassword} />
                       </button>
                     </div>
+                    <p className="mt-2 text-end text-xs">
+                      <Link href="/forgot-password" className="font-medium text-deep-rose-gold underline-offset-4 hover:underline">
+                        رمز عبور را فراموش کرده‌اید؟
+                      </Link>
+                    </p>
                   </div>
                 ) : (
                   <div className="rounded-2xl border border-border bg-bg-primary/50 p-4 sm:p-5">

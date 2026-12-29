@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { getGoldMarketSnapshot } from "@/lib/market-prices";
@@ -20,6 +21,7 @@ function Row({ label, value, hint }: { label: string; value: React.ReactNode; hi
 }
 
 export default async function AdminSettingsPage() {
+  await requireAdmin();
   const [market, productCount, orderCount, contentCount] = await Promise.all([
     getGoldMarketSnapshot(),
     prisma.product.count(),
